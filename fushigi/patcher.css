@@ -231,6 +231,29 @@
 .p-drop .p-m .fail{color:#ff8f9e;font-weight:700;letter-spacing:.04em}
 .p-drop.bad .p-n{color:#ffb3bd}
 
+/* ---------- 手动模式：补丁下载入口 ---------- */
+.p-dl{
+  margin-top:clamp(10px,1.4vw,14px);
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Heiti SC","SimHei",sans-serif;
+  font-size:12.5px;
+  line-height:1.8;
+  letter-spacing:.02em;
+  color:rgba(255,247,251,.62);
+}
+.p-dl.hide{display:none}
+.p-dl a{
+  color:rgb(var(--acc-rgb));
+  text-decoration:underline;
+  text-decoration-color:rgba(var(--acc-rgb),.55);
+  text-underline-offset:3px;
+  transition:color .25s,text-decoration-color .25s,text-shadow .25s;
+}
+.p-dl a:hover{
+  color:#ffc48f;
+  text-decoration-color:rgba(var(--acc-rgb),1);
+  text-shadow:0 0 12px rgba(var(--acc-rgb),.55);
+}
+
 /* ---------- 补丁状态槽 ---------- */
 .p-note{
   margin-top:10px;

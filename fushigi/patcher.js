@@ -155,8 +155,24 @@
   }
 
   function catalogChanged() {
-    if (mode !== 'auto' || !S.rom || S.out || AUTO.busy || AUTO.done) return;
+    if (!S.rom || S.out || AUTO.busy) return;
+
+    /* 版本差异表可能比镜像晚到（手动模式下尤其容易），到了就补一次适配 */
+    var before = S.rom.crc;
+    var vr = variantOf(before);
     fitRom();
+    if (S.rom.crc !== before) {
+      $('mRom').textContent = size(S.rom.bytes.length);
+      if (targetFor(S.rom.crc)) {
+        $('mRom').insertAdjacentHTML('beforeend', '  ·  <span class="pass">版本验证通过</span>');
+        $('dRom').classList.remove('bad');
+      }
+      if (vr) log('已适配：' + vr.label);
+      refresh();
+    }
+
+    if (mode !== 'auto' || AUTO.done) { refresh(); return; }
+
     var matched = !!targetFor(S.rom.crc);
     $('mRom').textContent = size(S.rom.bytes.length);
     if (matched) {
@@ -331,7 +347,7 @@
           var vr = variantOf(hx);
           if (vr) {
             var pz = padTo(u8, vr);
-            if (pz) { u8 = pz; hx = vr.to; }
+            if (pz) { u8 = pz; hx = vr.to; fix = { label: vr.label, to: vr.to, bytes: vr.pad }; }
           }
         }
 
@@ -382,6 +398,11 @@
             metaEl.insertAdjacentHTML('beforeend', '  ·  <span class="pass">手动模式</span>');
             drop.classList.remove('bad');
           }
+        }
+
+        if (key === 'rom' && fix) {
+          metaEl.insertAdjacentHTML('beforeend', '  ·  <span class="pass">已适配 ' + esc(fix.label) + '</span>');
+          log('已适配：' + fix.label);
         }
 
         drop.classList.add('filled');
@@ -537,6 +558,8 @@
     $('pMAuto').classList.toggle('on', m === 'auto');
     $('pMMan').classList.toggle('on', m === 'man');
     $('dPat').classList.toggle('hide', m === 'auto');
+    var dlRow = $('pDlRow');
+    if (dlRow) dlRow.classList.toggle('hide', m === 'auto');
     elSlot.classList.remove('hide');
 
     if (m === 'auto') {

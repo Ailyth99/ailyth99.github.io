@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>补丁下载 · 不思议汉化组</title>
+<meta name="description" content="不思议汉化组 ─ 各作品汉化补丁下载" />
+<meta name="theme-color" content="#05090f" />
+<link rel="icon" type="image/x-icon" href="assets/icon.ico" />
+<link rel="stylesheet" href="patches.css" />
+</head>
+<body>
+
+<header class="hd">
+  <a class="back" href="index.html#patch">← 返回在线补丁工具</a>
+  <span class="hd-t">PATCH DOWNLOAD</span>
+</header>
+
+<main class="wrap">
+  <h1 class="ttl">汉化补丁下载</h1>
+  <p class="sub">选择与手上原版 ROM/镜像版本一致的补丁，校验值不同会打不上。</p>
+
+  <p class="tip">下好补丁后回到 <a href="index.html#patch">在线补丁工具</a>，切到「手动模式」，同时选择原版文件和刚下载的补丁文件即可。</p>
+
+  <div class="list" id="list"></div>
+  <p class="msg" id="msg">正在读取补丁列表…</p>
+
+  <noscript><p class="msg bad">请启用 JavaScript 以显示补丁列表。</p></noscript>
+
+  <footer class="foot">
+    <p>© 2026 Fushigi Fan Localization Team</p>
+    <p>Patcher Powered by RomPatcher.js by Marc Robledo · MIT License</p>
+  </footer>
+</main>
+
+<script src="patches.js"></script>
+</body>
+</html>
