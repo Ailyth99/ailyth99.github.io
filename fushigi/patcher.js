@@ -38,6 +38,28 @@
   function targetFor(crc) {
     return TARGETS[crc] || (window.FushigiContent && window.FushigiContent.targets[crc]);
   }
+  /* content.json 里的版本差异表：{crc, to, pad}，末尾补 pad 个 0x00 就能回到补丁对应的版本 */
+  function variantOf(hx) {
+    var v = window.FushigiContent && window.FushigiContent.variants;
+    if (!v) return null;
+    for (var i = 0; i < v.length; i++) if (v[i].crc === hx) return v[i];
+    return null;
+  }
+  function padTo(u8, vr) {
+    var pz = new Uint8Array(u8.length + vr.pad);
+    pz.set(u8, 0);
+    return crcHex(pz) === vr.to ? pz : null;
+  }
+  /* 已选中的 ROM 如果命中差异表，就地换成补丁对应的版本 */
+  function fitRom() {
+    if (!S.rom) return;
+    var vr = variantOf(S.rom.crc);
+    if (!vr) return;
+    var pz = padTo(S.rom.bytes, vr);
+    if (!pz) return;
+    S.rom.bytes = pz;
+    S.rom.crc = vr.to;
+  }
 
   /* 同源变体：网上流传的 dump 有时被清过几段数据，与标准原版差几十到几百字节。
      补丁按标准原版做，这类 ROM 直接打会失败。命中就在内存里补回差异字节，
@@ -134,6 +156,7 @@
 
   function catalogChanged() {
     if (mode !== 'auto' || !S.rom || S.out || AUTO.busy || AUTO.done) return;
+    fitRom();
     var matched = !!targetFor(S.rom.crc);
     $('mRom').textContent = size(S.rom.bytes.length);
     if (matched) {
@@ -296,6 +319,15 @@
         var hx = crcHex(u8);
         var orig = hx;
         var fix = null;
+
+        /* content.json 登记的版本差异：末尾补零，还原成补丁对应的版本 */
+        if (key === 'rom' && hx && !targetFor(hx)) {
+          var vr = variantOf(hx);
+          if (vr) {
+            var pz = padTo(u8, vr);
+            if (pz) { u8 = pz; hx = vr.to; }
+          }
+        }
 
         if (key === 'rom' && hx && !targetFor(hx)) {
           fix = tryFix(u8, hx);

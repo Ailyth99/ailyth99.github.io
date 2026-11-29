@@ -10,7 +10,7 @@
   const fixedCrcs = new Set(Array.from(gameList.querySelectorAll('.g-e em'), el => el.textContent.trim()));
   const fixedCount = gameList.querySelectorAll('.g-item').length;
   const service = window.FushigiContent = {
-    state: 'idle', data: null, targets: Object.create(null), error: null, ready: null, load
+    state: 'idle', data: null, targets: Object.create(null), variants: [], error: null, ready: null, load
   };
 
   function assert(condition, message) {
@@ -123,7 +123,24 @@
       url(guide.cover, path + '.cover', true);
       assert(guide.cover || games.get(guide.gameIds[0]).cover, path + ' 需要攻略封面或关联游戏的 cover');
     });
-    return { data, games, patches, targets, news };
+    // 版本差异表：某个 dump 与补丁对应版本的差别（目前只支持末尾补零字节）
+    const variants = [];
+    if (data.variants !== undefined) {
+      list(data.variants, 'variants').forEach((item, i) => {
+        const path = 'variants[' + i + ']';
+        object(item, path);
+        const crc = text(item.crc32, path + '.crc32').toUpperCase();
+        const to = text(item.crcTarget, path + '.crcTarget').toUpperCase();
+        assert(/^[0-9A-F]{8}$/.test(crc), path + '.crc32 必须是 8 位十六进制文字');
+        assert(/^[0-9A-F]{8}$/.test(to), path + '.crcTarget 必须是 8 位十六进制文字');
+        assert(crc !== to, path + '.crcTarget 不能和 crc32 相同');
+        assert(!variants.some(v => v.crc === crc), path + '.crc32 重复：' + crc);
+        const pad = item.padZeros;
+        assert(Number.isInteger(pad) && pad > 0, path + '.padZeros 必须是正整数（末尾补几个 0x00 字节）');
+        variants.push({ crc, to, pad, label: text(item.label, path + '.label', true) || crc });
+      });
+    }
+    return { data, games, patches, targets, news, variants };
   }
 
   function element(tag, className, value) {
@@ -213,7 +230,8 @@
         assert(response.ok, '读取 content.json 失败：HTTP ' + response.status);
         const content = compile(await response.json());
         render(content);
-        service.data = content.data; service.targets = content.targets; service.state = 'ready';
+        service.data = content.data; service.targets = content.targets;
+        service.variants = content.variants; service.state = 'ready';
         showStatus('', false);
         document.dispatchEvent(new CustomEvent('fushigi:content-ready'));
         return content.data;

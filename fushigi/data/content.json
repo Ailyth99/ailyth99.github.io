@@ -14,6 +14,14 @@
       "text": "增加PSP《众神的恶作剧》汉化支持。"
     }
   ],
+  "variants": [
+    {
+      "label": "PSP 玄武开传外传 镜之巫女 bahamut 版",
+      "crc32": "E50B8E31",
+      "crcTarget": "0D68AF2E",
+      "padZeros": 2048
+    }
+  ],
   "games": [
     {
       "id": "g1",
