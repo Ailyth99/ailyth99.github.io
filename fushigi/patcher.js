@@ -174,10 +174,15 @@
 
   /* ---------------- 文件读取（分块，避开 >2GiB 的 Blob 限制） ---------------- */
   var CHUNK = 96 * 1024 * 1024;
+  /* 打补丁要同时放原盘和成品，运行内存需求约为镜像的两倍 */
+  function noRam(n) {
+    var need = (n * 2.2 / 1073741824).toFixed(1);
+    return '运行内存不足，打这个镜像大约需要 ' + need + ' GB 运行内存。请改用电脑打开本页，或用本地补丁工具。';
+  }
   function readBig(f, tick, done, fail) {
     var u8;
     try { u8 = new Uint8Array(f.size); }
-    catch (e) { fail('内存不足，装不下 ' + size(f.size) + ' 的文件'); return; }
+    catch (e) { fail(noRam(f.size)); return; }
     var off = 0;
     (function next() {
       if (off >= f.size) { done(u8); return; }
@@ -186,7 +191,7 @@
       rd.onerror = function () { fail('读取时出错（文件可能被占用）'); };
       rd.onload = function () {
         try { u8.set(new Uint8Array(rd.result), off); }
-        catch (e) { fail('内存不足（' + (e && e.message) + '）'); return; }
+        catch (e) { fail(noRam(f.size)); return; }
         off = end;
         if (tick) tick(off, f.size);
         next();
@@ -310,6 +315,7 @@
         elBar.classList.remove('hide');
         elSlot.classList.remove('hide');
         if (mode === 'auto') setSlot('wait on', '正在验证 ROM/镜像…', '读取文件并计算整盘校验值', false);
+        if (MOBILE && f.size > 1073741824) log('文件较大，手机运行内存可能不够，如果失败可以使用电脑打补丁。', 'warn');
       }
 
       readBig(f, function (got, total) {
@@ -595,8 +601,8 @@
         $('pName').textContent = S.name;
         $('pMeta').textContent = size(S.out.length) + '  ·  用时 ' + dt.toFixed(1) + ' 秒';
         var sh = $('pSaveHint');
-        if (sh) sh.textContent = '保存前请确认目标磁盘至少有 ' +
-          Math.max(1, Math.ceil(S.out.length / 1073741824 * 2)) + 'GB 空余空间';
+        if (sh) sh.textContent = '保存前请确认目标位置至少有 ' +
+          Math.max(1, Math.ceil(S.out.length / 1073741824 * 2)) + 'GB 空余储存空间';
         elRes.classList.add('on');
         elBar.classList.add('hide');
         elSlot.classList.add('hide');
