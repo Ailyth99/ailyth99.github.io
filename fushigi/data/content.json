@@ -8,6 +8,10 @@
     {
       "date": "2026-11-28",
       "text": "增加PSP《Are You Alice?》汉化支持。"
+    },
+    {
+      "date": "2026-11-28",
+      "text": "增加PSP《众神的恶作剧》汉化支持。"
     }
   ],
   "games": [
@@ -46,6 +50,24 @@
           "patchId": "p2"
         }
       ]
+    },
+    {
+      "id": "g3",
+      "title": "众神的恶作剧",
+      "platform": "PSP",
+      "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
+      "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
+      "enabled": true,
+      "order": 3,
+      "versions": [
+        {
+          "label": "",
+          "serial": "ULJM-06282",
+          "romName": "Kamigami no Asobi (Japan).iso",
+          "crc32": "83966DDC",
+          "patchId": "p3"
+        }
+      ]
     }
   ],
   "patches": [
@@ -72,6 +94,19 @@
         {
           "url": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Are_you_alice.CHS.Patch",
           "fallbackUrl": "https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/Are_you_alice.CHS.Patch"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "version": null,
+      "releasedAt": "2026-11-29",
+      "notes": "",
+      "outputName": "Kamigami_no_Asobi(CHINESE).iso",
+      "files": [
+        {
+          "url": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_CHS.patch",
+          "fallbackUrl": "https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/Kamigami_no_Asobi_CHS.patch"
         }
       ]
     }
@@ -104,6 +139,20 @@
       "cover": "https://pic1.imgdb.cn/i/0354sxJUXKMupe2eRx16kQ.png",
       "enabled": true,
       "order": 2
+    },
+    {
+      "id": "gd3",
+      "gameIds": [
+        "g3"
+      ],
+      "url": "https://ailyth99.github.io/kami/guide",
+      "title": "",
+      "highlight": "恶作剧",
+      "platform": "",
+      "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
+      "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
+      "enabled": true,
+      "order": 3
     }
   ]
 }
