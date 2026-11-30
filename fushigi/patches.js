@@ -84,7 +84,7 @@
       '<h2>' + esc(it.title) + '</h2></div>' +
       '<div class="c-crc">' + crc + '</div>' +
       (it.rom ? '<div class="c-rom">' + esc(it.rom) + '</div>' : '') +
-      '<div class="c-dl"><span class="fn">' + esc(it.file || baseName(it.url)) + '</span>' +
+      '<div class="c-dl">' +
       '<a class="btn" href="' + esc(it.url) + '" download>下载补丁</a>' + back +
       '</div></article>';
   }

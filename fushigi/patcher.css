@@ -493,7 +493,11 @@
   color:rgba(255,247,251,.55);
 }
 
-.g-list{display:flex;flex-direction:column;gap:clamp(9px,1.2vw,13px)}
+.g-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(9px,1.2vw,13px);
+}
 .g-item{
   display:flex;align-items:flex-start;
   gap:clamp(10px,1.5vw,16px);
@@ -613,6 +617,7 @@
   .p-res .acts .p-btn{flex:1 1 auto}
   .p-games{margin-top:30px}
   .g-head{gap:12px}
+  .g-list{grid-template-columns:1fr}
   .g-no{display:none}
   .g-item{padding:13px 15px;border-radius:12px}
   .g-e{font-size:11px;white-space:normal}

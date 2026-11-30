@@ -130,18 +130,10 @@ a{color:inherit;text-decoration:none}
 }
 
 .c-dl{
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;
   margin-top:14px;
   padding-top:13px;
   border-top:1px dashed rgba(255,255,255,.10);
-}
-.fn{
-  flex:1 1 200px;
-  min-width:0;
-  font-family:"Consolas","Courier New",monospace;
-  font-size:12.5px;
-  color:var(--ink-faint);
-  word-break:break-all;
 }
 .btn{
   flex:none;
@@ -184,6 +176,5 @@ a{color:inherit;text-decoration:none}
 
 @media (max-width:520px){
   .hd-t{display:none}
-  .c-dl .fn{flex-basis:100%}
   .btn{flex:1 1 45%;text-align:center}
 }
