@@ -233,25 +233,52 @@
 
 /* ---------- 手动模式：补丁下载入口 ---------- */
 .p-dl{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   margin-top:clamp(10px,1.4vw,14px);
+  padding:11px 15px;
+  border:1px solid rgba(var(--acc-rgb),.42);
+  border-left:3px solid rgba(var(--acc-rgb),.92);
+  border-radius:4px 12px 12px 4px;
+  background:rgba(var(--acc-rgb),.07);
   font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Heiti SC","SimHei",sans-serif;
-  font-size:12.5px;
+  font-size:13px;
   line-height:1.8;
   letter-spacing:.02em;
-  color:rgba(255,247,251,.62);
+  color:rgba(255,247,251,.86);
 }
 .p-dl.hide{display:none}
+.p-dl .dl-k{
+  flex:0 0 auto;
+  font-family:"Bungee",sans-serif;
+  font-size:10px;
+  letter-spacing:.12em;
+  padding:3px 8px;
+  border-radius:5px;
+  color:#0a0d14;
+  background:rgb(var(--acc-rgb));
+  box-shadow:0 0 14px rgba(var(--acc-rgb),.55);
+}
 .p-dl a{
   color:rgb(var(--acc-rgb));
+  font-size:13.5px;
   text-decoration:underline;
-  text-decoration-color:rgba(var(--acc-rgb),.55);
+  text-decoration-color:rgba(var(--acc-rgb),.62);
   text-underline-offset:3px;
+  text-decoration-thickness:1.5px;
   transition:color .25s,text-decoration-color .25s,text-shadow .25s;
+  animation:dlGlow 2.8s ease-in-out infinite;
 }
 .p-dl a:hover{
   color:#ffc48f;
   text-decoration-color:rgba(var(--acc-rgb),1);
-  text-shadow:0 0 12px rgba(var(--acc-rgb),.55);
+  text-shadow:0 0 14px rgba(var(--acc-rgb),.75);
+}
+@keyframes dlGlow{
+  0%,100%{text-shadow:0 0 6px rgba(var(--acc-rgb),.30)}
+  50%{text-shadow:0 0 15px rgba(var(--acc-rgb),.70)}
+}
+@media(prefers-reduced-motion:reduce){
+  .p-dl a{animation:none}
 }
 
 /* ---------- 补丁状态槽 ---------- */
