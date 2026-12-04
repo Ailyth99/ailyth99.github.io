@@ -13,7 +13,6 @@ let folderKey = "";
 let lbIndex = -1;
 const STORE = "fontrev.v1.";
 
-/* ---------- filename -> codepoint ---------- */
 function parseCode(name){
   const stem = name.replace(IMG_EXT, "");
   let m = stem.match(/U\+([0-9A-Fa-f]{4,6})/);
