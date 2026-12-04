@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Font Glyph Review</title>
+<style>
+:root{
+  --bg:#16181d; --panel:#1e2128; --panel2:#252932; --line:#333945;
+  --txt:#e6e9ef; --dim:#8d95a4; --ok:#2ea86a; --okbg:#12301f;
+  --bad:#d6544f; --badbg:#331716; --acc:#4a9eff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg); color:var(--txt);
+  font:13px/1.5 "Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;
+  overflow:hidden;
+}
+#app{display:flex;flex-direction:column;height:100%}
+
+/* ---------- top bar ---------- */
+#bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);
+  flex:0 0 auto;z-index:5;
+}
+.btn{
+  background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  padding:5px 11px;border-radius:6px;cursor:pointer;font-size:12.5px;
+  white-space:nowrap;
+}
+.btn:hover{background:#2e333d;border-color:#444b59}
+.btn.pri{background:#20456e;border-color:#2f6099;color:#dce9ff}
+.btn.pri:hover{background:#28568a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#pick{display:none}
+.fold{color:var(--dim);font-size:12px;max-width:340px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.fold b{color:var(--txt);font-weight:600}
+#q{
+  background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  padding:5px 9px;border-radius:6px;width:170px;font-size:12.5px;outline:none;
+}
+#q:focus{border-color:var(--acc)}
+.tabs{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:7px;
+  border:1px solid var(--line)}
+.tab{
+  padding:3px 10px;border-radius:5px;cursor:pointer;font-size:12.5px;color:var(--dim);
+  border:0;background:none;white-space:nowrap;
+}
+.tab:hover{color:var(--txt)}
+.tab.on{background:#39404d;color:#fff}
+.tab i{font-style:normal;opacity:.75;font-size:11px;margin-left:3px}
+.sp{flex:1 1 auto}
+.rng{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px}
+.rng input{width:88px;accent-color:#5a6a80}
+#prog{height:3px;background:#2a2f39;position:relative;flex:0 0 auto}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ea86a,#4a9eff);
+  transition:width .15s}
+
+/* ---------- all chars strip ---------- */
+#chars{
+  display:none;align-items:flex-start;gap:10px;padding:7px 12px;
+  background:#1a1d23;border-bottom:1px solid var(--line);flex:0 0 auto;
+}
+#chars.on{display:flex}
+#chars .lbl{color:var(--dim);font-size:12px;white-space:nowrap;padding-top:5px}
+#chars .lbl b{color:var(--txt)}
+#chText{
+  flex:1 1 auto;max-height:84px;overflow-y:auto;
+  background:#0e1014;border:1px solid var(--line);border-radius:6px;
+  padding:4px 8px;font-size:16px;line-height:1.5;letter-spacing:1px;
+  color:#dfe6f2;word-break:break-all;user-select:text;cursor:text;
+}
+#chText::selection{background:#3b6ea5}
+
+/* ---------- grid ---------- */
+#wrap{flex:1 1 auto;overflow-y:auto;padding:14px 14px 80px;position:relative}
+#grid{
+  display:grid;gap:10px;
+  grid-template-columns:repeat(auto-fill,minmax(var(--cell,132px),1fr));
+}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  overflow:hidden;display:flex;flex-direction:column;position:relative;
+  outline:none;
+}
+.card.sel{box-shadow:0 0 0 2px var(--acc)}
+.card.ok{border-color:var(--ok);background:var(--okbg)}
+.card.bad{border-color:var(--bad);background:var(--badbg)}
+.card .pic{
+  position:relative;aspect-ratio:1/1;background:#fff;cursor:zoom-in;
+  display:flex;align-items:center;justify-content:center;
+  background-image:linear-gradient(45deg,#f2f2f2 25%,transparent 25%,transparent 75%,#f2f2f2 75%),
+                   linear-gradient(45deg,#f2f2f2 25%,transparent 25%,transparent 75%,#f2f2f2 75%);
+  background-size:14px 14px;background-position:0 0,7px 7px;
+}
+.card .pic img{width:100%;height:100%;object-fit:contain;display:block;image-rendering:auto}
+/* ---- 反色（护眼）模式 ---- */
+body.inv .card .pic{background:#0e1014;background-image:none}
+body.inv .card .pic img{filter:invert(1) contrast(1.06)}
+body.inv #lb .box{background:#0e1014}
+body.inv #lb .box img{filter:invert(1) contrast(1.06)}
+.card .pic .warn{
+  position:absolute;left:4px;top:4px;background:#b8860b;color:#fff;font-size:10px;
+  padding:1px 4px;border-radius:3px;letter-spacing:.5px;
+}
+.card .pic .del{
+  position:absolute;right:4px;top:4px;width:22px;height:22px;padding:0;
+  border:1px solid rgba(214,84,79,.55);border-radius:5px;
+  background:rgba(16,18,24,.72);color:#ff8b86;font-size:15px;line-height:1;
+  cursor:pointer;opacity:0;transition:opacity .12s,background .12s;
+}
+.card:hover .pic .del,.card.sel .pic .del{opacity:1}
+.card .pic .del:hover{background:#d6544f;color:#fff;border-color:#d6544f}
+.card .meta{
+  display:flex;align-items:baseline;gap:5px;padding:3px 6px 0;
+  font-size:12px;
+}
+.card .ch{font-size:16px;font-weight:600;line-height:1.1;font-family:"Microsoft YaHei",
+  "SimHei","PingFang SC",sans-serif}
+.card .cp{color:var(--dim);font-size:10.5px;font-family:Consolas,monospace}
+.card .acts{display:flex;gap:0;border-top:1px solid var(--line);margin-top:5px}
+.card .acts button{
+  flex:1;border:0;background:transparent;color:var(--dim);cursor:pointer;
+  padding:5px 0;font-size:11.5px;font-family:inherit;
+}
+.card .acts button:hover{background:#2b3038;color:var(--txt)}
+.card .acts button.on-ok{background:var(--ok);color:#fff}
+.card .acts button.on-bad{background:var(--bad);color:#fff}
+.card .acts button+button{border-left:1px solid var(--line)}
+
+/* ---------- empty ---------- */
+#empty{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;color:var(--dim);text-align:center;padding:30px;
+  pointer-events:none;
+}
+#empty.hide{display:none}
+#empty h1{font-size:17px;color:var(--txt);margin:0;font-weight:600}
+#empty p{margin:0;max-width:560px;line-height:1.9;font-size:12.5px}
+#empty kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;
+  border-radius:4px;padding:0 5px;font-family:Consolas,monospace;font-size:11px;color:var(--txt)}
+#empty .drop{
+  border:2px dashed #3d4552;border-radius:10px;padding:26px 40px;
+  pointer-events:auto;
+}
+
+/* ---------- lightbox ---------- */
+#lb{
+  position:fixed;inset:0;background:rgba(8,10,14,.9);display:none;
+  align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:50;
+}
+#lb.on{display:flex}
+#lb .box{background:#fff;padding:10px;border-radius:8px;box-shadow:0 20px 60px #000}
+#lb .box img{display:block;max-width:70vw;max-height:66vh;image-rendering:auto}
+#lb .info{display:flex;align-items:center;gap:14px;color:var(--txt);font-size:14px}
+#lb .info .big{font-size:34px;font-weight:700;font-family:"Microsoft YaHei","SimHei",sans-serif}
+#lb .info .cp{color:var(--dim);font-family:Consolas,monospace;font-size:12px}
+#lb .row{display:flex;gap:10px}
+#lb .hint{color:var(--dim);font-size:11.5px}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:#2b3340;border:1px solid #3d4757;color:#fff;
+  padding:8px 16px;border-radius:8px;font-size:12.5px;opacity:0;
+  transition:.22s;pointer-events:none;z-index:99;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <button class="btn pri" id="btnPick">选择图片目录</button>
+    <input type="file" id="pick" webkitdirectory directory multiple>
+    <span class="fold" id="fold">未选择目录</span>
+    <input id="q" placeholder="搜索 字 / 编码 / 文件名">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-f="all">全部<i>0</i></button>
+      <button class="tab" data-f="ok">已确认<i>0</i></button>
+      <button class="tab" data-f="bad">需重做<i>0</i></button>
+    </div>
+    <span class="sp"></span>
+    <button class="btn" id="btnInv" title="图片黑白反色（黑字→白字，护眼）">反色：开</button>
+    <div class="rng"><span>大小</span><input type="range" id="size" min="90" max="300" step="10" value="132"></div>
+    <button class="btn" id="btnTxtOk">导出确认 TXT</button>
+    <button class="btn" id="btnTxt">导出重做 TXT</button>
+    <button class="btn" id="btnCopyOk">复制确认</button>
+    <button class="btn" id="btnCopy">复制重做</button>
+    <button class="btn" id="btnReset" title="清空当前目录的判定记录">重置</button>
+  </div>
+  <div id="prog"><i></i></div>
+  <div id="chars">
+    <span class="lbl">目录全部文字 <b id="chN">0</b></span>
+    <div id="chText" title="点一下全选"></div>
+    <button class="btn" id="btnChCopy">复制</button>
+  </div>
+  <div id="wrap">
+    <div id="grid"></div>
+    <div id="empty">
+      <div class="drop">
+        <h1>拖入图片目录，或点「选择图片目录」</h1>
+        <p>
+          只读取本地文件，不上传任何东西。文件名需含编码，支持
+          <kbd>0000_U+4E13.png</kbd> / <kbd>U+4E13.png</kbd> /
+          <kbd>uni4E13.png</kbd> / <kbd>4E13.png</kbd> / <kbd>19987.png</kbd>。
+        </p>
+      </div>
+      <p>
+        点图放大看细节 · 每张卡片下方一个按钮「标记重做」（再点一次取消）<br>
+        键盘：<kbd>← → ↑ ↓</kbd> 移动　<kbd>空格</kbd>/<kbd>X</kbd>=标记重做并跳下一张　
+        <kbd>Backspace</kbd>=取消标记　<kbd>Delete</kbd>=删除硬盘上的文件　<kbd>Esc</kbd>=关闭放大
+      </p>
+      <p>删除功能只有用「选择目录」按钮打开的目录可用（拖拽/普通选择是只读）；卡片右上角 × 或 <kbd>Delete</kbd> 删。</p>
+      <p>两个状态互斥：<b>点过的＝需重做</b>，<b>没点的＝已确认（合格）</b>，不用为合格的字点任何按钮。</p>
+      <p>标记按目录名自动保存在浏览器里，下次打开同一目录自动恢复。</p>
+    </div>
+  </div>
+</div>
+
+<div id="lb">
+  <div class="box"><img id="lbImg" alt=""></div>
+  <div class="info">
+    <span class="big" id="lbCh"></span>
+    <span class="cp" id="lbCp"></span>
+    <span class="cp" id="lbFn"></span>
+  </div>
+  <div class="row">
+    <button class="btn pri" id="lbBad">标记重做 (空格)</button>
+    <button class="btn" id="lbClear">取消标记 (退格)</button>
+    <button class="btn" id="lbPrev">← 上一张</button>
+    <button class="btn" id="lbNext">下一张 →</button>
+    <button class="btn" id="lbDel">删除文件 (Del)</button>
+  </div>
+  <div class="hint">Esc 关闭</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const IMG_EXT = /\.(png|jpe?g|webp|bmp|gif)$/i;
+const ST_OK = 1, ST_BAD = 2;
+
+let items = [];          // {id, code, ch, file, name, url, ink, state}
+let view = [];           // filtered items
+let byId = new Map();
+let filter = "all";
+let sel = 0;             // index in view
+let folderKey = "";
+let lbIndex = -1;
+const STORE = "fontrev.v1.";
+
+/* ---------- filename -> codepoint ---------- */
+function parseCode(name){
+  const stem = name.replace(IMG_EXT, "");
+  let m = stem.match(/U\+([0-9A-Fa-f]{4,6})/);
+  if(m) return parseInt(m[1], 16);
+  m = stem.match(/uni([0-9A-Fa-f]{4,6})/i);
+  if(m) return parseInt(m[1], 16);
+  // literal char in filename
+  for(const c of stem){
+    const cp = c.codePointAt(0);
+    if(cp > 0x2E80) return cp;
+  }
+  // bare hex token: 4E13, 4e13 ; avoid matching pure digit runs as hex first
+  const toks = stem.split(/[^0-9A-Za-z]+/).filter(Boolean);
+  for(const t of toks){
+    if(/^[0-9A-Fa-f]{4,6}$/.test(t) && /[A-Fa-f]/.test(t)){
+      const v = parseInt(t,16);
+      if(v <= 0x10FFFF) return v;
+    }
+  }
+  // pure decimal (last resort), take the longest numeric token
+  let best = null;
+  for(const t of toks){
+    if(/^\d{3,7}$/.test(t)){
+      const v = parseInt(t,10);
+      if(v >= 0x2E80 && v <= 0x10FFFF && (best === null || t.length > best.t.length)) best = {v,t};
+    }
+  }
+  if(best) return best.v;
+  return null;
+}
+
+/* ---------- ink coverage (blank detection) ---------- */
+function inkRatio(img){
+  try{
+    const S = 32, c = document.createElement("canvas");
+    c.width = c.height = S;
+    const x = c.getContext("2d", {willReadFrequently:true});
+    x.clearRect(0,0,S,S);
+    x.drawImage(img,0,0,S,S);
+    const d = x.getImageData(0,0,S,S).data;
+    let ink = 0;
+    for(let i=0;i<d.length;i+=4){
+      if(d[i+3] > 24){
+        const l = d[i]*.299 + d[i+1]*.587 + d[i+2]*.114;
+        if(l < 238) ink++;
+      }
+    }
+    return ink / (S*S);
+  }catch(e){ return -1; }
+}
+
+/* ---------- load ---------- */
+// entries: [{name, path, file, dir}]  dir = FileSystemDirectoryHandle (null when read-only)
+function buildItems(ent){
+  const list = [];
+  for(const o of ent){
+    if(!IMG_EXT.test(o.name)) continue;
+    const code = parseCode(o.name);
+    if(code === null) continue;
+    list.push(Object.assign({}, o, {code}));
+  }
+  if(!list.length){ toast("没有找到可识别的 PNG（文件名需含 U+XXXX 之类编码）"); return; }
+
+  // folder key = path before filename, keeps separate dirs' progress apart
+  folderKey = (list[0].path.split("/").slice(0,-1).join("/")) || "root";
+
+  // dispose old urls
+  items.forEach(it => it.url && URL.revokeObjectURL(it.url));
+  items = []; byId.clear();
+
+  list.sort((a,b)=> a.code - b.code || a.name.localeCompare(b.name));
+  const saved = readStore();
+
+  for(const o of list){
+    let ch = "";
+    try{ ch = String.fromCodePoint(o.code); }catch(e){ continue; }
+    const ck = o.code.toString(16).toUpperCase();
+    let st = saved[ck];
+    if(st === undefined) st = saved[o.path];   // 兼容旧存档（当时按路径当键）
+    const it = {
+      id: o.path, code: o.code, ch, name: o.name,
+      url: URL.createObjectURL(o.file), dir: o.dir || null,
+      ink: -2, state: st === ST_BAD ? ST_BAD : 0
+    };
+    items.push(it); byId.set(it.id, it);
+  }
+
+  $("#fold").innerHTML = `<b>${esc(folderKey)}</b> · ${items.length} 张` +
+    (canDel() ? ` · <span style="color:#d6544f">可删除</span>` : "");
+  $("#empty").classList.add("hide");
+  sel = 0;
+  render();
+  probeInk();
+}
+
+function loadFiles(files){
+  const ent = [];
+  for(const f of files){
+    const rel = f.webkitRelativePath || f.name;
+    ent.push({name: f.name, path: rel, file: f, dir: null});
+  }
+  buildItems(ent);
+}
+
+function canDel(){ return items.length > 0 && !!items[0].dir; }
+
+async function walkHandle(dir, prefix, out){
+  for await(const [name, h] of dir.entries()){
+    if(h.kind === "file"){
+      if(!IMG_EXT.test(name)) continue;
+      out.push({name, path: prefix + name, file: await h.getFile(), dir});
+    }else if(h.kind === "directory"){
+      await walkHandle(h, prefix + name + "/", out);
+    }
+  }
+}
+
+async function openDir(){
+  if(!window.showDirectoryPicker){ $("#pick").click(); return; }
+  let dh;
+  try{ dh = await window.showDirectoryPicker({mode:"readwrite", id:"glyphs"}); }
+  catch(e){ if(e.name !== "AbortError") toast("打开目录失败：" + e.message); return; }
+  try{
+    const st = await dh.requestPermission({mode:"readwrite"});
+    if(st !== "granted") toast("未授权写入，本次只能查看，不能删文件");
+    const out = [];
+    await walkHandle(dh, dh.name + "/", out);
+    buildItems(out);
+  }catch(e){ toast("读取目录失败：" + e.message); }
+}
+
+/* delete one PNG from disk */
+async function delItem(it){
+  if(!it) return;
+  if(!it.dir){ toast("只读模式（拖拽/普通选择打开）：请用「选择目录」按钮重开才能删文件"); return; }
+  if(!confirm("从硬盘删除这个文件？\n" + it.id + "\n（不可恢复）")) return;
+  try{
+    await it.dir.removeEntry(it.name);
+  }catch(e){
+    toast("删除失败：" + e.message);
+    return;
+  }
+  const i = items.indexOf(it);
+  if(i >= 0) items.splice(i, 1);
+  byId.delete(it.id);
+  if(it.url) URL.revokeObjectURL(it.url);
+  saveStore();
+  if(sel >= view.length - 1) sel = Math.max(0, view.length - 2);
+  render(); paintSel();
+  if(lbIndex >= 0){ if(!view.length) closeLb(); else openLb(Math.min(lbIndex, view.length - 1)); }
+  toast("已删除 " + it.name);
+}
+
+function probeInk(){
+  let i = 0;
+  const step = () => {
+    const end = Math.min(i + 12, items.length);
+    for(; i < end; i++){
+      const it = items[i];
+      const im = new Image();
+      im.onload = () => {
+        it.ink = inkRatio(im);
+        const el = document.querySelector(`[data-id="${cssq(it.id)}"] .pic`);
+        if(el && it.ink >= 0 && it.ink < 0.004 && !el.querySelector(".warn")){
+          const b = document.createElement("span");
+          b.className = "warn"; b.textContent = "空?";
+          b.title = "疑似空白/极淡图 (ink " + (it.ink*100).toFixed(1) + "%)";
+          el.appendChild(b);
+        }
+      };
+      im.src = it.url;
+    }
+    if(i < items.length) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- store ---------- */
+function ckey(it){ return it.code.toString(16).toUpperCase(); }
+function readStore(){
+  let s = null;
+  try{ s = localStorage.getItem(STORE + folderKey); }catch(e){ return {}; }
+  if(!s){
+    // 兜底：路径前缀变了（选上级目录 ↔ 选本目录），找结尾同名的桶
+    const tail = "/" + (folderKey.split("/").pop() || folderKey);
+    try{
+      for(let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if(k && k.indexOf(STORE) === 0 && k.endsWith(tail)){ s = localStorage.getItem(k); break; }
+      }
+    }catch(e){}
+  }
+  try{ return JSON.parse(s || "{}"); }catch(e){ return {}; }
+}
+function saveStore(){
+  const o = {};
+  for(const it of items) if(it.state) o[ckey(it)] = it.state;
+  try{ localStorage.setItem(STORE + folderKey, JSON.stringify(o)); }catch(e){}
+}
+
+/* ---------- render ---------- */
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function cssq(s){ return String(s).replace(/["\\]/g, "\\$&"); }
+
+function applyFilter(){
+  const q = $("#q").value.trim().toLowerCase();
+  view = items.filter(it => {
+    if(filter === "ok" && it.state === ST_BAD) return false;
+    if(filter === "bad" && it.state !== ST_BAD) return false;
+    if(!q) return true;
+    const hex = it.code.toString(16).toUpperCase();
+    return it.ch === q || it.ch.includes(q) ||
+      hex.includes(q.toUpperCase()) || ("u+"+hex).toLowerCase().includes(q) ||
+      it.name.toLowerCase().includes(q);
+  });
+}
+
+function render(){
+  applyFilter();
+  const grid = $("#grid");
+  const html = view.map((it, i) => {
+    const cls = it.state === ST_BAD ? "bad" : "";
+    const warn = (it.ink >= 0 && it.ink < 0.004)
+      ? `<span class="warn" title="疑似空白/极淡图 (ink ${(it.ink*100).toFixed(1)}%)">空?</span>` : "";
+    return `<div class="card ${cls}${i===sel?" sel":""}" data-id="${esc(it.id)}" data-i="${i}" tabindex="-1">
+      <div class="pic" data-act="zoom">${warn}<img src="${it.url}" loading="lazy" alt="">
+        <button class="del" data-act="del" title="删除硬盘上的这个文件">×</button>
+      </div>
+      <div class="meta"><span class="ch">${esc(it.ch)}</span><span class="cp">U+${it.code.toString(16).toUpperCase().padStart(4,"0")}</span></div>
+      <div class="acts">
+        <button data-act="bad" class="${it.state===ST_BAD?"on-bad":""}">${it.state===ST_BAD?"已标记重做 · 点此取消":"标记重做"}</button>
+      </div>
+    </div>`;
+  }).join("");
+  grid.innerHTML = html || `<div style="color:var(--dim);padding:40px;grid-column:1/-1">该筛选下没有条目</div>`;
+
+  // counts
+  let bad = 0;
+  for(const it of items) if(it.state === ST_BAD) bad++;
+  const cnt = {all: items.length, ok: items.length - bad, bad};
+  document.querySelectorAll("#tabs .tab").forEach(t => {
+    t.querySelector("i").textContent = cnt[t.dataset.f];
+    t.classList.toggle("on", t.dataset.f === filter);
+  });
+  const done = items.length ? bad / items.length * 100 : 0;
+  $("#prog i").style.width = done + "%";
+  $("#fold").title = folderKey;
+  showChars();
+}
+
+function setState(it, st){
+  it.state = (it.state === st) ? 0 : st;   // click same again = clear
+  saveStore();
+  const el = document.querySelector(`[data-id="${cssq(it.id)}"]`);
+  if(el){
+    el.classList.toggle("bad", it.state === ST_BAD);
+    const bb = el.querySelector('[data-act="bad"]');
+    bb.classList.toggle("on-bad", it.state === ST_BAD);
+    bb.textContent = it.state === ST_BAD ? "已标记重做 · 点此取消" : "标记重做";
+    let bad = 0; for(const x of items) if(x.state === ST_BAD) bad++;
+    const c = {all: items.length, ok: items.length - bad, bad};
+    document.querySelectorAll("#tabs .tab").forEach(t => { t.querySelector("i").textContent = c[t.dataset.f]; });
+    $("#prog i").style.width = (bad / items.length * 100) + "%";
+  }
+  if(filter !== "all") render();   // item may need to leave the current view
+}
+
+/* ---------- selection ---------- */
+function moveSel(d){
+  if(!view.length) return;
+  sel = Math.max(0, Math.min(view.length - 1, sel + d));
+  paintSel();
+}
+function paintSel(){
+  document.querySelectorAll(".card.sel").forEach(e => e.classList.remove("sel"));
+  const el = document.querySelector(`.card[data-i="${sel}"]`);
+  if(el){
+    el.classList.add("sel");
+    el.scrollIntoView({block:"nearest"});
+  }
+}
+function cols(){
+  const g = $("#grid");
+  const c = getComputedStyle(g).gridTemplateColumns.split(" ").filter(Boolean).length;
+  return Math.max(1, c);
+}
+
+/* ---------- lightbox ---------- */
+function openLb(i){
+  if(!view[i]) return;
+  lbIndex = i; sel = i; paintSel();
+  const it = view[i];
+  $("#lbImg").src = it.url;
+  $("#lbCh").textContent = it.ch;
+  $("#lbCp").textContent = "U+" + it.code.toString(16).toUpperCase().padStart(4,"0");
+  $("#lbFn").textContent = it.name;
+  $("#lb").classList.add("on");
+}
+function closeLb(){ $("#lb").classList.remove("on"); lbIndex = -1; }
+function lbNav(d){
+  if(lbIndex < 0) return;
+  const n = Math.max(0, Math.min(view.length - 1, lbIndex + d));
+  openLb(n);
+}
+
+/* ---------- export ---------- */
+function charsOf(st){ return items.filter(it => it.state === st).map(it => it.ch); }
+// 两态互斥：点过「标记重做」的＝需重做；没点的＝已确认（合格）
+function confirmedChars(){ return items.filter(it => it.state !== ST_BAD).map(it => it.ch); }
+function redoChars(){ return items.filter(it => it.state === ST_BAD).map(it => it.ch); }
+function buildTxt(oneLine, list){
+  const cs = list || redoChars();
+  if(!cs.length) return "";
+  return oneLine ? cs.join("") : cs.join("\n");
+}
+function exportList(cs, tag, label, sep){
+  if(!cs.length){ toast("还没有「" + label + "」的字"); return; }
+  const blob = new Blob([cs.join(sep || "\n")], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = tag + "_" + (folderKey.split("/").pop() || "font") + ".txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("已导出 " + cs.length + " 个「" + label + "」字");
+}
+async function copyText(txt, msg){
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
+  toast(msg);
+}
+async function copyList(cs, label){
+  if(!cs.length){ toast("还没有「" + label + "」的字"); return; }
+  await copyText(cs.join("\n"), "已复制 " + cs.length + " 个「" + label + "」字");
+}
+const doExport   = () => exportList(redoChars(), "redo", "需要重做");
+const doExportOk = () => exportList(confirmedChars(), "ok", "已确认");
+const doCopy     = () => copyList(redoChars(), "需要重做");
+const doCopyOk   = () => copyList(confirmedChars(), "已确认");
+
+// 目录里所有 PNG 对应的字，去重 + 按码位升序，连成一行
+function allChars(){
+  const seen = new Set(), out = [];
+  for(const it of items){
+    if(seen.has(it.code)) continue;
+    seen.add(it.code); out.push(it.ch);
+  }
+  return out;
+}
+const doExportAll = () => exportList(allChars(), "all", "全部文字", "");
+function showChars(){
+  const all = allChars();
+  $("#chText").textContent = all.join("");
+  $("#chN").textContent = all.length;
+  $("#chars").classList.toggle("on", all.length > 0);
+}
+
+/* ---------- toast ---------- */
+let ttm;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(ttm); ttm = setTimeout(() => t.classList.remove("on"), 1800);
+}
+
+/* ---------- events ---------- */
+$("#btnPick").onclick = () => openDir();
+$("#pick").onchange = e => { if(e.target.files.length) loadFiles(e.target.files); e.target.value = ""; };
+
+$("#grid").addEventListener("click", e => {
+  const card = e.target.closest(".card");
+  if(!card) return;
+  const it = byId.get(card.dataset.id);
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  sel = +card.dataset.i;
+  if(act === "bad"){ setState(it, ST_BAD); return; }
+  if(act === "del"){ delItem(it); return; }
+  if(act === "zoom"){ openLb(sel); return; }
+  paintSel();
+});
+
+$("#tabs").addEventListener("click", e => {
+  const t = e.target.closest(".tab"); if(!t) return;
+  filter = t.dataset.f; sel = 0; render();
+});
+$("#q").addEventListener("input", () => { sel = 0; render(); });
+
+/* ---------- invert (护眼反色) ---------- */
+function setInv(on){
+  document.body.classList.toggle("inv", on);
+  const b = $("#btnInv");
+  b.textContent = "反色：" + (on ? "开" : "关");
+  b.classList.toggle("pri", on);
+  try{ localStorage.setItem("fontrev.inv", on ? "1" : "0"); }catch(e){}
+}
+$("#btnInv").onclick = () => setInv(!document.body.classList.contains("inv"));
+(function(){
+  let v = "1";
+  try{ v = localStorage.getItem("fontrev.inv") || "1"; }catch(e){}
+  setInv(v === "1");
+})();
+
+$("#size").oninput = e => document.documentElement.style.setProperty("--cell", e.target.value + "px");
+
+$("#btnTxt").onclick = doExport;
+$("#btnTxtOk").onclick = doExportOk;
+$("#btnChCopy").onclick = () => {
+  const cs = allChars();
+  if(!cs.length){ toast("还没有加载目录"); return; }
+  copyText(cs.join(""), "已复制 " + cs.length + " 个字");
+};
+$("#chText").onclick = () => {
+  const r = document.createRange();
+  r.selectNodeContents($("#chText"));
+  const s = getSelection();
+  s.removeAllRanges(); s.addRange(r);
+};
+$("#btnCopy").onclick = doCopy;
+$("#btnCopyOk").onclick = doCopyOk;
+$("#btnReset").onclick = () => {
+  if(!items.length) return;
+  if(!confirm("清空当前目录的全部标记记录？（" + folderKey + "）")) return;
+  items.forEach(it => it.state = 0);
+  saveStore(); render();
+};
+
+$("#lbBad").onclick = () => { const it = view[lbIndex]; if(it && it.state !== ST_BAD){ setState(it, ST_BAD); } lbNav(1); };
+$("#lbClear").onclick = () => { const it = view[lbIndex]; if(it && it.state === ST_BAD){ setState(it, 0); } };
+$("#lbPrev").onclick = () => lbNav(-1);
+$("#lbNext").onclick = () => lbNav(1);
+$("#lbDel").onclick = () => { const it = view[lbIndex]; if(it) delItem(it); };
+$("#lb").onclick = e => { if(e.target.id === "lb") closeLb(); };
+
+document.addEventListener("keydown", e => {
+  if(e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA"){
+    if(e.key === "Escape") e.target.blur();
+    return;
+  }
+  const k = e.key;
+  if(lbIndex >= 0){
+    if(k === "Escape"){ closeLb(); e.preventDefault(); return; }
+    if(k === "ArrowRight" || k === "ArrowDown"){ lbNav(1); e.preventDefault(); return; }
+    if(k === "ArrowLeft" || k === "ArrowUp"){ lbNav(-1); e.preventDefault(); return; }
+    if(k === " " || k === "Enter" || k === "x" || k === "X"){ $("#lbBad").click(); e.preventDefault(); return; }
+    if(k === "Backspace"){ $("#lbClear").click(); e.preventDefault(); return; }
+    if(k === "Delete"){ $("#lbDel").click(); e.preventDefault(); return; }
+    return;
+  }
+  if(!view.length) return;
+  const c = cols();
+  if(k === "ArrowRight"){ moveSel(1); e.preventDefault(); }
+  else if(k === "ArrowLeft"){ moveSel(-1); e.preventDefault(); }
+  else if(k === "ArrowDown"){ moveSel(c); e.preventDefault(); }
+  else if(k === "ArrowUp"){ moveSel(-c); e.preventDefault(); }
+  else if(k === " " || k === "Enter" || k === "x" || k === "X"){
+    const it = view[sel];
+    if(it){
+      if(it.state !== ST_BAD) it.state = ST_BAD;
+      saveStore();
+      sel = Math.min(view.length - 1, sel + 1);
+      render(); paintSel();
+    }
+    e.preventDefault();
+  }
+  else if(k === "Backspace"){
+    const it = view[sel];
+    if(it){ it.state = 0; saveStore(); render(); paintSel(); }
+    e.preventDefault();
+  }
+  else if(k === "Delete"){
+    const it = view[sel];
+    if(it) delItem(it);
+    e.preventDefault();
+  }
+  else if(k === "Home"){ sel = 0; paintSel(); e.preventDefault(); }
+  else if(k === "End"){ sel = view.length - 1; paintSel(); e.preventDefault(); }
+});
+
+/* drag & drop a folder */
+const wrap = $("#wrap");
+wrap.addEventListener("dragover", e => { e.preventDefault(); });
+wrap.addEventListener("drop", async e => {
+  e.preventDefault();
+  const out = [];
+  const items0 = e.dataTransfer.items;
+  if(items0 && items0.length && items0[0].webkitGetAsEntry){
+    const walk = async (entry) => {
+      if(entry.isFile){
+        await new Promise(res => entry.file(f => { out.push(f); res(); }, res));
+      }else if(entry.isDirectory){
+        const rd = entry.createReader();
+        const readAll = () => new Promise(res => rd.readEntries(async es => {
+          if(!es.length) return res();
+          for(const en of es) await walk(en);
+          readAll().then(res);
+        }, res));
+        await readAll();
+      }
+    };
+    for(const it of items0){
+      const en = it.webkitGetAsEntry();
+      if(en) await walk(en);
+    }
+  }else{
+    for(const f of e.dataTransfer.files) out.push(f);
+  }
+  if(out.length) loadFiles(out);
+  else toast("没读到文件");
+});
+
+/* restore last folder if any */
+if(location.hash === "#demo"){}
+</script>
+</body>
+</html>
