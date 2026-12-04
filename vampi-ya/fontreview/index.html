@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Font Glyph Review</title>
+<link rel="stylesheet" href="font_review.css">
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <button class="btn pri" id="btnPick">选择图片目录</button>
+    <input type="file" id="pick" webkitdirectory directory multiple>
+    <span class="fold" id="fold">未选择目录</span>
+    <input id="q" placeholder="搜索 字 / 编码 / 文件名">
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-f="all">全部<i>0</i></button>
+      <button class="tab" data-f="ok">已确认<i>0</i></button>
+      <button class="tab" data-f="bad">需重做<i>0</i></button>
+    </div>
+    <span class="sp"></span>
+    <button class="btn" id="btnInv" title="图片黑白反色（黑字→白字，护眼）">反色：开</button>
+    <div class="rng"><span>大小</span><input type="range" id="size" min="90" max="300" step="10" value="132"></div>
+    <button class="btn" id="btnTxtOk">导出确认 TXT</button>
+    <button class="btn" id="btnTxt">导出重做 TXT</button>
+    <button class="btn" id="btnCopyOk">复制确认</button>
+    <button class="btn" id="btnCopy">复制重做</button>
+    <button class="btn" id="btnReset" title="清空当前目录的判定记录">重置</button>
+  </div>
+  <div id="prog"><i></i></div>
+  <div id="chars">
+    <span class="lbl">目录全部文字 <b id="chN">0</b></span>
+    <div id="chText" title="点一下全选"></div>
+    <button class="btn" id="btnChCopy">复制</button>
+  </div>
+  <div id="wrap">
+    <div id="grid"></div>
+    <div id="empty">
+      <div class="drop">
+        <h1>拖入图片目录，或点「选择图片目录」</h1>
+        <p>
+          只读取本地文件，不上传任何东西。文件名需含编码，支持
+          <kbd>0000_U+4E13.png</kbd> / <kbd>U+4E13.png</kbd> /
+          <kbd>uni4E13.png</kbd> / <kbd>4E13.png</kbd> / <kbd>19987.png</kbd>。
+        </p>
+      </div>
+      <p>
+        点图放大看细节 · 每张卡片下方一个按钮「标记重做」（再点一次取消）<br>
+        键盘：<kbd>← → ↑ ↓</kbd> 移动　<kbd>空格</kbd>/<kbd>X</kbd>=标记重做并跳下一张　
+        <kbd>Backspace</kbd>=取消标记　<kbd>Delete</kbd>=删除硬盘上的文件　<kbd>Esc</kbd>=关闭放大
+      </p>
+      <p>删除功能只有用「选择目录」按钮打开的目录可用（拖拽/普通选择是只读）；卡片右上角 × 或 <kbd>Delete</kbd> 删。</p>
+      <p>两个状态互斥：<b>点过的＝需重做</b>，<b>没点的＝已确认（合格）</b>，不用为合格的字点任何按钮。</p>
+      <p>标记按目录名自动保存在浏览器里，下次打开同一目录自动恢复。</p>
+    </div>
+  </div>
+</div>
+
+<div id="lb">
+  <div class="box"><img id="lbImg" alt=""></div>
+  <div class="info">
+    <span class="big" id="lbCh"></span>
+    <span class="cp" id="lbCp"></span>
+    <span class="cp" id="lbFn"></span>
+  </div>
+  <div class="row">
+    <button class="btn pri" id="lbBad">标记重做 (空格)</button>
+    <button class="btn" id="lbClear">取消标记 (退格)</button>
+    <button class="btn" id="lbPrev">← 上一张</button>
+    <button class="btn" id="lbNext">下一张 →</button>
+    <button class="btn" id="lbDel">删除文件 (Del)</button>
+  </div>
+  <div class="hint">Esc 关闭</div>
+</div>
+
+<div id="toast"></div>
+
+<script src="font_review.js"></script>
+</body>
+</html>
