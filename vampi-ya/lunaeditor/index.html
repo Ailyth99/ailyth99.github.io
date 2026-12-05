@@ -41,12 +41,7 @@
   </div>
   <div class="spacer"></div>
   <div class="group">
-    <label for="exportScale" style="margin:0; font-size:13px">导出倍率</label>
-    <select id="exportScale">
-      <option value="1">1x</option>
-      <option value="2" selected>2x</option>
-      <option value="4">4x</option>
-    </select>
+    <span style="font-size:13px; color:var(--ink-2)">按画布原始分辨率导出</span>
     <button id="btnPng" class="primary">导出 PNG</button>
     <button id="btnJpg">导出 JPG</button>
   </div>
@@ -107,7 +102,7 @@
         <button id="addShape">＋ 形状图层</button>
       </div>
       <div class="layers" id="layerList"></div>
-      <p class="hint">点画布可直接选中图层并拖动；选中后方向键微调（Shift＝10px）。</p>
+      <p class="hint">新建文字、形状图层默认出现在画布正中央（水平、垂直都居中），导入底图后已有图层也会跟着移到新画布的中央；画布本身在编辑区里也是上下左右居中显示。点画布可直接选中图层并拖动；选中后方向键微调（Shift＝10px）。在编辑区滚动鼠标滚轮可缩放画布视图，以光标处为中心放大看细节；按住鼠标右键拖动可平移画布视图，松开右键即结束，放大后方便查看不同区域；点上方「自适应」恢复适配大小。缩放和平移只改变视图，不改变画布尺寸和导出分辨率。</p>
     </section>
 
     <section>
