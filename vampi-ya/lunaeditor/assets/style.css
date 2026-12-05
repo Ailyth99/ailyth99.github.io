@@ -103,7 +103,7 @@
      when it fits; when zoomed larger than the stage the auto margins collapse
      to 0 and the stage scrolls from the top-left as before (safe centring). */
   .canvas-wrap{flex:none; margin:auto; box-shadow:0 10px 34px rgba(0,0,0,.35); line-height:0}
-  canvas#cv{touch-action:none; cursor:grab; display:block}
+  canvas#cv{touch-action:none; cursor:grab; display:block; image-rendering:crisp-edges; image-rendering:pixelated}
   canvas#cv:active{cursor:grabbing}
   body.panning, body.panning canvas#cv, body.panning .stage{cursor:grabbing !important}
 
