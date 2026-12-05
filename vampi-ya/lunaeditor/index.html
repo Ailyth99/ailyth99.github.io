@@ -356,6 +356,8 @@ function defaultTextLayer(text){
     fillType: "solid", fillColor: "#ffffff",
     gradientAngle: 90, gradientStops: [ {color:"#8f7fe8", pos:0}, {color:"#f2a7c3", pos:100} ],
     strokeColor: "#2c2140", strokeWidth: 0,
+    strokeType: "solid", strokeGradientAngle: 90,
+    strokeGradientStops: [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ],
     shadowOn: false, shadowColor: "#000000", shadowX: 4, shadowY: 6, shadowBlur: 6,
     glowOn: false, glowColor: "#b0cbae", glowBlur: 18, glowStrength: 2
   };
@@ -368,9 +370,19 @@ function defaultShapeLayer(){
     fillType: "gradient", fillColor: "#7d94e8",
     gradientAngle: 0, gradientStops: [ {color:"#5b7fe8", pos:0}, {color:"#9b6bd6", pos:55}, {color:"#e88bc0", pos:100} ],
     strokeColor: "#3a2a5a", strokeWidth: 4,
+    strokeType: "solid", strokeGradientAngle: 90,
+    strokeGradientStops: [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ],
     shadowOn: false, shadowColor: "#000000", shadowX: 3, shadowY: 5, shadowBlur: 8,
     glowOn: false, glowColor: "#b0cbae", glowBlur: 16, glowStrength: 2
   };
+}
+/* old presets have no stroke-gradient fields: fill in defaults, keep solid stroke */
+function ensureStrokeFields(l){
+  if (l.strokeType !== "gradient") l.strokeType = "solid";
+  if (typeof l.strokeGradientAngle !== "number" || isNaN(l.strokeGradientAngle)) l.strokeGradientAngle = 90;
+  if (!Array.isArray(l.strokeGradientStops) || !l.strokeGradientStops.length){
+    l.strokeGradientStops = [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ];
+  }
 }
 function layerDisplayName(l){
   if (l.name) return l.name;
@@ -426,11 +438,23 @@ function presetD(){
   t2.x = 590; t2.y = 90;
   return { canvas:{w:900,h:180,bgType:"transparent",bgColor:"#000000"}, layers:[s,t1,t2] };
 }
+function presetE(){
+  var t = defaultTextLayer("物語を始めますか？");
+  t.fontFamily = "\"Noto Sans JP\", \"Noto Sans SC\", sans-serif";
+  t.fontSize = 76; t.fontWeight = 900; t.letterSpacing = 2;
+  t.fillType = "solid"; t.fillColor = "#ffffff";
+  t.strokeType = "gradient"; t.strokeGradientAngle = 90;
+  t.strokeGradientStops = [ {color:"#e60012", pos:0}, {color:"#ff7a00", pos:55}, {color:"#ffd200", pos:100} ];
+  t.strokeWidth = 10;
+  t.x = 450; t.y = 90;
+  return { canvas:{w:900,h:180,bgType:"transparent",bgColor:"#000000"}, layers:[t] };
+}
 var BUILTINS = [
   { name:"CHAPTER 章节字", desc:"红色衬线 · 黑色粗描边", make: presetA },
   { name:"斜排标题字", desc:"红粉渐变 · 紫描边 · 倾斜 −15°", make: presetB },
   { name:"扭曲之音", desc:"紫粉渐变 · 深紫描边", make: presetC },
-  { name:"章节横幅条", desc:"蓝紫渐变底 · 白字＋大标题", make: presetD }
+  { name:"章节横幅条", desc:"蓝紫渐变底 · 白字＋大标题", make: presetD },
+  { name:"物語 渐变描边", desc:"白字纯色 · 红→黄渐变描边", make: presetE }
 ];
 
 /* ============================== state ============================== */
@@ -457,7 +481,7 @@ function applyProject(p, keepBg){
   if (typeof p.canvas.bgOpacity === "number") state.canvas.bgOpacity = p.canvas.bgOpacity;
   if (typeof p.canvas.bgVisible === "boolean") state.canvas.bgVisible = p.canvas.bgVisible;
   state.layers = deepClone(p.layers || []);
-  state.layers.forEach(function(l){ if (!l.id) l.id = uid(); });
+  state.layers.forEach(function(l){ if (!l.id) l.id = uid(); ensureStrokeFields(l); });
   state.selectedId = state.layers.length ? state.layers[state.layers.length-1].id : null;
   if (!keepBg && p.canvas.bgImageSrc){
     setBgImageFromSrc(p.canvas.bgImageSrc, p.canvas.bgImageName || "预设底图", false);
@@ -515,17 +539,25 @@ function syncUndoBtns(){
 /* ============================== rendering ============================== */
 var cv = $("#cv"), ctx = cv.getContext("2d");
 
-function makeGradient(c, l, cx, cy, w, h){
-  var ang = (l.gradientAngle || 0) * Math.PI / 180;
+function makeGradientFrom(c, angle, stopsIn, cx, cy, w, h){
+  var ang = (angle || 0) * Math.PI / 180;
   var half = (Math.abs(w * Math.cos(ang)) + Math.abs(h * Math.sin(ang))) / 2 || 1;
   var g = c.createLinearGradient(cx - Math.cos(ang)*half, cy - Math.sin(ang)*half, cx + Math.cos(ang)*half, cy + Math.sin(ang)*half);
-  var stops = deepClone(l.gradientStops || []).sort(function(a,b){ return a.pos - b.pos; });
+  var stops = deepClone(stopsIn || []).sort(function(a,b){ return a.pos - b.pos; });
   if (!stops.length) stops = [{color:"#ffffff",pos:0},{color:"#cccccc",pos:100}];
   stops.forEach(function(s){ try{ g.addColorStop(clamp(s.pos,0,100)/100, s.color); }catch(e){} });
   return g;
 }
+function makeGradient(c, l, cx, cy, w, h){
+  return makeGradientFrom(c, l.gradientAngle, l.gradientStops, cx, cy, w, h);
+}
 function fillStyleFor(c, l, cx, cy, w, h){
   return l.fillType === "gradient" ? makeGradient(c, l, cx, cy, w, h) : l.fillColor;
+}
+function strokeStyleFor(c, l, cx, cy, w, h){
+  return l.strokeType === "gradient"
+    ? makeGradientFrom(c, l.strokeGradientAngle, l.strokeGradientStops, cx, cy, w, h)
+    : l.strokeColor;
 }
 function checkerPattern(c){
   var p = document.createElement("canvas"); p.width = p.height = 16;
@@ -602,7 +634,8 @@ function drawTextLayer(c, l){
   }
   /* stroke */
   if (l.strokeWidth > 0){
-    c.strokeStyle = l.strokeColor; c.lineWidth = l.strokeWidth * 2;
+    c.strokeStyle = strokeStyleFor(c, l, 0, 0, Math.max(info.bw,1), Math.max(info.bh,1));
+    c.lineWidth = l.strokeWidth * 2;
     drawTextPass(c, l, info, "stroke");
   }
   /* fill */
@@ -644,7 +677,7 @@ function drawShapeLayer(c, l){
   c.fillStyle = fill; c.fill();
   if (l.strokeWidth > 0){
     shapePath(c, l);
-    c.strokeStyle = l.strokeColor; c.lineWidth = l.strokeWidth; c.stroke();
+    c.strokeStyle = strokeStyleFor(c, l, 0, 0, l.w, l.h); c.lineWidth = l.strokeWidth; c.stroke();
   }
 }
 function withTransform(c, l, fn){
@@ -856,9 +889,19 @@ function fillSectionHTML(l){
   }
   return h + '</div>';
 }
-function strokeSectionHTML(){
-  return '<div class="prop-group"><h3>描边</h3><div class="grid2">' +
-    colorCtl("描边颜色", "strokeColor") + numCtl("描边粗细 px（0＝无）", "strokeWidth", 0, 60, 0.5) + '</div></div>';
+function strokeSectionHTML(l){
+  var h = '<div class="prop-group"><h3>描边</h3>' +
+    '<div class="seg" style="margin-bottom:8px"><button data-stroketype="solid">纯色</button><button data-stroketype="gradient">渐变</button></div>';
+  if (l.strokeType === "gradient"){
+    h += rangeCtl("描边渐变角度 °", "strokeGradientAngle", 0, 360, 1);
+    h += '<div class="ctl"><label>描边色标（左→右）</label><div id="strokeStopsBox"></div>' +
+         '<button id="addStrokeStop" style="width:100%">＋ 添加色标</button></div>';
+    h += numCtl("描边粗细 px（0＝无）", "strokeWidth", 0, 60, 0.5);
+  } else {
+    h += '<div class="grid2">' +
+      colorCtl("描边颜色", "strokeColor") + numCtl("描边粗细 px（0＝无）", "strokeWidth", 0, 60, 0.5) + '</div>';
+  }
+  return h + '</div>';
 }
 function fxSectionHTML(){
   return '<div class="prop-group"><h3>投影 / 外发光</h3>' +
@@ -907,7 +950,7 @@ function renderProps(){
       '<div class="grid2">' + numCtl("宽度 px", "w", 4, 4000, 1) + numCtl("高度 px", "h", 4, 4000, 1) + '</div>' +
       (l.shapeType === "roundRect" ? numCtl("圆角半径 px", "corner", 0, 500, 1) : "") + '</div>';
   }
-  h += fillSectionHTML(l) + strokeSectionHTML() + fxSectionHTML();
+  h += fillSectionHTML(l) + strokeSectionHTML(l) + fxSectionHTML();
   panel.innerHTML = h;
   bindProps(l);
 }
@@ -949,18 +992,31 @@ function bindProps(l){
     btn.classList.toggle("on", l.fillType === btn.getAttribute("data-filltype"));
     btn.addEventListener("click", function(){ l.fillType = btn.getAttribute("data-filltype"); renderProps(); render(); pushHistory(); });
   });
+  /* stroke type */
+  $$("[data-stroketype]", panel).forEach(function(btn){
+    btn.classList.toggle("on", (l.strokeType || "solid") === btn.getAttribute("data-stroketype"));
+    btn.addEventListener("click", function(){
+      l.strokeType = btn.getAttribute("data-stroketype");
+      ensureStrokeFields(l);
+      renderProps(); render(); pushHistory();
+    });
+  });
   renderStops(l);
+  renderStrokeStops(l);
   renderSubFx(l);
   var bf = $("#btnFont");
   if (bf) bf.addEventListener("click", function(){ $("#fileFont").click(); });
   var blf = $("#btnLocalFonts");
   if (blf) blf.addEventListener("click", loadLocalFonts);
 }
-function renderStops(l){
-  var box = $("#stopsBox"); if (!box) return;
+function renderStopsFor(l, stopsKey, boxId, addId){
+  var box = document.getElementById(boxId); if (!box) return;
   box.innerHTML = "";
-  var stops = (l.gradientStops || []).slice().sort(function(a,b){ return a.pos - b.pos; });
-  l.gradientStops = stops;
+  if (!Array.isArray(l[stopsKey]) || !l[stopsKey].length){
+    l[stopsKey] = [ {color:"#ffffff", pos:0}, {color:"#cccccc", pos:100} ];
+  }
+  var stops = l[stopsKey].slice().sort(function(a,b){ return a.pos - b.pos; });
+  l[stopsKey] = stops;
   stops.forEach(function(s, i){
     var row = document.createElement("div"); row.className = "stop-row";
     row.innerHTML = '<input type="color" aria-label="色标颜色" /><input type="range" min="0" max="100" step="1" aria-label="色标位置" /><input type="number" min="0" max="100" step="1" aria-label="色标位置数值" />' +
@@ -974,15 +1030,17 @@ function renderStops(l){
     num.addEventListener("input", function(){ s.pos = clamp(+num.value || 0, 0, 100); rng.value = s.pos; render(); });
     num.addEventListener("change", pushHistory);
     var del = row.querySelector(".iconbtn");
-    if (del) del.addEventListener("click", function(){ l.gradientStops.splice(i,1); renderStops(l); render(); pushHistory(); });
+    if (del) del.addEventListener("click", function(){ l[stopsKey].splice(i,1); renderStopsFor(l, stopsKey, boxId, addId); render(); pushHistory(); });
     box.appendChild(row);
   });
-  var add = $("#addStop");
+  var add = document.getElementById(addId);
   if (add) add.addEventListener("click", function(){
-    l.gradientStops.push({ color: "#b0cbae", pos: 50 });
-    renderStops(l); render(); pushHistory();
+    l[stopsKey].push({ color: "#b0cbae", pos: 50 });
+    renderStopsFor(l, stopsKey, boxId, addId); render(); pushHistory();
   });
 }
+function renderStops(l){ renderStopsFor(l, "gradientStops", "stopsBox", "addStop"); }
+function renderStrokeStops(l){ renderStopsFor(l, "strokeGradientStops", "strokeStopsBox", "addStrokeStop"); }
 function renderSubFx(l){
   var sb = $("#shadowBox"), gb = $("#glowBox");
   if (sb){
