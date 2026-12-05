@@ -41,7 +41,7 @@ function defaultTextLayer(text){
     id: uid(), type: "text", name: "", visible: true,
     x: 0, y: 0, rotation: 0, opacity: 1,
     text: text || "输入文字",
-    fontFamily: FONT_OPTIONS[0].v, fontSize: 64, fontWeight: 700, italic: false,
+    fontFamily: FONT_OPTIONS[0].v, fontSize: 20, fontWeight: 700, italic: false,
     skew: 0, letterSpacing: 0, lineHeight: 1.25, align: "center", textAlign: "center",
     fillType: "solid", fillColor: "#ffffff",
     gradientAngle: 90, gradientStops: [ {color:"#8f7fe8", pos:0}, {color:"#f2a7c3", pos:100} ],
@@ -399,6 +399,11 @@ function withTransform(c, l, fn){
   c.restore();
 }
 function drawScene(c, W, H, preview){
+  /* Pixel display: never smooth/filter images (background art) — nearest-neighbour
+     sampling in both the editor preview and the export render, so pixels stay crisp. */
+  c.imageSmoothingEnabled = false;
+  if ("webkitImageSmoothingEnabled" in c) c.webkitImageSmoothingEnabled = false;
+  if ("mozImageSmoothingEnabled" in c) c.mozImageSmoothingEnabled = false;
   c.clearRect(0, 0, W, H);
   /* background */
   if (state.canvas.bgType === "transparent"){
