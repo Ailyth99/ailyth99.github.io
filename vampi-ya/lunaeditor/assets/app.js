@@ -149,7 +149,7 @@ var BUILTINS = [
 
 /* ============================== state ============================== */
 var state = {
-  canvas: { w: 900, h: 180, bgType: "transparent", bgColor: "#000000", bgOpacity: 0.55, bgVisible: true },
+  canvas: { w: 900, h: 180, bgType: "transparent", bgColor: "#000000", bgOpacity: 1, bgVisible: true },
   layers: [],
   selectedId: null,
   zoom: 1,
@@ -815,6 +815,7 @@ function setBgImageFromSrc(src, name, resize){
     if (resize){
       state.canvas.w = img.naturalWidth; state.canvas.h = img.naturalHeight;
       state.canvas.bgType = "image";
+      state.canvas.bgOpacity = 1;
       pushHistory();
       zoomFit(); toast("底图已导入，画布已改为 " + img.naturalWidth + " × " + img.naturalHeight);
     }
