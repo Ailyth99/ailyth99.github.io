@@ -42,7 +42,7 @@ function defaultTextLayer(text){
     x: 0, y: 0, rotation: 0, opacity: 1,
     text: text || "输入文字",
     fontFamily: FONT_OPTIONS[0].v, fontSize: 64, fontWeight: 700, italic: false,
-    skew: 0, letterSpacing: 0, lineHeight: 1.25, align: "center",
+    skew: 0, letterSpacing: 0, lineHeight: 1.25, align: "center", textAlign: "center",
     fillType: "solid", fillColor: "#ffffff",
     gradientAngle: 90, gradientStops: [ {color:"#8f7fe8", pos:0}, {color:"#f2a7c3", pos:100} ],
     strokeColor: "#2c2140", strokeWidth: 0,
@@ -73,6 +73,25 @@ function ensureStrokeFields(l){
   if (!Array.isArray(l.strokeGradientStops) || !l.strokeGradientStops.length){
     l.strokeGradientStops = [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ];
   }
+}
+/* textAlign is the anchor: left = left edge fixed at x, center = center fixed (original behaviour), right = right edge fixed.
+   Old presets have no textAlign: default to "center" so they render exactly as before, and leave their
+   legacy `align` (multi-line alignment inside the block) untouched until the user picks an alignment. */
+function ensureTextAlign(l){
+  if (!l || l.type !== "text") return;
+  if (l.textAlign !== "left" && l.textAlign !== "center" && l.textAlign !== "right"){
+    l.textAlign = "center";
+  }
+  if (l.align !== "left" && l.align !== "center" && l.align !== "right"){
+    l.align = l.textAlign;
+  }
+}
+function anchorShiftX(l, totalW){
+  if (!l || l.type !== "text") return 0;
+  var total = (typeof totalW === "number" ? totalW : (l._bw || 0));
+  if (l.textAlign === "left") return total / 2;
+  if (l.textAlign === "right") return -total / 2;
+  return 0;
 }
 function layerDisplayName(l){
   if (l.name) return l.name;
@@ -171,7 +190,7 @@ function applyProject(p, keepBg){
   if (typeof p.canvas.bgOpacity === "number") state.canvas.bgOpacity = p.canvas.bgOpacity;
   if (typeof p.canvas.bgVisible === "boolean") state.canvas.bgVisible = p.canvas.bgVisible;
   state.layers = deepClone(p.layers || []);
-  state.layers.forEach(function(l){ if (!l.id) l.id = uid(); ensureStrokeFields(l); });
+  state.layers.forEach(function(l){ if (!l.id) l.id = uid(); ensureStrokeFields(l); ensureTextAlign(l); });
   state.selectedId = state.layers.length ? state.layers[state.layers.length-1].id : null;
   if (!keepBg && p.canvas.bgImageSrc){
     setBgImageFromSrc(p.canvas.bgImageSrc, p.canvas.bgImageName || "预设底图", false);
@@ -281,11 +300,12 @@ function drawTextPass(c, l, info, mode){
   var ls = l.letterSpacing || 0;
   var lh = l.fontSize * l.lineHeight;
   var startY = -info.bh / 2 + lh / 2;
+  var shiftX = anchorShiftX(l, l._bw || (info.bw + (l.strokeWidth || 0) * 2));
   info.lines.forEach(function(line, i){
     var lineW = info.ws[i], x;
-    if (l.align === "left") x = -info.bw / 2;
-    else if (l.align === "right") x = info.bw / 2 - lineW;
-    else x = -lineW / 2;
+    if (l.align === "left") x = -info.bw / 2 + shiftX;
+    else if (l.align === "right") x = info.bw / 2 - lineW + shiftX;
+    else x = -lineW / 2 + shiftX;
     var y = startY + i * lh;
     var chars = Array.from(line);
     if (!chars.length) chars = [" "];
@@ -301,7 +321,8 @@ function drawTextLayer(c, l){
   setFont(c, l);
   c.textAlign = "left"; c.textBaseline = "middle";
   c.lineJoin = "round"; c.miterLimit = 2;
-  var fill = fillStyleFor(c, l, 0, 0, Math.max(info.bw,1), Math.max(info.bh,1));
+  var shiftX = anchorShiftX(l);
+  var fill = fillStyleFor(c, l, shiftX, 0, Math.max(info.bw,1), Math.max(info.bh,1));
   var pass;
   /* outer glow */
   if (l.glowOn && l.glowBlur > 0){
@@ -322,7 +343,7 @@ function drawTextLayer(c, l){
   }
   /* stroke */
   if (l.strokeWidth > 0){
-    c.strokeStyle = strokeStyleFor(c, l, 0, 0, Math.max(info.bw,1), Math.max(info.bh,1));
+    c.strokeStyle = strokeStyleFor(c, l, shiftX, 0, Math.max(info.bw,1), Math.max(info.bh,1));
     c.lineWidth = l.strokeWidth * 2;
     drawTextPass(c, l, info, "stroke");
   }
@@ -405,14 +426,19 @@ function drawScene(c, W, H, preview){
     /* selection box */
     var sel = selectedLayer();
     if (sel && sel.visible && sel._bw){
+      var selShiftX = anchorShiftX(sel);
       c.save();
       c.translate(sel.x, sel.y);
       c.rotate((sel.rotation || 0) * Math.PI / 180);
       c.strokeStyle = "#4c7a49"; c.lineWidth = 1.5; c.setLineDash([5,4]);
-      c.strokeRect(-sel._bw/2 - 6, -sel._bh/2 - 6, sel._bw + 12, sel._bh + 12);
+      c.strokeRect(-sel._bw/2 - 6 + selShiftX, -sel._bh/2 - 6, sel._bw + 12, sel._bh + 12);
       c.setLineDash([]);
       c.fillStyle = "#4c7a49";
-      c.fillRect(sel._bw/2 + 2, -4, 8, 8);
+      c.fillRect(sel._bw/2 + 2 + selShiftX, -4, 8, 8);
+      /* anchor marker: (0,0) in layer space is the fixed point for the chosen alignment */
+      if (sel.type === "text"){
+        c.beginPath(); c.arc(0, 0, 3.5, 0, Math.PI * 2); c.fill();
+      }
       c.restore();
     }
   }
@@ -447,12 +473,47 @@ function hitLayer(p){
     var a = -(l.rotation || 0) * Math.PI / 180;
     var rx = dx * Math.cos(a) - dy * Math.sin(a);
     var ry = dx * Math.sin(a) + dy * Math.cos(a);
-    if (Math.abs(rx) <= l._bw/2 + 8 && Math.abs(ry) <= l._bh/2 + 8) return l;
+    if (Math.abs(rx - anchorShiftX(l)) <= l._bw/2 + 8 && Math.abs(ry) <= l._bh/2 + 8) return l;
   }
   return null;
 }
 var drag = null;
+/* Right-button drag pans the editor view: it scrolls the stage (#stage),
+   which is the same mechanism the wheel-zoom uses to keep the cursor point
+   stationary. It never touches layer positions, canvas size or export. */
+var pan = null;
+function beginPan(e){
+  var st = document.getElementById("stage");
+  if (!st) return false;
+  pan = { id: e.pointerId, sx: e.clientX, sy: e.clientY, sl: st.scrollLeft, stp: st.scrollTop };
+  document.body.classList.add("panning");
+  try { if (e.target && e.target.setPointerCapture) e.target.setPointerCapture(e.pointerId); } catch(err){}
+  return true;
+}
+function movePan(e){
+  if (!pan || e.pointerId !== pan.id) return false;
+  var st = document.getElementById("stage");
+  if (!st) return false;
+  st.scrollLeft = pan.sl - (e.clientX - pan.sx);
+  st.scrollTop = pan.stp - (e.clientY - pan.sy);
+  return true;
+}
+function endPan(e){
+  if (!pan) return false;
+  if (e && typeof e.pointerId !== "undefined" && e.pointerId !== pan.id) return false;
+  pan = null;
+  document.body.classList.remove("panning");
+  return true;
+}
+/* Never show the browser context menu over the canvas: right-drag is pan. */
+cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 cv.addEventListener("pointerdown", function(e){
+  if (e.button === 2){
+    e.preventDefault();
+    beginPan(e);
+    return;
+  }
+  if (e.button !== 0) return;
   var p = canvasPoint(e);
   var l = hitLayer(p);
   if (l){
@@ -464,6 +525,7 @@ cv.addEventListener("pointerdown", function(e){
   }
 });
 cv.addEventListener("pointermove", function(e){
+  if (pan){ movePan(e); return; }
   if (!drag) return;
   var l = selectedLayer(); if (!l || l.id !== drag.id) return;
   var p = canvasPoint(e);
@@ -471,8 +533,13 @@ cv.addEventListener("pointermove", function(e){
   drag.moved = true;
   syncPropPos(); render();
 });
-cv.addEventListener("pointerup", function(){
+cv.addEventListener("pointerup", function(e){
+  if (pan){ endPan(e); return; }
   if (drag && drag.moved) pushHistory();
+  drag = null;
+});
+cv.addEventListener("pointercancel", function(e){
+  if (pan){ endPan(e); return; }
   drag = null;
 });
 document.addEventListener("keydown", function(e){
@@ -597,6 +664,7 @@ function fxSectionHTML(){
 function renderProps(){
   var panel = $("#propPanel"); panel.innerHTML = "";
   var l = selectedLayer();
+  if (l) ensureTextAlign(l);
   if (!l){
     panel.innerHTML = '<div class="empty">未选中图层。在左侧新增图层，或点画布上的内容选中它。</div>';
     return;
@@ -628,7 +696,8 @@ function renderProps(){
       '<div class="grid2">' + numCtl("字号 px", "fontSize", 6, 600, 1) + numCtl("粗细 100–900", "fontWeight", 100, 900, 100) + '</div>' +
       '<div class="grid2">' + numCtl("字间距 px", "letterSpacing", -10, 120, 0.5) + numCtl("行间距（倍）", "lineHeight", 0.8, 3, 0.05) + '</div>' +
       '<div class="grid2">' + numCtl("倾斜 skew °", "skew", -60, 60, 1) +
-      '<div class="ctl"><label>对齐</label><select data-p="align" data-t="str"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></div></div>' +
+      '<div class="ctl"><label>对齐（锚点固定）</label><select data-p="textAlign" data-t="str"><option value="left">左对齐 · 左边缘固定</option><option value="center">居中 · 中心固定</option><option value="right">右对齐 · 右边缘固定</option></select></div></div>' +
+      '<p class="hint" style="margin:-2px 0 8px">改文字内容、字数变长或变短时，所选的对齐点（位置 X）不动：左对齐锁左边缘，居中锁中心，右对齐锁右边缘；多行文字也按此对齐。</p>' +
       '<div class="row">' + toggleBtn("斜体", "italic") + '</div></div>';
   } else {
     h += '<div class="prop-group"><h3>形状</h3>' +
@@ -657,7 +726,25 @@ function bindProps(l){
     inp.addEventListener("input", function(){
       var v = inp.getAttribute("data-t") === "num" ? parseFloat(inp.value) : inp.value;
       if (inp.getAttribute("data-t") === "num" && isNaN(v)) return;
-      l[p] = v;
+      if (p === "textAlign" && v !== l.textAlign){
+        /* switching alignment: move the anchor to the block's current edge/centre so the
+           block does not jump on screen; from then on that point stays fixed while text changes */
+        var oldShift = anchorShiftX(l);
+        l[p] = v;
+        l.align = v;
+        var newShift = anchorShiftX(l);
+        var delta = oldShift - newShift;
+        if (delta){
+          var rot = (l.rotation || 0) * Math.PI / 180;
+          l.x = Math.round(l.x + delta * Math.cos(rot));
+          l.y = Math.round(l.y + delta * Math.sin(rot));
+          $$("[data-p='x']", panel).forEach(function(o){ o.value = l.x; });
+          $$("[data-p='y']", panel).forEach(function(o){ o.value = l.y; });
+        }
+      } else {
+        l[p] = v;
+        if (p === "textAlign") l.align = v;
+      }
       /* keep paired range/number in sync */
       $$("[data-p='" + p + "']", panel).forEach(function(o){ if (o !== inp) o.value = v; });
       if (p === "text" || p === "name") renderLayerList();
@@ -808,12 +895,28 @@ $("#btnBgVisible").addEventListener("click", function(){
 });
 
 /* ============================== background image ============================== */
+/* Every newly created layer starts at the exact centre of the canvas —
+   horizontally and vertically — never towards the top. */
+function placeLayerAtCanvasCenter(l){
+  l.x = Math.round(state.canvas.w / 2);
+  l.y = Math.round(state.canvas.h / 2);
+}
 function setBgImageFromSrc(src, name, resize){
   var img = new Image();
   img.onload = function(){
     bgImage = img; bgImageSrc = src; bgImageName = name || "";
     if (resize){
+      /* The canvas is about to become the image's size. Shift every existing
+         layer by the change in canvas centre, so the composition that was
+         centred on the old canvas stays centred (not pushed towards the
+         top / left) on the new, image-sized canvas. Relative offsets
+         between layers are preserved. */
+      var oldCx = state.canvas.w / 2, oldCy = state.canvas.h / 2;
       state.canvas.w = img.naturalWidth; state.canvas.h = img.naturalHeight;
+      var dx = Math.round(state.canvas.w / 2 - oldCx), dy = Math.round(state.canvas.h / 2 - oldCy);
+      if (dx || dy){
+        state.layers.forEach(function(l){ l.x += dx; l.y += dy; });
+      }
       state.canvas.bgType = "image";
       state.canvas.bgOpacity = 1;
       pushHistory();
@@ -836,6 +939,18 @@ $("#fileBg").addEventListener("change", function(){ pickBgFile(this.files[0]); t
 
 /* drag & drop image / preset onto stage */
 var stageEl = $("#stage");
+/* Right-drag pan also works when the drag starts on the stage background
+   (outside the canvas itself), and no context menu anywhere in the editor. */
+stageEl.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+stageEl.addEventListener("pointerdown", function(e){
+  if (e.button === 2 && e.target !== cv){
+    e.preventDefault();
+    beginPan(e);
+  }
+});
+stageEl.addEventListener("pointermove", function(e){ if (pan) movePan(e); });
+stageEl.addEventListener("pointerup", function(e){ if (pan) endPan(e); });
+stageEl.addEventListener("pointercancel", function(e){ if (pan) endPan(e); });
 stageEl.addEventListener("dragover", function(e){ e.preventDefault(); });
 stageEl.addEventListener("drop", function(e){
   e.preventDefault();
@@ -848,13 +963,13 @@ stageEl.addEventListener("drop", function(e){
 /* ============================== layers add ============================== */
 $("#addText").addEventListener("click", function(){
   var l = defaultTextLayer("新文字");
-  l.x = state.canvas.w / 2; l.y = state.canvas.h / 2;
+  placeLayerAtCanvasCenter(l);
   state.layers.push(l); state.selectedId = l.id;
   renderLayerList(); renderProps(); render(); pushHistory();
 });
 $("#addShape").addEventListener("click", function(){
   var l = defaultShapeLayer();
-  l.x = state.canvas.w / 2; l.y = state.canvas.h / 2;
+  placeLayerAtCanvasCenter(l);
   state.layers.push(l); state.selectedId = l.id;
   renderLayerList(); renderProps(); render(); pushHistory();
 });
@@ -863,9 +978,37 @@ $("#addShape").addEventListener("click", function(){
 $("#btnUndo").addEventListener("click", undo);
 $("#btnRedo").addEventListener("click", redo);
 var userZoomed = false;
-$("#zoomIn").addEventListener("click", function(){ userZoomed = true; state.zoom = clamp(state.zoom * 1.2, 0.25, 2); applyZoom(); });
-$("#zoomOut").addEventListener("click", function(){ userZoomed = true; state.zoom = clamp(state.zoom / 1.2, 0.25, 2); applyZoom(); });
+var ZOOM_MIN = 0.1, ZOOM_MAX = 8;
+$("#zoomIn").addEventListener("click", function(){ userZoomed = true; state.zoom = clamp(state.zoom * 1.2, ZOOM_MIN, ZOOM_MAX); applyZoom(); });
+$("#zoomOut").addEventListener("click", function(){ userZoomed = true; state.zoom = clamp(state.zoom / 1.2, ZOOM_MIN, ZOOM_MAX); applyZoom(); });
 $("#zoomFit").addEventListener("click", function(){ userZoomed = false; zoomFit(); });
+/* Mouse-wheel zoom over the editing area: zoom toward the cursor so the point
+   under the pointer stays put, and stop the stage from scrolling instead.
+   This only changes the view (state.zoom) — canvas size and the 1x export are untouched.
+   Ctrl+wheel (trackpad pinch) is handled the same way. */
+stageEl.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var oldZoom = state.zoom;
+  var delta = e.deltaY;
+  if (e.deltaMode === 1) delta *= 33;        /* lines -> approx pixels (Firefox) */
+  else if (e.deltaMode === 2) delta *= 400;  /* pages */
+  var factor = Math.exp(-delta * 0.0018);
+  var newZoom = clamp(oldZoom * factor, ZOOM_MIN, ZOOM_MAX);
+  if (newZoom === oldZoom) return;
+  var rect = cv.getBoundingClientRect();
+  if (!rect.width || !rect.height) { state.zoom = newZoom; userZoomed = true; applyZoom(); return; }
+  var fx = (e.clientX - rect.left) / rect.width;
+  var fy = (e.clientY - rect.top) / rect.height;
+  userZoomed = true;
+  state.zoom = newZoom;
+  applyZoom();
+  /* Keep the canvas point under the cursor stationary by correcting the stage scroll. */
+  var newRect = cv.getBoundingClientRect();
+  if (newRect.width && newRect.height){
+    stageEl.scrollLeft += (newRect.left + fx * newRect.width) - e.clientX;
+    stageEl.scrollTop += (newRect.top + fy * newRect.height) - e.clientY;
+  }
+}, { passive: false });
 $("#btnGuides").addEventListener("click", function(){
   state.guides = !state.guides;
   this.classList.toggle("on", state.guides);
@@ -1001,7 +1144,8 @@ function loadLocalFonts(){
 
 /* ============================== export ============================== */
 function exportImage(format){
-  var scale = parseInt($("#exportScale").value, 10) || 1;
+  /* Game textures are always exported at the canvas's original resolution (1x) — no scale option. */
+  var scale = 1;
   var out = document.createElement("canvas");
   out.width = state.canvas.w * scale; out.height = state.canvas.h * scale;
   var c = out.getContext("2d");
