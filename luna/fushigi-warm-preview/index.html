@@ -5,50 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>不思议汉化组-Fushigi Fan Localization Team</title>
 <meta name="description" content="不思议汉化组 ─ 在线打汉化补丁 / 查看汉化游戏攻略" />
-<meta name="theme-color" content="#FFF6E0" />
+<meta name="theme-color" content="#FEF0E9" />
+<meta name="color-scheme" content="light" />
 <link rel="icon" type="image/x-icon" href="assets/icon.ico" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
 <link rel="stylesheet" href="patcher.css" />
 <link rel="stylesheet" href="guide.css" />
 </head>
 <body>
 
-<div id="loader" aria-hidden="true">
-  <div class="ldr-wrap">
-    <img class="ldr-logo" src="assets/fushigi-script.png" alt="Fushigi" />
-    <div class="ldr-cap"><span>加载中……</span></div>
-    <div class="ldr-bar"><i id="ldrBar"></i></div>
-    <div class="ldr-pct"><b id="ldrPct">0</b>%</div>
-  </div>
-</div>
-
-<div id="sky"></div>
-<div id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-<canvas id="stars" aria-hidden="true"></canvas>
-<canvas id="bokeh"></canvas>
-<div class="grain" aria-hidden="true"></div>
-<div class="vignette" aria-hidden="true"></div>
-<canvas id="trail" aria-hidden="true"></canvas>
-
 <header class="site" id="siteHeader">
+  <div class="site-in">
   <a class="brand" href="#top" aria-label="不思议汉化组-Fushigi Fan Localization Team">
-    <span class="brand-name">不思议汉化组-Fushigi Fan Localization Team</span>
+    <span class="brand-name">不思议汉化组<small>Fushigi Fan Localization Team</small></span>
   </a>
   <div class="top-right">
     <a class="top-btn" href="#games"><span class="tb-l">支持的游戏列表</span><span class="tb-s">游戏列表</span></a>
     <div class="top-news" id="news"><span class="tn-in">正在读取最新公告…</span></div>
+    </div>
   </div>
 </header>
 
-<main class="page">
+<main>
 <section id="hero">
   <a id="top"></a>
 
+  <div class="wrap">
+    <div class="hero-card">
+      <img class="fushigi-logo" src="assets/fushigi-script.png" alt="Fushigi" width="660" height="377" />
+    </div>
   <div class="hero-stack">
-    <div class="hero-script"><img src="assets/fushigi-script.png" alt="Fushigi" /></div>
 
     <nav class="links">
       <a class="lnk" href="#patch">
@@ -67,6 +56,7 @@
         </span>
       </a>
     </nav>
+  </div>
   </div>
 </section>
 
@@ -124,7 +114,7 @@
         <button class="p-btn ghost" id="pRst" type="button">重置</button>
       </div>
 
-      <div class="p-prog" id="pProg"><i></i></div>
+      <div class="p-prog on" id="pProg"><i></i><div class="pct">0%</div></div>
       <div class="p-st" id="pSt">选择原版 ROM/镜像 后开始&nbsp;&nbsp;·&nbsp;&nbsp;文件不会上传服务器，全部在本地完成</div>
 
       <div class="p-res" id="pRes">
@@ -270,7 +260,7 @@
     <p class="ft-l1">© 2026 Fushigi Fan Localization Team</p>
     <p>Patcher Powered by RomPatcher.js by Marc Robledo · MIT License</p>
     <p>Main Font “江城解星”，OFL-1.1 License</p>
-    <img id="visitor" class="ft-visit" src="https://visitor-badge.laobi.icu/badge?page_id=fushigi.visitor-badge&amp;left_text=dear%20friends&amp;left_color=%23ea8a8a&amp;right_color=%23b1d6ec" alt="访问统计" />
+    <img id="visitor" class="ft-visit" src="https://visitor-badge.laobi.icu/badge?page_id=fushigi.visitor-badge&amp;left_text=dear%20friends&amp;left_color=%23ea8a8a&amp;right_color=%23b1d6ec" alt="访问统计" loading="lazy" />
   </div>
 </footer>
 
