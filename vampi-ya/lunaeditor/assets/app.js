@@ -20,20 +20,163 @@ function stamp(){
 }
 
 /* ============================== fonts ============================== */
+/* Every font entry carries `w`: that font's own default weight. Switching a
+   layer's font auto-syncs the layer's fontWeight to this value, so the weight
+   requested on canvas always matches a face that actually exists (a mismatch
+   is what made uploaded fonts silently fall back to a generic bold sans). */
 var FONT_OPTIONS = [
-  { v: "\"Noto Serif SC\", \"Songti SC\", SimSun, serif", label: "宋体 / Noto Serif SC（衬线）" },
-  { v: "\"Noto Sans SC\", \"PingFang SC\", SimHei, sans-serif", label: "黑体 / Noto Sans SC（无衬线）" },
-  { v: "KaiTi, \"Kaiti SC\", \"Noto Serif SC\", serif", label: "楷体" },
-  { v: "\"Noto Sans JP\", \"Noto Sans SC\", sans-serif", label: "Noto Sans JP（日文黑体）" },
-  { v: "\"Noto Serif JP\", \"Noto Serif SC\", serif", label: "Noto Serif JP（日文明朝）" },
-  { v: "\"Shippori Mincho\", \"Noto Serif JP\", serif", label: "Shippori Mincho（しっぽり明朝）" },
-  { v: "\"ZCOOL KuaiLe\", \"Noto Sans SC\", sans-serif", label: "ZCOOL 快乐体" },
-  { v: "\"ZCOOL QingKe HuangYou\", \"Noto Sans SC\", sans-serif", label: "ZCOOL 青柯黄油体" },
-  { v: "\"Ma Shan Zheng\", \"Noto Serif SC\", serif", label: "马善政（手写）" },
-  { v: "Georgia, \"Times New Roman\", \"Noto Serif SC\", serif", label: "Georgia / Times（西文衬线）" }
+  { v: "\"Noto Serif SC\", \"Songti SC\", SimSun, serif", label: "宋体 / Noto Serif SC（衬线）", w: 400 },
+  { v: "\"Noto Sans SC\", \"PingFang SC\", SimHei, sans-serif", label: "黑体 / Noto Sans SC（无衬线）", w: 400 },
+  { v: "KaiTi, \"Kaiti SC\", \"Noto Serif SC\", serif", label: "楷体", w: 400 },
+  { v: "\"Noto Sans JP\", \"Noto Sans SC\", sans-serif", label: "Noto Sans JP（日文黑体）", w: 400 },
+  { v: "\"Noto Serif JP\", \"Noto Serif SC\", serif", label: "Noto Serif JP（日文明朝）", w: 400 },
+  { v: "\"Shippori Mincho\", \"Noto Serif JP\", serif", label: "Shippori Mincho（しっぽり明朝）", w: 400 },
+  { v: "\"ZCOOL KuaiLe\", \"Noto Sans SC\", sans-serif", label: "ZCOOL 快乐体", w: 400 },
+  { v: "\"ZCOOL QingKe HuangYou\", \"Noto Sans SC\", sans-serif", label: "ZCOOL 青柯黄油体", w: 400 },
+  { v: "\"Ma Shan Zheng\", \"Noto Serif SC\", serif", label: "马善政（手写）", w: 400 },
+  { v: "Georgia, \"Times New Roman\", \"Noto Serif SC\", serif", label: "Georgia / Times（西文衬线）", w: 400 }
 ];
-var customFonts = []; /* {v, label} uploaded via FontFace */
-var localFonts = [];  /* {v, label} from the Local Font Access API */
+var customFonts = []; /* {v, label, w} uploaded via FontFace, w = parsed usWeightClass */
+var localFonts = [];  /* {v, label, w} from the Local Font Access API, w = the family's regular/default weight */
+
+function primaryFamilyName(fontFamilyValue){
+  if (!fontFamilyValue) return "";
+  var first = String(fontFamilyValue).split(",")[0].trim();
+  return first.replace(/^["']+|["']+$/g, "");
+}
+function findFontEntry(fontFamilyValue){
+  if (!fontFamilyValue) return null;
+  var all = FONT_OPTIONS.concat(customFonts, localFonts), i;
+  for (i = 0; i < all.length; i++) if (all[i].v === fontFamilyValue) return all[i];
+  var prim = primaryFamilyName(fontFamilyValue).toLowerCase();
+  if (!prim) return null;
+  for (i = 0; i < all.length; i++) if (primaryFamilyName(all[i].v).toLowerCase() === prim) return all[i];
+  return null;
+}
+function defaultWeightFor(fontFamilyValue){
+  var e = findFontEntry(fontFamilyValue);
+  return e && typeof e.w === "number" ? e.w : null;
+}
+/* Guess a weight from a style / file name ("ExtraBold", "Semi Bold", "StdEB"…).
+   Only a fallback for when the OS/2 table cannot be parsed. Longer keywords
+   are tested first so "ExtraBold" is not read as plain "Bold". */
+function weightFromKeywords(s){
+  if (!s) return null;
+  var t = " " + String(s).toLowerCase().replace(/[-_]+/g, " ") + " ";
+  if (/(hairline| thin )/.test(t)) return 100;
+  if (/(extralight|extra light|ultralight|ultra light)/.test(t)) return 200;
+  if (/(semibold|semi bold|demibold|demi bold)/.test(t)) return 600;
+  if (/(extrabold|extra bold|ultrabold|ultra bold)/.test(t)) return 800;
+  if (/ light /.test(t)) return 300;
+  if (/ medium /.test(t)) return 500;
+  if (/( black | heavy )/.test(t)) return 900;
+  if (/ bold /.test(t)) return 700;
+  if (/( regular | normal | book )/.test(t)) return 400;
+  if (/ eb /.test(t)) return 800;
+  return null;
+}
+function normalizeWeightClass(w){
+  return clamp(Math.round(w), 100, 900);
+}
+/* Read the OS/2 table's usWeightClass straight out of a TTF/OTF file
+   (e.g. FOT-Rowdy Std EB -> 800). Returns null when the table is missing
+   or the container is not a plain sfnt font (WOFF/WOFF2 tables are
+   compressed, so those fall back to the file-name heuristic). */
+function parseUsWeightClass(buf){
+  try {
+    if (!buf || buf.byteLength < 12) return null;
+    var dv = new DataView(buf);
+    var offset = 0;
+    if (dv.getUint32(0) === 0x74746366){ /* "ttcf": TrueType Collection — use the first font */
+      if (buf.byteLength < 16) return null;
+      offset = dv.getUint32(12);
+    }
+    if (offset + 6 > buf.byteLength) return null;
+    var numTables = dv.getUint16(offset + 4);
+    for (var i = 0; i < numTables; i++){
+      var rec = offset + 12 + i * 16;
+      if (rec + 16 > buf.byteLength) break;
+      var tag = String.fromCharCode(dv.getUint8(rec), dv.getUint8(rec + 1), dv.getUint8(rec + 2), dv.getUint8(rec + 3));
+      if (tag === "OS/2"){
+        var tableOffset = dv.getUint32(rec + 8);
+        var tableLength = dv.getUint32(rec + 12);
+        if (tableLength >= 6 && tableOffset + 6 <= buf.byteLength){
+          var w = dv.getUint16(tableOffset + 4);
+          if (w >= 1 && w <= 1000) return w;
+        }
+        return null;
+      }
+    }
+  } catch(e) {}
+  return null;
+}
+function readFileArrayBuffer(file){
+  if (file.arrayBuffer) return file.arrayBuffer();
+  return new Promise(function(resolve, reject){
+    var rd = new FileReader();
+    rd.onload = function(){ resolve(rd.result); };
+    rd.onerror = function(){ reject(rd.error || new Error("read failed")); };
+    rd.readAsArrayBuffer(file);
+  });
+}
+/* ---- font load validation (document.fonts.load / check) ----
+   Before text is drawn, verify the exact "weight size family" face is really
+   available; if loading it fails, warn explicitly instead of letting canvas
+   silently fall back to another font. Results are cached per spec+text so
+   render() can call this on every frame without spamming loads or toasts. */
+var fontCheckState = {};
+var fontValidateTimers = {};
+var fontWarnedAt = {};
+function warnFontFail(l, key){
+  var now = Date.now();
+  if (fontWarnedAt[key] && now - fontWarnedAt[key] < 8000) return;
+  fontWarnedAt[key] = now;
+  toast("字体校验失败：「" + primaryFamilyName(l.fontFamily) + "」的 " + l.fontWeight + " 字重没有加载成功，文字可能正回退到其它字体显示。请确认粗细是该字体的默认字重，或重新上传字体文件。");
+}
+function validateFontForLayer(l, warn){
+  if (!l || l.type !== "text") return;
+  if (!document.fonts || typeof document.fonts.check !== "function" || typeof document.fonts.load !== "function") return;
+  var spec = (l.italic ? "italic " : "") + l.fontWeight + " " + Math.max(6, Math.round(l.fontSize || 20)) + "px " + l.fontFamily;
+  var sample = (l.text || "").replace(/\s+/g, "").slice(0, 24) || "永";
+  var key = spec + "|" + sample;
+  var okNow = false;
+  try { okNow = document.fonts.check(spec, sample); } catch(e) { okNow = false; }
+  if (okNow){ fontCheckState[key] = "ok"; return; }
+  if (fontCheckState[key] === "loading" || fontCheckState[key] === "fail"){
+    if (warn && fontCheckState[key] === "fail") warnFontFail(l, key);
+    return;
+  }
+  fontCheckState[key] = "loading";
+  var entry = findFontEntry(l.fontFamily);
+  var isCustomOrLocal = (entry && (customFonts.indexOf(entry) >= 0 || localFonts.indexOf(entry) >= 0)) ||
+    /^custom_/i.test(primaryFamilyName(l.fontFamily));
+  var p;
+  try { p = document.fonts.load(spec, sample); } catch(e) { p = Promise.reject(e); }
+  Promise.resolve(p).then(function(faces){
+    var ok = false;
+    try { ok = document.fonts.check(spec, sample); } catch(e) {}
+    if (ok && faces && faces.length){
+      fontCheckState[key] = "ok";
+      render();
+    } else {
+      fontCheckState[key] = "fail";
+      if (warn || isCustomOrLocal) warnFontFail(l, key);
+    }
+  }).catch(function(){
+    fontCheckState[key] = "fail";
+    if (warn || isCustomOrLocal) warnFontFail(l, key);
+  });
+}
+function updateFontWeightHint(l){
+  var el = document.getElementById("fontWeightHint");
+  if (!el || !l || l.type !== "text") return;
+  var dw = defaultWeightFor(l.fontFamily);
+  if (dw != null){
+    el.textContent = "当前字体「" + primaryFamilyName(l.fontFamily) + "」的默认字重是 " + dw + "，切换字体时粗细会自动同步成默认字重，不用手猜；手动改成该字体没有的字重时，浏览器会回退到其它字体。";
+  } else {
+    el.textContent = "未查到当前字体的默认字重，粗细保持手动设置；若文字回退成其它字体，请把粗细改成该字体实际有的字重。";
+  }
+}
 
 /* ============================== defaults ============================== */
 function defaultTextLayer(text){
@@ -41,7 +184,7 @@ function defaultTextLayer(text){
     id: uid(), type: "text", name: "", visible: true,
     x: 0, y: 0, rotation: 0, opacity: 1,
     text: text || "输入文字",
-    fontFamily: FONT_OPTIONS[0].v, fontSize: 20, fontWeight: 700, italic: false,
+    fontFamily: FONT_OPTIONS[0].v, fontSize: 20, fontWeight: 400, italic: false,
     skew: 0, letterSpacing: 0, lineHeight: 1.25, align: "center", textAlign: "center",
     fillType: "solid", fillColor: "#ffffff",
     gradientAngle: 90, gradientStops: [ {color:"#8f7fe8", pos:0}, {color:"#f2a7c3", pos:100} ],
@@ -187,7 +330,7 @@ function applyProject(p, keepBg){
   state.canvas.h = clamp(+p.canvas.h || 400, 16, 6000);
   state.canvas.bgType = p.canvas.bgType || "transparent";
   state.canvas.bgColor = p.canvas.bgColor || "#000000";
-  if (typeof p.canvas.bgOpacity === "number") state.canvas.bgOpacity = p.canvas.bgOpacity;
+  if (typeof p.canvas.bgOpacity === "number") state.canvas.bgOpacity = clamp(p.canvas.bgOpacity, 0, 1);
   if (typeof p.canvas.bgVisible === "boolean") state.canvas.bgVisible = p.canvas.bgVisible;
   state.layers = deepClone(p.layers || []);
   state.layers.forEach(function(l){ if (!l.id) l.id = uid(); ensureStrokeFields(l); ensureTextAlign(l); });
@@ -411,8 +554,14 @@ function drawScene(c, W, H, preview){
   } else if (state.canvas.bgType === "color"){
     c.fillStyle = state.canvas.bgColor; c.fillRect(0,0,W,H);
   } else if (state.canvas.bgType === "image" && bgImage && state.canvas.bgVisible){
-    c.save(); c.globalAlpha = clamp(state.canvas.bgOpacity, 0.05, 1);
-    c.drawImage(bgImage, 0, 0, W, H); c.restore();
+    /* 0% must mean fully transparent: skip drawing the reference image
+       entirely (preview and export share this path), otherwise even a
+       clamped 5% alpha leaves the reference text faintly visible. */
+    var bgAlpha = clamp(state.canvas.bgOpacity, 0, 1);
+    if (bgAlpha > 0){
+      c.save(); c.globalAlpha = bgAlpha;
+      c.drawImage(bgImage, 0, 0, W, H); c.restore();
+    }
   }
   state.layers.forEach(function(l){
     if (!l.visible) return;
@@ -428,9 +577,11 @@ function drawScene(c, W, H, preview){
       c.beginPath(); c.moveTo(W/2, 0); c.lineTo(W/2, H); c.moveTo(0, H/2); c.lineTo(W, H/2); c.stroke();
       c.restore();
     }
-    /* selection box */
+    /* selection box — an annotation overlay like the center guides: the
+       top-bar 标注线 switch hides it too, so the preview can be fully clean.
+       Hit-testing/dragging is unaffected, and export never drew it anyway. */
     var sel = selectedLayer();
-    if (sel && sel.visible && sel._bw){
+    if (state.guides && sel && sel.visible && sel._bw){
       var selShiftX = anchorShiftX(sel);
       c.save();
       c.translate(sel.x, sel.y);
@@ -449,6 +600,10 @@ function drawScene(c, W, H, preview){
   }
 }
 function render(){
+  /* validate fonts before drawing: any text layer whose exact weight face is
+     not loaded gets a load attempt (and an explicit warning for uploaded /
+     local fonts) instead of a silent fallback */
+  state.layers.forEach(function(l){ if (l.type === "text" && l.visible) validateFontForLayer(l, false); });
   cv.width = state.canvas.w; cv.height = state.canvas.h;
   drawScene(ctx, state.canvas.w, state.canvas.h, true);
   applyZoom();
@@ -699,6 +854,7 @@ function renderProps(){
       '<button id="btnFont" style="width:100%; margin-bottom:8px">上传字体文件（.ttf / .otf）</button>' +
       '<button id="btnLocalFonts" style="width:100%; margin-bottom:8px">' + (localFonts.length ? "本机字体已读取（" + localFonts.length + " 个），点此重新读取" : "读取本机全部字体（浏览器授权）") + '</button>' +
       '<div class="grid2">' + numCtl("字号 px", "fontSize", 6, 600, 1) + numCtl("粗细 100–900", "fontWeight", 100, 900, 100) + '</div>' +
+      '<p class="hint" id="fontWeightHint" style="margin:-2px 0 8px"></p>' +
       '<div class="grid2">' + numCtl("字间距 px", "letterSpacing", -10, 120, 0.5) + numCtl("行间距（倍）", "lineHeight", 0.8, 3, 0.05) + '</div>' +
       '<div class="grid2">' + numCtl("倾斜 skew °", "skew", -60, 60, 1) +
       '<div class="ctl"><label>对齐（锚点固定）</label><select data-p="textAlign" data-t="str"><option value="left">左对齐 · 左边缘固定</option><option value="center">居中 · 中心固定</option><option value="right">右对齐 · 右边缘固定</option></select></div></div>' +
@@ -749,6 +905,22 @@ function bindProps(l){
       } else {
         l[p] = v;
         if (p === "textAlign") l.align = v;
+        if (p === "fontFamily"){
+          /* Auto-sync: the weight follows the newly chosen font's own default
+             weight, so the requested weight always matches a registered face
+             and the weight input shows the truth without the user guessing. */
+          var dw = defaultWeightFor(v);
+          if (dw != null && dw !== l.fontWeight){
+            l.fontWeight = dw;
+            $$("[data-p='fontWeight']", panel).forEach(function(o){ o.value = dw; });
+          }
+          updateFontWeightHint(l);
+          validateFontForLayer(l, true);
+        }
+        if (p === "fontWeight"){
+          clearTimeout(fontValidateTimers[l.id]);
+          fontValidateTimers[l.id] = setTimeout(function(){ validateFontForLayer(l, true); }, 700);
+        }
       }
       /* keep paired range/number in sync */
       $$("[data-p='" + p + "']", panel).forEach(function(o){ if (o !== inp) o.value = v; });
@@ -782,6 +954,7 @@ function bindProps(l){
   renderStops(l);
   renderStrokeStops(l);
   renderSubFx(l);
+  if (l.type === "text") updateFontWeightHint(l);
   var bf = $("#btnFont");
   if (bf) bf.addEventListener("click", function(){ $("#fileFont").click(); });
   var blf = $("#btnLocalFonts");
@@ -1014,12 +1187,27 @@ stageEl.addEventListener("wheel", function(e){
     stageEl.scrollTop += (newRect.top + fy * newRect.height) - e.clientY;
   }
 }, { passive: false });
+/* Top-bar 标注线 switch: one flag (state.guides, default on = previous
+   behaviour) drives every annotation overlay — center guides and the
+   selection box/anchor in drawScene, plus the stage's dotted grid via the
+   body.guides-off class. Preview only; export is untouched. */
+function syncGuidesSwitch(){
+  var btn = $("#btnGuides");
+  if (btn){
+    btn.classList.toggle("on", state.guides);
+    btn.setAttribute("aria-checked", state.guides ? "true" : "false");
+    var st = $("#guidesState");
+    if (st) st.textContent = state.guides ? "开" : "关";
+  }
+  document.body.classList.toggle("guides-off", !state.guides);
+}
 $("#btnGuides").addEventListener("click", function(){
   state.guides = !state.guides;
-  this.classList.toggle("on", state.guides);
-  this.setAttribute("aria-pressed", state.guides);
+  syncGuidesSwitch();
   render();
+  toast(state.guides ? "标注线已显示（中心线、选中框、网格）" : "标注线已隐藏，编辑区只显示画面本身");
 });
+syncGuidesSwitch();
 
 /* ============================== presets ============================== */
 var builtinBox = $("#builtinPresets");
@@ -1110,15 +1298,39 @@ $("#fileFont").addEventListener("change", function(){
   var file = this.files[0]; this.value = "";
   if (!file) return;
   var family = "Custom_" + file.name.replace(/\.[^.]+$/, "").replace(/[^\w一-龥-]+/g, "_");
-  var url = URL.createObjectURL(file);
-  var face = new FontFace(family, "url(" + url + ")");
-  face.load().then(function(loaded){
-    document.fonts.add(loaded);
-    customFonts.push({ v: "\"" + family + "\", sans-serif", label: file.name + "（已上传）" });
-    var l = selectedLayer();
-    if (l && l.type === "text"){ l.fontFamily = "\"" + family + "\", sans-serif"; }
-    renderProps(); render(); pushHistory();
-    toast("字体已加载：" + file.name);
+  readFileArrayBuffer(file).then(function(buf){
+    /* Register the face at the font's REAL weight (OS/2 usWeightClass, e.g.
+       Rowdy EB = 800) — registering it as the default 400 while the layer
+       asked for 700/900 is exactly what made the browser drop the face and
+       fall back to a generic bold sans. */
+    var parsed = parseUsWeightClass(buf);
+    var weight = parsed != null ? normalizeWeightClass(parsed) : (weightFromKeywords(file.name) || 400);
+    var fromTable = parsed != null;
+    var url = URL.createObjectURL(file);
+    var face;
+    try {
+      face = new FontFace(family, "url(" + url + ")", { weight: String(weight), style: "normal" });
+    } catch(e) {
+      face = new FontFace(family, "url(" + url + ")");
+    }
+    return face.load().then(function(loaded){
+      try {
+        document.fonts.forEach(function(f){ if (f.family === family) document.fonts.delete(f); });
+      } catch(e) {}
+      document.fonts.add(loaded);
+      customFonts = customFonts.filter(function(f){ return f.v.indexOf("\"" + family + "\"") !== 0; });
+      var famValue = "\"" + family + "\", sans-serif";
+      customFonts.push({ v: famValue, label: file.name + "（已上传 · 默认字重 " + weight + "）", w: weight });
+      var l = selectedLayer();
+      if (l && l.type === "text"){
+        l.fontFamily = famValue;
+        l.fontWeight = weight; /* the layer follows the font's default weight */
+      }
+      renderProps(); render(); pushHistory();
+      toast("字体已按默认字重 " + weight + " 加载：" + file.name +
+        (fromTable ? "（已读取字体 OS/2 usWeightClass）" : "（未能解析字重表，已按文件名推断 / 默认 400）"));
+      if (l && l.type === "text") validateFontForLayer(l, true);
+    });
   }).catch(function(){ toast("字体加载失败，确认是 .ttf / .otf 文件"); });
 });
 
@@ -1130,15 +1342,30 @@ function loadLocalFonts(){
   }
   toast("正在向浏览器申请读取本机字体的授权…");
   window.queryLocalFonts().then(function(fonts){
-    var seen = {}, list = [];
+    /* Group the faces by family and remember each family's default weight
+       (its Regular/400 face when it has one, otherwise its first face's
+       weight, read from the face style) so switching to a local font can
+       auto-sync the layer weight the same way uploaded fonts do. */
+    var byFam = {}, order = [];
     (fonts || []).forEach(function(f){
       var fam = f && f.family;
-      if (!fam || fam.indexOf('"') >= 0 || seen[fam]) return;
-      seen[fam] = 1;
-      list.push({ v: '"' + fam + '", sans-serif', label: fam });
+      if (!fam || fam.indexOf('"') >= 0) return;
+      var w = weightFromKeywords(f.style) || weightFromKeywords(f.fullName) || 400;
+      if (!byFam[fam]){ byFam[fam] = { weights: [] }; order.push(fam); }
+      if (byFam[fam].weights.indexOf(w) < 0) byFam[fam].weights.push(w);
+    });
+    var list = order.map(function(fam){
+      var ws = byFam[fam].weights;
+      var def = ws.indexOf(400) >= 0 ? 400 : ws[0];
+      return { v: '"' + fam + '", sans-serif', label: fam, w: def };
     });
     list.sort(function(a, b){ return a.label.localeCompare(b.label); });
     localFonts = list;
+    var selL = selectedLayer();
+    if (selL && selL.type === "text"){
+      var ent = findFontEntry(selL.fontFamily);
+      if (ent && localFonts.indexOf(ent) >= 0 && typeof ent.w === "number") selL.fontWeight = ent.w;
+    }
     renderProps(); render();
     toast(list.length ? ("已读取本机字体 " + list.length + " 个，已加入上方字体列表") : "没有读到本机字体");
   }).catch(function(e){
@@ -1149,6 +1376,9 @@ function loadLocalFonts(){
 
 /* ============================== export ============================== */
 function exportImage(format){
+  /* Validate every text layer's font face before the export render, so a
+     weight/face mismatch is reported instead of silently baked into the PNG. */
+  state.layers.forEach(function(l){ if (l.type === "text") validateFontForLayer(l, true); });
   /* Game textures are always exported at the canvas's original resolution (1x) — no scale option. */
   var scale = 1;
   var out = document.createElement("canvas");
