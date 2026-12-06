@@ -72,6 +72,35 @@
   .topbar .zoomval{min-width:52px; text-align:center; font-variant-numeric:tabular-nums; color:var(--ink-2)}
   .spacer{flex:1}
 
+  /* ---------- annotation-lines switch (top bar) ---------- */
+  /* A real switch, not a plain toggle button: pill track + sliding knob.
+     On = mint track, knob right; off = grey track, knob left. The label and
+     开/关 state text stay visible so the state reads at a glance. */
+  .guides-switch{
+    gap:8px; padding:6px 12px 6px 14px; border-radius:99px;
+    border-color:var(--mint-strong); font-weight:700;
+  }
+  .guides-switch .gs-label{font-size:13px; letter-spacing:.02em}
+  .guides-switch .gs-state{font-size:12px; min-width:14px; text-align:left; color:var(--ink-2)}
+  .guides-switch .gs-track{
+    flex:none; width:38px; height:22px; border-radius:99px; position:relative;
+    background:var(--line); transition:background .18s ease;
+  }
+  .guides-switch .gs-knob{
+    position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%;
+    background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.35);
+    transition:left .18s ease;
+  }
+  .guides-switch.on{background:var(--panel-2); border-color:var(--mint-strong); color:var(--ink)}
+  .guides-switch.on .gs-track{background:var(--mint-strong)}
+  .guides-switch.on .gs-knob{left:19px}
+  .guides-switch.on .gs-state{color:var(--mint-strong)}
+  @media (prefers-reduced-motion: reduce){
+    .guides-switch .gs-track,.guides-switch .gs-knob{transition:none}
+  }
+  /* guides off: the stage's dotted grid is an annotation aid too, hide it */
+  body.guides-off .stage{background-image:none}
+
   /* ---------- layout ---------- */
   .work{flex:1; display:flex; min-height:0}
   .side{
