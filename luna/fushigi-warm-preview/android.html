@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>安卓打补丁 · UNIPatcher 使用方法 · 不思议汉化组</title>
+<meta name="description" content="不思议汉化组 ─ 安卓打补丁工具 UNIPatcher 使用方法" />
+<meta name="theme-color" content="#FFF6E0" />
+<link rel="icon" type="image/x-icon" href="assets/icon.ico" />
+<link rel="stylesheet" href="patches.css" />
+<style>
+  .step{
+    margin-top:clamp(20px,3vw,30px);
+    padding:16px clamp(14px,2.4vw,20px);
+    border:1px solid rgba(92,64,51,.12);
+    border-radius:14px;
+    background:#FFFDF5;
+  }
+  .step h2{
+    display:flex;align-items:center;gap:10px;
+    font-size:clamp(15px,2vw,17px);font-weight:normal;letter-spacing:.04em;
+  }
+  .step h2 i{
+    flex:none;
+    font-family:"Bungee",sans-serif;font-style:normal;
+    font-size:11px;line-height:1;
+    padding:5px 8px;border-radius:5px;
+    color:#0a0d14;background:rgb(var(--acc-rgb));
+    box-shadow:0 0 14px rgba(var(--acc-rgb),.5);
+  }
+  .step p, .step li{
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Heiti SC","SimHei",sans-serif;
+    font-size:13.5px;line-height:1.95;color:rgba(92,64,51,.85);
+  }
+  .step p{margin-top:9px}
+  .step ul{margin:9px 0 0 1.15em}
+  .step li{margin-top:4px}
+  .step b{color:#C96A6A;font-weight:normal}
+  .step code{
+    font-family:ui-monospace,Consolas,monospace;font-size:12.5px;
+    color:rgb(var(--acc-rgb));
+  }
+  .step a{color:rgb(var(--acc-rgb));text-decoration:underline;text-underline-offset:3px}
+  .step img{width:100%;height:auto;margin-top:12px;border-radius:12px;border:1px solid rgba(92,64,51,.12)}
+  .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:clamp(22px,3vw,30px)}
+  .foot p+p{margin-top:4px}
+  .foot a{color:rgba(92,64,51,.68);text-decoration:underline;text-underline-offset:3px}
+  .foot a:hover{color:rgb(var(--acc-rgb))}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <a class="back" href="index.html#patch">← 返回在线补丁工具</a>
+  <span class="hd-t">ANDROID</span>
+</header>
+
+<main class="wrap">
+  <h1 class="ttl">安卓打补丁：UNIPatcher</h1>
+  <p class="sub">手机网页打补丁需要很大的运行内存，装不下时就用这个安卓工具，补丁和镜像都在手机里处理。</p>
+
+  <div class="acts">
+    <a class="btn" href="https://modelscope.cn/studio/flyheadko/DLM-Voice/resolve/master/UNIPtachter.apk">下载 UNIPatcher.apk</a>
+    <a class="btn ghost" href="patches.html">前往补丁下载页</a>
+  </div>
+
+  <p class="sub" style="margin-top:12px">系统要求：Android 7.0 及以上，低于 7.0 的手机无法安装。</p>
+
+  <section class="step">
+    <h2><i>01</i>先下载补丁</h2>
+    <p>到 <a href="patches.html">补丁下载页</a>，找到你要玩的游戏，下载对应的补丁文件。补丁是单独的一个小文件，不是整个游戏。</p>
+    <p>注意版本要对得上：页面上的校验值和你的原版镜像不一致时，补丁会打不上。</p>
+  </section>
+
+  <section class="step">
+    <h2><i>02</i>安装并打开 UNIPatcher</h2>
+    <p>安装上面下载的 <code>UNIPatcher.apk</code>，打开后进入打补丁界面。需要 Android 7.0 及以上系统。</p>
+  </section>
+
+  <section class="step">
+    <h2><i>03</i>依次选择三个文件</h2>
+    <ul>
+      <li><b>「补丁文件」</b>：选择刚刚下载的补丁。</li>
+      <li><b>「ROM文件」</b>：选择手机里的游戏本体，记得要是 <code>.iso</code>、<code>.nds</code> 这类原始格式；如果是 <code>.zip .7z</code> 等压缩包，需要先解压。</li>
+      <li><b>「输出文件」</b>：选择存放汉化成品的地方。</li>
+    </ul>
+    <img src="https://pic1.imgdb.cn/i/0357ZxdooGLpzfvJweQAlN.png" alt="UNIPatcher 手动模式界面：补丁文件、ROM文件、输出文件" loading="lazy" />
+  </section>
+
+  <section class="step">
+    <h2><i>04</i>开始打补丁</h2>
+    <p>三个文件都选好后开始处理，等它跑完，输出位置就会出现汉化完成的游戏文件，直接覆盖回原目录即可游玩。</p>
+  </section>
+
+  <footer class="foot">
+    <p>© 2026 Fushigi Fan Localization Team</p>
+    <p>本工具fork自<a href="https://github.com/btimofeev/UniPatcher" target="_blank" rel="noopener">btimofeev/UniPatcher</a>，修改以增加按文件头部字节识别补丁文件格式的功能。修改版 <a href="https://github.com/EiliaLan/UniPatcherF" target="_blank" rel="noopener">EiliaLan/UniPatcherF</a>，已遵循 GPL 3.0 协议开源。</p>
+  </footer>
+</main>
+
+</body>
+</html>
