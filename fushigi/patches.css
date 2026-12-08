@@ -109,7 +109,7 @@ button,[role="button"]{min-height:2.75rem}
 .card:last-of-type{border-bottom:1px solid var(--line)}
 .card-no{
   font-size:clamp(44px,5.6vw,62px);line-height:.95;
-  color:transparent;-webkit-text-stroke:2px #fff;
+  color:#fff;
 }
 .card-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
 .c-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
