@@ -1,22 +1,16 @@
-/* =========================================================
-   不可思议汉化组 / FUSHIGI  —  首屏
-   背景特效（星云 / 星屑 / 散景 / 鼠标霓虹尾迹）
-   ========================================================= */
 (function () {
   'use strict';
 
   const $ = (s, r) => (r || document).querySelector(s);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* 主色パレット（青 #7bebec / 珊瑚 #f39080 とその中間色） */
+
   const PALETTE = [
     '123,235,236', '243,144,128', '170,244,246', '255,186,174',
     '208,255,255', '255,124,150', '86,206,218'
   ];
 
-  /* ---------------------------------------------------------
-     1. ローディング
-     --------------------------------------------------------- */
+
   const loader = $('#loader');
   const ldrBar = $('#ldrBar');
   const ldrPct = $('#ldrPct');
@@ -46,9 +40,7 @@
     setTimeout(revealHero, 2600);
   }
 
-  /* ---------------------------------------------------------
-     2. キャンバス（星屑 + ボケ）
-     --------------------------------------------------------- */
+
   const bokeh = $('#bokeh');
   const starCanvas = $('#stars');
   const trailCanvas = $('#trail');
@@ -88,7 +80,7 @@
   }
 
   function seed() {
-    /* 星屑 */
+
     const sn = Math.max(120, Math.round(innerWidth * innerHeight / 3400));
     stars = [];
     for (let i = 0; i < sn; i++) {
@@ -103,7 +95,7 @@
       });
     }
 
-    /* ボケ玉 */
+
     const bn = innerWidth < 640 ? 54 : innerWidth < 1100 ? 82 : 108;
     parts = [];
     for (let i = 0; i < bn; i++) {
@@ -129,7 +121,7 @@
     const dt = Math.min(3, (now - last) / 16.67);
     last = now;
 
-    /* 星屑 */
+
     if (sctx) {
       sctx.clearRect(0, 0, W, H);
       for (let i = 0; i < stars.length; i++) {
@@ -147,7 +139,7 @@
       sctx.globalAlpha = 1;
     }
 
-    /* ボケ */
+
     if (bctx) {
       bctx.clearRect(0, 0, W, H);
       const ox = (pointer.x - 0.5) * 26 * DPR;
@@ -173,7 +165,7 @@
       bctx.globalAlpha = 1;
     }
 
-    /* カーソル軌跡 */
+
     if (tctx) {
       tctx.clearRect(0, 0, W, H);
       for (let i = trailPts.length - 1; i >= 0; i--) {
@@ -200,9 +192,7 @@
     requestAnimationFrame(frame);
   }
 
-  /* ---------------------------------------------------------
-     3. インタラクション
-     --------------------------------------------------------- */
+
   const header = $('#siteHeader');
   addEventListener('scroll', () => {
     if (header) header.classList.toggle('scrolled', scrollY > 40);
@@ -223,7 +213,7 @@
     }
   }
 
-  /* 見出しの文字ポップ（1文字ずつ跳ねて登場） */
+
   let popWait = [];
   let heroPop = [];
 
@@ -256,7 +246,7 @@
   function charPop() {
     if (reduced) return;
 
-    /* 首屏两个入口框的大标题：跟着框一起入场 */
+
     document.querySelectorAll('.lnk-h').forEach((t, k) => {
       if (!t.textContent.trim() || t.classList.contains('pop')) return;
       splitChars(t);
@@ -295,9 +285,7 @@
     list.forEach(t => io.observe(t));
   }
 
-  /* ---------------------------------------------------------
-     フッター：スクロールして到達したら表示
-     --------------------------------------------------------- */
+
   function footReveal() {
     const f = $('#foot');
     if (!f) return;
@@ -341,9 +329,7 @@
     rz = setTimeout(() => { fitNews(); if (!reduced) { resize(); seed(); } }, 200);
   });
 
-  /* ---------------------------------------------------------
-     4. 起動
-     --------------------------------------------------------- */
+
   document.addEventListener('fushigi:content-ready', () => {
     fitNews();
     charPop();

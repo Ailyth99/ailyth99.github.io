@@ -8,7 +8,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ---------------- 补丁源 ---------------- */
+
   var MS = 'https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/';
   var GH = 'https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/';
 
@@ -76,7 +76,7 @@
     }
   };
 
-  /* ---------------- 元素 ---------------- */
+
   var elLog = $('pLog');
   var elSt = $('pSt');
   var elProg = $('pProg');
@@ -93,7 +93,7 @@
   var AUTO = { busy: false, done: false };
   var mode = 'auto';
 
-  /* ---------------- 小工具 ---------------- */
+
   function esc(s) {
     return String(s).replace(/[&<>]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c];
@@ -247,7 +247,7 @@
     return { name: null, flags: 0 };
   }
 
-  /* ---------------- 变体还原 / PS2 版次归一化 ---------------- */
+
   function tryFix(u8, hx) {
     var f = FIXES[hx];
     if (!f) return null;
@@ -302,7 +302,7 @@
     for (var i = 0; i < undo.length; i++) u8.set(undo[i][1], undo[i][0]);
   }
 
-  /* ---------------- 拖放 / 选择 ---------------- */
+
   function bind(dropId, inputId, key, nameId, metaId) {
     var drop = $(dropId);
     var input = $(inputId);
@@ -422,7 +422,7 @@
     }
   }
 
-  /* ---------------- 自动获取补丁 ---------------- */
+
   function autopatch() {
     if (AUTO.busy) return;
     var t = S.rom && S.rom.crc ? targetFor(S.rom.crc) : null;
@@ -547,7 +547,7 @@
     });
   }
 
-  /* ---------------- 模式 ---------------- */
+
   function setMode(m) {
     if (m === mode) return;
     if (S.out) {
@@ -581,7 +581,7 @@
     refresh();
   }
 
-  /* ---------------- 应用 ---------------- */
+
   function romOk() {
     return !!(S.rom && S.rom.crc && targetFor(S.rom.crc));
   }
@@ -653,7 +653,7 @@
     return n.replace(/(\.[^.]+)$/, '') + '_汉化' + (m ? m[1] : '.bin');
   }
 
-  /* ---------------- 保存 ---------------- */
+
   function writeAll(w, u8, onStep) {
     var CH = 8 * 1024 * 1024, off = 0;
     return (function step() {
@@ -796,7 +796,7 @@
     else hint.textContent = '直接下载进浏览器默认目录；另存为可自选位置';
   })();
 
-  /* ---------------- 重置 ---------------- */
+
   function reset() {
     S = { rom: null, pat: null, out: null, name: '' };
     AUTO.busy = false;
@@ -820,7 +820,7 @@
     log('已重置');
   }
 
-  /* ---------------- 事件绑定 ---------------- */
+
   document.addEventListener('fushigi:content-loading', catalogChanged);
   document.addEventListener('fushigi:content-ready', catalogChanged);
   document.addEventListener('fushigi:content-error', catalogChanged);
