@@ -13,6 +13,7 @@
   .p-mode span{ display:block; font-size:12.5px; color:var(--muted); margin-top:3px; }
   .p-mode.on{ border-color:var(--pink); background:linear-gradient(140deg, #FFE8D6, #FBE3E3); box-shadow:0 0 0 3px var(--pink-soft); }
   .p-mode.on b{ color:var(--pink-deep); }
+.p-mode:disabled{ opacity:.55; cursor:not-allowed; box-shadow:none; }
   .p-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
   .p-grid:has(.p-drop.hide){ grid-template-columns:1fr; }
   .p-drop{

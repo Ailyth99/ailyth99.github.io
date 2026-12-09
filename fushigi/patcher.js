@@ -91,7 +91,7 @@
 
   var S = { rom: null, pat: null, out: null, name: '' };
   var AUTO = { busy: false, done: false };
-  var mode = 'auto';
+  var mode = 'man';
 
 
   function esc(s) {
@@ -549,6 +549,7 @@
 
 
   function setMode(m) {
+    if (m === 'auto') return;
     if (m === mode) return;
     if (S.out) {
       log('已生成汉化版，如需重来请先点「重置」', 'warn');
@@ -570,7 +571,7 @@
       $('mPat').textContent = '';
       $('dPat').classList.remove('filled');
       $('fPat').value = '';
-      setSlot('on', '等待 ROM/镜像', '选择原版 ROM/镜像 后自动获取补丁', false);
+      setSlot('on', '手动模式', '请同时选择原版 ROM/镜像 和补丁文件', false);
       if (S.rom) autopatch();
     } else {
       elProg.classList.remove('on');
@@ -903,6 +904,6 @@
   bind('dRom', 'fRom', 'rom', 'nRom', 'mRom');
   bind('dPat', 'fPat', 'pat', 'nPat', 'mPat');
 
-  setSlot('on', '等待 ROM/镜像', '选择原版 ROM/镜像 后自动获取补丁', false);
+  setSlot('on', '手动模式', '请同时选择原版 ROM/镜像 和补丁文件', false);
   refresh();
 })();
