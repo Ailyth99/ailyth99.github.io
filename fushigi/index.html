@@ -74,10 +74,10 @@
 
     <div class="p-card">
       <div class="p-modes">
-        <button class="p-mode" id="pMAuto" type="button" disabled>
-          <b>自动模式</b><span>暂不可用</span>
+        <button class="p-mode on" id="pMAuto" type="button">
+          <b>自动模式</b><span>选择原版镜像或ROM</span>
         </button>
-        <button class="p-mode on" id="pMMan" type="button">
+        <button class="p-mode" id="pMMan" type="button">
           <b>手动模式</b><span>自己指定补丁文件</span>
         </button>
       </div>
@@ -90,7 +90,7 @@
           <div class="p-m" id="mRom"></div>
           <input type="file" id="fRom" hidden />
         </div>
-        <div class="p-drop" id="dPat">
+        <div class="p-drop hide" id="dPat">
           <div class="p-t">选择 补丁文件 <i>手动指定</i></div>
           <div class="p-h">点击选择，或把文件拖进来</div>
           <div class="p-n" id="nPat"></div>
@@ -99,7 +99,7 @@
         </div>
       </div>
 
-      <p class="p-dl" id="pDlRow"><span class="dl-k">DOWNLOAD</span><span>还没有补丁文件？<a href="patches.html" target="_blank" rel="noopener">打开补丁下载页</a>，下载后再回来选择。</span></p>
+      <p class="p-dl hide" id="pDlRow"><span class="dl-k">DOWNLOAD</span><span>还没有补丁文件？<a href="patches.html" target="_blank" rel="noopener">打开补丁下载页</a>，下载后再回来选择。</span></p>
 
       <p class="p-note">本操作全部在本地浏览器中运行，文件不会上传到远程服务器。</p>
 

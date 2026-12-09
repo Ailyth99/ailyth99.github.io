@@ -11,28 +11,29 @@
 
   var MS = 'https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/';
   var GH = 'https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/';
+  var PAGES = 'https://eilialan.github.io/fushigi_patcher/patches/';
 
   /* 支持自动匹配的整盘 CRC32 -> 平台 / 成品名 / 补丁地址（src 主源，back 备用源） */
   var TARGETS = {
     /* NDS 不可思议游戏DS */
     '991E4757': { key: 'nds', label: 'NDS', out: 'Fushigi Yuugi DS (CHINESE).nds',
-                  src: [MS + 'FushigiYuugiDS.patch?view=false'],
-                  back: [GH + 'FushigiYuugiDS.patch'],
+                  src: [PAGES + 'FushigiYuugiDS.patch'],
+                  back: [MS + 'FushigiYuugiDS.patch?view=false'],
                   game: '不可思议游戏DS' },
     /* PS2 不可思议游戏 朱雀异闻（限定版 DC1A0D1E 会在内存里归一化成这一版后再匹配） */
     'D1CE410B': { key: 'ps2', label: 'PS2', out: 'Fushigi Yuugi Suzaku Ibun (CHINESE).iso',
-                  src: [MS + 'SUZAKU_PS2.PATCH?view=false'],
-                  back: [GH + 'SUZAKU_PS2.PATCH'],
+                  src: [PAGES + 'SUZAKU_PS2.PATCH'],
+                  back: [MS + 'SUZAKU_PS2.PATCH?view=false'],
                   game: '不可思议游戏 朱雀异闻' },
     /* PS2 不可思议游戏 玄武开传外传 镜之巫女（限定版 FA881391 同上自动归一化） */
     '6FD8DFF6': { key: 'ps2', label: 'PS2', out: 'Fushigi Yuugi Kagami no Miko (CHINESE).iso',
-                  src: [MS + 'Fushigi%20Yuugi%20-%20Genbu%20Kaiden%20Gaiden%20-%20Kagami%20no%20Miko%20(Japan)_patch.xdelta?view=false'],
-                  back: [GH + 'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta'],
+                  src: [PAGES + 'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta'],
+                  back: [MS + 'Fushigi%20Yuugi%20-%20Genbu%20Kaiden%20Gaiden%20-%20Kagami%20no%20Miko%20(Japan)_patch.xdelta?view=false'],
                   game: '不可思议游戏 玄武开传外传 镜之巫女' },
     /* PSP 不可思议游戏 玄武开传外传 镜之巫女 */
     '0D68AF2E': { key: 'psp', label: 'PSP', out: 'Fushigi Yuugi Kagami no Miko PSP (CHINESE).iso',
-                  src: [MS + 'PSP_Fushigi%20Yuugi%20-%20Genbu%20Kaiden%20Gaiden%20-%20Kagami%20no%20Miko_patch.xdelta?view=false'],
-                  back: [GH + 'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta'],
+                  src: [PAGES + 'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta'],
+                  back: [MS + 'PSP_Fushigi%20Yuugi%20-%20Genbu%20Kaiden%20Gaiden%20-%20Kagami%20no%20Miko_patch.xdelta?view=false'],
                   game: '不可思议游戏 玄武开传外传 镜之巫女' }
   };
   function targetFor(crc) {
@@ -91,7 +92,7 @@
 
   var S = { rom: null, pat: null, out: null, name: '' };
   var AUTO = { busy: false, done: false };
-  var mode = 'man';
+  var mode = 'auto';
 
 
   function esc(s) {
@@ -549,7 +550,6 @@
 
 
   function setMode(m) {
-    if (m === 'auto') return;
     if (m === mode) return;
     if (S.out) {
       log('已生成汉化版，如需重来请先点「重置」', 'warn');
@@ -571,7 +571,7 @@
       $('mPat').textContent = '';
       $('dPat').classList.remove('filled');
       $('fPat').value = '';
-      setSlot('on', '手动模式', '请同时选择原版 ROM/镜像 和补丁文件', false);
+      setSlot('on', '等待 ROM/镜像', '选择原版 ROM/镜像 后自动获取补丁', false);
       if (S.rom) autopatch();
     } else {
       elProg.classList.remove('on');
@@ -904,6 +904,6 @@
   bind('dRom', 'fRom', 'rom', 'nRom', 'mRom');
   bind('dPat', 'fPat', 'pat', 'nPat', 'mPat');
 
-  setSlot('on', '手动模式', '请同时选择原版 ROM/镜像 和补丁文件', false);
+  setSlot('on', '等待 ROM/镜像', '选择原版 ROM/镜像 后自动获取补丁', false);
   refresh();
 })();

@@ -87,8 +87,8 @@
       "outputName": "Desert Kingdom Portable (CHINESE).iso",
       "files": [
         {
-          "url": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Desert_Kingdom_Portable.CHS.Patch",
-          "fallbackUrl": "https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/Desert_Kingdom_Portable.CHS.Patch"
+          "url": "https://eilialan.github.io/fushigi_patcher/patches/Desert_Kingdom_Portable.CHS.Patch",
+          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Desert_Kingdom_Portable.CHS.Patch"
         }
       ]
     },
@@ -100,8 +100,8 @@
       "outputName": "Are You Alice (CHINESE).iso",
       "files": [
         {
-          "url": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Are_you_alice.CHS.Patch",
-          "fallbackUrl": "https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/Are_you_alice.CHS.Patch"
+          "url": "https://eilialan.github.io/fushigi_patcher/patches/Are_you_alice.CHS.Patch",
+          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Are_you_alice.CHS.Patch"
         }
       ]
     },
@@ -113,8 +113,8 @@
       "outputName": "Kamigami_no_Asobi(CHINESE).iso",
       "files": [
         {
-          "url": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_CHS.patch",
-          "fallbackUrl": "https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/Kamigami_no_Asobi_CHS.patch"
+          "url": "https://eilialan.github.io/fushigi_patcher/patches/Kamigami_no_Asobi_CHS.patch",
+          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_CHS.patch"
         }
       ]
     }
