@@ -36,6 +36,7 @@
   .dl-k{ font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:10.5px; letter-spacing:.16em; color:#5C4033; background:var(--gold-soft); border:1px dashed var(--gold); border-radius:7px; padding:4px 8px; flex:none; margin-top:2px; }
   .p-note{ margin:16px 0 0; font-size:13px; color:var(--ink2); display:flex; gap:8px; align-items:center; }
   .p-note::before{ content:""; width:9px; height:9px; border-radius:50%; background:var(--sage); flex:none; box-shadow:0 0 0 4px var(--sage-soft); }
+.p-tip{ margin:8px 0 0 17px; font-size:13px; color:var(--pink-deep); font-weight:700; }
 
   .p-slot{
     margin-top:16px; display:flex; align-items:center; gap:13px; border-radius:26px; padding:14px 18px;
