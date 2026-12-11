@@ -124,7 +124,8 @@
       .verdict { margin-top: 10px; font-size: 13.5px; font-weight: 600; }
       .verdict:empty { display: none; }
 
-      .sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+      .sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+      @media (max-width: 980px) { .sources { grid-template-columns: repeat(2, 1fr); } }
       @media (max-width: 760px) { .sources { grid-template-columns: 1fr; } }
       .src { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
       .src-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -153,21 +154,21 @@
   <body>
     <div class="wrap">
       <header class="top">
-        <h1>补丁源测试：Worker 代理 vs Pages vs ModelScope 直连</h1>
-        <p class="lede">给不思议汉化组的 8 个补丁逐个测三条路：先发一个 1 KB 的 Range 请求验状态码和 CORS，再按需完整下载测速。Worker 地址默认填的是 <code>fushigi-ms-proxy</code>，部署名变了可以在下面改。</p>
+        <h1>补丁源测试：树莓派隧道 vs Worker 代理 vs Pages vs ModelScope 直连</h1>
+        <p class="lede">给不思议汉化组的 8 个补丁逐个测四条路：先发一个 1 KB 的 Range 请求验状态码和 CORS，再按需完整下载测速。Worker 地址默认填的是 <code>ms.morrigan.cv</code>，部署名变了可以在下面改。</p>
         <div class="basebar">
           <label for="baseInput">Worker 地址</label>
-          <input id="baseInput" type="url" spellcheck="false" value="https://fushigi-ms-proxy.aikikarius.workers.dev" />
+          <input id="baseInput" type="url" spellcheck="false" value="https://ms.morrigan.cv" />
         </div>
         <div class="summary" aria-live="polite">
           <span class="chip">快速检测：通过 <b id="sumOk">0</b></span>
           <span class="chip">失败 <b id="sumBad">0</b></span>
-          <span class="chip">未测 <b id="sumIdle">24</b></span>
+          <span class="chip">未测 <b id="sumIdle">32</b></span>
           <span class="chip">下载测速完成 <b id="sumDl">0</b></span>
         </div>
         <div class="controls">
           <button class="primary" id="btnAllWorker" type="button">一键检测全部 · 只测 Worker</button>
-          <button id="btnAll" type="button">一键检测全部 · 三个源都测</button>
+          <button id="btnAll" type="button">一键检测全部 · 四个源都测</button>
           <button id="btnStopBatch" type="button" disabled>停止批量检测</button>
         </div>
       </header>
@@ -183,6 +184,7 @@
     <script>
       'use strict';
 
+      var PI = 'https://patches.morrigan.cv/';
       var PAGES = 'https://eilialan.github.io/fushigi_patcher/patches/';
       var MS = 'https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/';
 
@@ -192,14 +194,17 @@
         { title: '众神的恶作剧', platform: 'PSP', file: 'Kamigami_no_Asobi_CHS.patch', size: 35038023 },
         { title: '不可思议游戏 朱雀异闻', platform: 'PS2', file: 'SUZAKU_PS2.PATCH', size: 66983272 },
         { title: '不可思议游戏 玄武开传外传 镜之巫女', platform: 'PS2',
-          file: 'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta', size: null },
+          file: 'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta',
+          piFile: 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta', size: null },
         { title: '不可思议游戏 玄武开传外传 镜之巫女', platform: 'PSP',
-          file: 'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta', size: null },
+          file: 'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta',
+          piFile: 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta', size: null },
         { title: '不可思议游戏DS', platform: 'NDS', file: 'FushigiYuugiDS.patch', size: 3314345 },
         { title: '玄武开传 附加补丁', platform: 'PSP', file: 'genbu_om_.patch', size: 20129572 }
       ];
 
       var SRC_DEFS = [
+        { id: 'pi', name: '树莓派隧道' },
         { id: 'worker', name: 'Worker 代理' },
         { id: 'pages', name: 'Pages 主源' },
         { id: 'ms', name: 'ModelScope 直连' }
@@ -207,10 +212,11 @@
 
       function workerBase() {
         var v = document.getElementById('baseInput').value.trim().replace(/\/+$/, '');
-        return v || 'https://fushigi-ms-proxy.aikikarius.workers.dev';
+        return v || 'https://ms.morrigan.cv';
       }
-      function srcUrl(srcId, file) {
-        var enc = encodeURIComponent(file);
+      function srcUrl(srcId, p) {
+        if (srcId === 'pi') return PI + encodeURIComponent(p.piFile || p.file);
+        var enc = encodeURIComponent(p.file);
         if (srcId === 'worker') return workerBase() + '/ms/' + enc;
         if (srcId === 'pages') return PAGES + enc;
         return MS + enc + '?view=false';
@@ -314,14 +320,18 @@
       }
 
       function updateVerdict(pi) {
-        var w = state[pi].worker && state[pi].worker.dl;
-        var g = state[pi].pages && state[pi].pages.dl;
+        var lines = [
+          ['树莓派', state[pi].pi && state[pi].pi.dl],
+          ['Worker', state[pi].worker && state[pi].worker.dl],
+          ['Pages', state[pi].pages && state[pi].pages.dl]
+        ];
         var box = document.getElementById('list').children[pi].querySelector('[data-verdict]');
-        if (!w || !g) { box.textContent = ''; return; }
-        var fast = w.speed >= g.speed ? ['Worker', w.speed, g.speed] : ['Pages', g.speed, w.speed];
-        var ratio = (fast[1] / fast[2]).toFixed(1);
-        box.textContent = '结论：这个文件 ' + fast[0] + ' 更快，约 ' + ratio + '×（Worker ' +
-          fmtSpeed(w.speed) + ' · Pages ' + fmtSpeed(g.speed) + '）';
+        if (lines.some(function (l) { return !l[1]; })) { box.textContent = ''; return; }
+        var sorted = lines.slice().sort(function (a, b) { return b[1].speed - a[1].speed; });
+        var ratio = (sorted[0][1].speed / sorted[1][1].speed).toFixed(1);
+        box.textContent = '结论：这个文件 ' + sorted[0][0] + ' 更快，约 ' + ratio + '×（树莓派 ' +
+          fmtSpeed(lines[0][1].speed) + ' · Worker ' + fmtSpeed(lines[1][1].speed) +
+          ' · Pages ' + fmtSpeed(lines[2][1].speed) + '）';
       }
 
       function withTimeout(ms) {
@@ -332,7 +342,7 @@
 
       function probe(pi, srcId) {
         var p = PATCHES[pi];
-        var url = srcUrl(srcId, p.file);
+        var url = srcUrl(srcId, p);
         setBadge(pi, srcId, 'run', '检测中…');
         setMeta(pi, srcId, '正在发 Range 请求（bytes=0-1023）…');
         var t0 = performance.now();
@@ -382,7 +392,7 @@
       function download(pi, srcId) {
         if (activeDl) return;
         var p = PATCHES[pi];
-        var url = srcUrl(srcId, p.file);
+        var url = srcUrl(srcId, p);
         var c = cell(pi, srcId);
         var prog = c.querySelector('[data-prog]');
         var bar = c.querySelector('[data-bar]');
@@ -488,7 +498,7 @@
       }
 
       document.getElementById('btnAllWorker').addEventListener('click', function () { runBatch(['worker']); });
-      document.getElementById('btnAll').addEventListener('click', function () { runBatch(['worker', 'pages', 'ms']); });
+      document.getElementById('btnAll').addEventListener('click', function () { runBatch(['pi', 'worker', 'pages', 'ms']); });
       document.getElementById('btnStopBatch').addEventListener('click', function () { batch.stop = true; });
       document.getElementById('baseInput').addEventListener('change', function () {
         state = PATCHES.map(function () { return {}; });
