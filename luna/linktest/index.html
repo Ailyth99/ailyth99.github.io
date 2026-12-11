@@ -154,7 +154,7 @@
     <div class="wrap">
       <header class="top">
         <h1>补丁源测试：Worker 代理 vs Pages vs ModelScope 直连</h1>
-        <p class="lede">给不思议汉化组的 8 个补丁逐个测三条路：先发一个 1 KB 的 Range 请求验状态码和 CORS，再按需完整下载测速。Worker 地址就是姐姐刚部署的 <code>fushigi-ms-proxy</code>，部署名变了可以在下面改。</p>
+        <p class="lede">给不思议汉化组的 8 个补丁逐个测三条路：先发一个 1 KB 的 Range 请求验状态码和 CORS，再按需完整下载测速。Worker 地址默认填的是 <code>fushigi-ms-proxy</code>，部署名变了可以在下面改。</p>
         <div class="basebar">
           <label for="baseInput">Worker 地址</label>
           <input id="baseInput" type="url" spellcheck="false" value="https://fushigi-ms-proxy.aikikarius.workers.dev" />
@@ -192,11 +192,9 @@
         { title: '众神的恶作剧', platform: 'PSP', file: 'Kamigami_no_Asobi_CHS.patch', size: 35038023 },
         { title: '不可思议游戏 朱雀异闻', platform: 'PS2', file: 'SUZAKU_PS2.PATCH', size: 66983272 },
         { title: '不可思议游戏 玄武开传外传 镜之巫女', platform: 'PS2',
-          file: 'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta', size: null,
-          note: '注意：ModelScope 上这个文件的原名带空格（Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta），Worker 白名单里锁的是 Pages 的点号名。如果 Worker 这一格回 404，就是 Worker 按点号名回源取不到文件——需要在 Worker 里把点号名映射回带空格的原名。' },
+          file: 'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta', size: null },
         { title: '不可思议游戏 玄武开传外传 镜之巫女', platform: 'PSP',
-          file: 'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta', size: null,
-          note: '注意：同 PS2 版，ModelScope 上的原名带空格（PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta），Worker 回 404 的话是同一个文件名映射问题。' },
+          file: 'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta', size: null },
         { title: '不可思议游戏DS', platform: 'NDS', file: 'FushigiYuugiDS.patch', size: 3314345 },
         { title: '玄武开传 附加补丁', platform: 'PSP', file: 'genbu_om_.patch', size: 20129572 }
       ];
