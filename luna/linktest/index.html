@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>临时测试页面</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f2f5f2;
+        --surface: #ffffff;
+        --surface-2: #e9efe9;
+        --ink: #1d2620;
+        --muted: #5d6d63;
+        --line: #d3ddd4;
+        --accent: #b0cbae;
+        --accent-ink: #23402a;
+        --accent-deep: #2e6b3e;
+        --ok: #1e7a3c;
+        --ok-bg: #e2f2e5;
+        --bad: #b3261e;
+        --bad-bg: #fbe7e5;
+        --warn: #8a5a00;
+        --warn-bg: #fdf0d3;
+        --idle-bg: #e9efe9;
+        --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10140f;
+          --surface: #1a201a;
+          --surface-2: #232b23;
+          --ink: #e7eee7;
+          --muted: #9db1a2;
+          --line: #334033;
+          --accent: #b0cbae;
+          --accent-ink: #16281a;
+          --accent-deep: #9cc79b;
+          --ok: #7fd695;
+          --ok-bg: #1d3524;
+          --bad: #ff9d94;
+          --bad-bg: #40201d;
+          --warn: #f2c96d;
+          --warn-bg: #3d3013;
+          --idle-bg: #232b23;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      header.top { margin-bottom: 18px; }
+      h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .01em; }
+      .lede { color: var(--muted); margin: 0 0 14px; max-width: 46em; }
+      .lede code { font-family: var(--mono); font-size: .92em; }
+
+      .basebar {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .basebar label { font-weight: 600; font-size: 13px; white-space: nowrap; }
+      .basebar input {
+        flex: 1 1 260px; min-width: 0;
+        font-family: var(--mono); font-size: 13px;
+        padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+        background: var(--bg); color: var(--ink);
+      }
+      .summary { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .chip {
+        font-size: 13px; padding: 4px 10px; border-radius: 999px;
+        background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+      }
+      .chip b { font-family: var(--mono); font-weight: 700; }
+      .chip.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+      .chip.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+      button {
+        font: inherit; font-size: 14px; cursor: pointer;
+        border-radius: 8px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--ink);
+        padding: 6px 14px;
+      }
+      button:hover:not(:disabled) { border-color: var(--accent-deep); }
+      button:disabled { opacity: .45; cursor: default; }
+      button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+      button.small { font-size: 13px; padding: 4px 10px; }
+      button.danger { color: var(--bad); }
+
+      .patch {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 14px 16px 16px; margin-top: 14px;
+      }
+      .p-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+      .plat {
+        font-size: 12px; font-weight: 700; letter-spacing: .04em;
+        background: var(--surface-2); border-radius: 5px; padding: 2px 7px; white-space: nowrap;
+      }
+      .p-title { font-size: 16px; font-weight: 700; }
+      .p-size { color: var(--muted); font-size: 13px; font-family: var(--mono); }
+      .p-file {
+        font-family: var(--mono); font-size: 12.5px; color: var(--muted);
+        word-break: break-all; margin-top: 2px;
+      }
+      .p-note {
+        margin-top: 8px; font-size: 13px; color: var(--warn);
+        background: var(--warn-bg); border-radius: 8px; padding: 8px 10px;
+      }
+      .verdict { margin-top: 10px; font-size: 13.5px; font-weight: 600; }
+      .verdict:empty { display: none; }
+
+      .sources { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+      @media (max-width: 760px) { .sources { grid-template-columns: 1fr; } }
+      .src { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+      .src-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .src-name { font-weight: 700; font-size: 14px; }
+      .badge {
+        font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+        background: var(--idle-bg); color: var(--muted);
+      }
+      .badge.ok { background: var(--ok-bg); color: var(--ok); }
+      .badge.bad { background: var(--bad-bg); color: var(--bad); }
+      .badge.warn { background: var(--warn-bg); color: var(--warn); }
+      .badge.run { background: var(--accent); color: var(--accent-ink); }
+      .src-meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 2.6em; word-break: break-all; white-space: pre-line; }
+      .src-btns { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+      .prog { display: none; margin-top: 10px; }
+      .prog.on { display: block; }
+      .bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 0%; background: var(--accent-deep); border-radius: 99px; }
+      @media (prefers-color-scheme: dark) { .bar i { background: var(--accent); } }
+      .prog-txt { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+      footer { margin-top: 22px; color: var(--muted); font-size: 13px; max-width: 52em; }
+      footer p { margin: 4px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>补丁源测试：Worker 代理 vs Pages vs ModelScope 直连</h1>
+        <p class="lede">给不思议汉化组的 8 个补丁逐个测三条路：先发一个 1 KB 的 Range 请求验状态码和 CORS，再按需完整下载测速。Worker 地址就是姐姐刚部署的 <code>fushigi-ms-proxy</code>，部署名变了可以在下面改。</p>
+        <div class="basebar">
+          <label for="baseInput">Worker 地址</label>
+          <input id="baseInput" type="url" spellcheck="false" value="https://fushigi-ms-proxy.aikikarius.workers.dev" />
+        </div>
+        <div class="summary" aria-live="polite">
+          <span class="chip">快速检测：通过 <b id="sumOk">0</b></span>
+          <span class="chip">失败 <b id="sumBad">0</b></span>
+          <span class="chip">未测 <b id="sumIdle">24</b></span>
+          <span class="chip">下载测速完成 <b id="sumDl">0</b></span>
+        </div>
+        <div class="controls">
+          <button class="primary" id="btnAllWorker" type="button">一键检测全部 · 只测 Worker</button>
+          <button id="btnAll" type="button">一键检测全部 · 三个源都测</button>
+          <button id="btnStopBatch" type="button" disabled>停止批量检测</button>
+        </div>
+      </header>
+
+      <main id="list"></main>
+
+      <footer>
+        <p>读法：<b>快速检测</b>发 <code>Range: bytes=0-1023</code>，返回 206 且 fetch 没被浏览器拦下，就说明这一条路 CORS 通、Range 也通——在线打补丁需要的正是这个。<b>下载测速</b>把整文件拉到内存里计速，拉完即丢弃，不保存、也不写磁盘。</p>
+        <p>ModelScope 直连预期会失败：它的 302 跳转不带 CORS 头，浏览器会直接拦下——这正是要拿 Worker 代理的原因。测速同一时间只跑一个，避免几个下载互相抢带宽把数字压低。</p>
+      </footer>
+    </div>
+
+    <script>
+      'use strict';
+
+      var PAGES = 'https://eilialan.github.io/fushigi_patcher/patches/';
+      var MS = 'https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/';
+
+      var PATCHES = [
+        { title: '汝名爱丽丝？Are You Alice?', platform: 'PSP', file: 'Are_you_alice.CHS.Patch', size: 11556141 },
+        { title: '沙漠王国 携带版', platform: 'PSP', file: 'Desert_Kingdom_Portable.CHS.Patch', size: 36953925 },
+        { title: '众神的恶作剧', platform: 'PSP', file: 'Kamigami_no_Asobi_CHS.patch', size: 35038023 },
+        { title: '不可思议游戏 朱雀异闻', platform: 'PS2', file: 'SUZAKU_PS2.PATCH', size: 66983272 },
+        { title: '不可思议游戏 玄武开传外传 镜之巫女', platform: 'PS2',
+          file: 'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta', size: null,
+          note: '注意：ModelScope 上这个文件的原名带空格（Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta），Worker 白名单里锁的是 Pages 的点号名。如果 Worker 这一格回 404，就是 Worker 按点号名回源取不到文件——需要在 Worker 里把点号名映射回带空格的原名。' },
+        { title: '不可思议游戏 玄武开传外传 镜之巫女', platform: 'PSP',
+          file: 'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta', size: null,
+          note: '注意：同 PS2 版，ModelScope 上的原名带空格（PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta），Worker 回 404 的话是同一个文件名映射问题。' },
+        { title: '不可思议游戏DS', platform: 'NDS', file: 'FushigiYuugiDS.patch', size: 3314345 },
+        { title: '玄武开传 附加补丁', platform: 'PSP', file: 'genbu_om_.patch', size: 20129572 }
+      ];
+
+      var SRC_DEFS = [
+        { id: 'worker', name: 'Worker 代理' },
+        { id: 'pages', name: 'Pages 主源' },
+        { id: 'ms', name: 'ModelScope 直连' }
+      ];
+
+      function workerBase() {
+        var v = document.getElementById('baseInput').value.trim().replace(/\/+$/, '');
+        return v || 'https://fushigi-ms-proxy.aikikarius.workers.dev';
+      }
+      function srcUrl(srcId, file) {
+        var enc = encodeURIComponent(file);
+        if (srcId === 'worker') return workerBase() + '/ms/' + enc;
+        if (srcId === 'pages') return PAGES + enc;
+        return MS + enc + '?view=false';
+      }
+
+      function fmtSize(n) {
+        if (n == null || isNaN(n)) return '大小未知';
+        if (n < 1024) return n + ' B';
+        if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+        return (n / 1048576).toFixed(2) + ' MB';
+      }
+      function fmtSpeed(bps) {
+        if (!isFinite(bps) || bps <= 0) return '—';
+        if (bps < 1048576) return (bps / 1024).toFixed(0) + ' KB/s';
+        return (bps / 1048576).toFixed(2) + ' MB/s';
+      }
+
+      /* state[pi][srcId] = { probe: null|{ok|bad|warn, text}, dl: null|{speed, secs} } */
+      var state = PATCHES.map(function () { return {}; });
+      var activeDl = null; /* { pi, srcId, ctrl } */
+      var batch = { running: false, stop: false };
+
+      function el(html) {
+        var d = document.createElement('div');
+        d.innerHTML = html;
+        return d.firstElementChild;
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+      }
+
+      function buildCards() {
+        var list = document.getElementById('list');
+        PATCHES.forEach(function (p, pi) {
+          var card = el(
+            '<section class="patch">' +
+              '<div class="p-head"><span class="plat">' + esc(p.platform) + '</span>' +
+              '<span class="p-title">' + esc(p.title) + '</span>' +
+              '<span class="p-size" data-size>' + fmtSize(p.size) + '</span></div>' +
+              '<div class="p-file">' + esc(p.file) + '</div>' +
+              (p.note ? '<div class="p-note">' + esc(p.note) + '</div>' : '') +
+              '<div class="sources"></div>' +
+              '<div class="verdict" data-verdict></div>' +
+            '</section>'
+          );
+          var box = card.querySelector('.sources');
+          SRC_DEFS.forEach(function (s) {
+            var cell = el(
+              '<div class="src" data-src="' + s.id + '">' +
+                '<div class="src-head"><span class="src-name">' + esc(s.name) + '</span>' +
+                '<span class="badge" data-badge>未测</span></div>' +
+                '<div class="src-meta" data-meta>还没测过</div>' +
+                '<div class="src-btns">' +
+                  '<button type="button" class="small" data-act="probe">快速检测</button>' +
+                  '<button type="button" class="small" data-act="dl">下载测速</button>' +
+                  '<button type="button" class="small danger" data-act="cancel" hidden>取消</button>' +
+                '</div>' +
+                '<div class="prog" data-prog><div class="bar"><i data-bar></i></div>' +
+                '<div class="prog-txt" data-progtxt></div></div>' +
+              '</div>'
+            );
+            cell.querySelector('[data-act="probe"]').addEventListener('click', function () { probe(pi, s.id); });
+            cell.querySelector('[data-act="dl"]').addEventListener('click', function () { download(pi, s.id); });
+            cell.querySelector('[data-act="cancel"]').addEventListener('click', function () {
+              if (activeDl && activeDl.pi === pi && activeDl.srcId === s.id) activeDl.ctrl.abort();
+            });
+            box.appendChild(cell);
+          });
+          list.appendChild(card);
+        });
+      }
+
+      function cell(pi, srcId) {
+        var card = document.getElementById('list').children[pi];
+        return card.querySelector('.src[data-src="' + srcId + '"]');
+      }
+      function setBadge(pi, srcId, cls, text) {
+        var b = cell(pi, srcId).querySelector('[data-badge]');
+        b.className = 'badge' + (cls ? ' ' + cls : '');
+        b.textContent = text;
+      }
+      function setMeta(pi, srcId, text) {
+        cell(pi, srcId).querySelector('[data-meta]').textContent = text;
+      }
+
+      function updateSummary() {
+        var ok = 0, bad = 0, dl = 0, total = PATCHES.length * SRC_DEFS.length;
+        state.forEach(function (row) {
+          SRC_DEFS.forEach(function (s) {
+            var st = row[s.id];
+            if (st && st.probe) { if (st.probe.good) ok++; else bad++; }
+            if (st && st.dl) dl++;
+          });
+        });
+        document.getElementById('sumOk').textContent = ok;
+        document.getElementById('sumBad').textContent = bad;
+        document.getElementById('sumIdle').textContent = total - ok - bad;
+        document.getElementById('sumDl').textContent = dl;
+      }
+
+      function updateVerdict(pi) {
+        var w = state[pi].worker && state[pi].worker.dl;
+        var g = state[pi].pages && state[pi].pages.dl;
+        var box = document.getElementById('list').children[pi].querySelector('[data-verdict]');
+        if (!w || !g) { box.textContent = ''; return; }
+        var fast = w.speed >= g.speed ? ['Worker', w.speed, g.speed] : ['Pages', g.speed, w.speed];
+        var ratio = (fast[1] / fast[2]).toFixed(1);
+        box.textContent = '结论：这个文件 ' + fast[0] + ' 更快，约 ' + ratio + '×（Worker ' +
+          fmtSpeed(w.speed) + ' · Pages ' + fmtSpeed(g.speed) + '）';
+      }
+
+      function withTimeout(ms) {
+        var c = new AbortController();
+        var t = setTimeout(function () { c.abort('timeout'); }, ms);
+        return { signal: c.signal, done: function () { clearTimeout(t); } };
+      }
+
+      function probe(pi, srcId) {
+        var p = PATCHES[pi];
+        var url = srcUrl(srcId, p.file);
+        setBadge(pi, srcId, 'run', '检测中…');
+        setMeta(pi, srcId, '正在发 Range 请求（bytes=0-1023）…');
+        var t0 = performance.now();
+        var to = withTimeout(30000);
+        return fetch(url, { headers: { 'Range': 'bytes=0-1023' }, signal: to.signal, cache: 'no-store' })
+          .then(function (res) {
+            to.done();
+            var ms = Math.round(performance.now() - t0);
+            var cr = res.headers.get('content-range');
+            var cl = res.headers.get('content-length');
+            var total = null;
+            if (cr) { var m = cr.match(/\/(\d+)\s*$/); if (m) total = parseInt(m[1], 10); }
+            if (total == null && res.status === 200 && cl) total = parseInt(cl, 10);
+            if (res.body) { try { res.body.cancel(); } catch (e) {} }
+            if (total != null && !PATCHES[pi].size) {
+              PATCHES[pi].size = total;
+              document.getElementById('list').children[pi].querySelector('[data-size]').textContent = fmtSize(total);
+            }
+            var st = state[pi][srcId] || (state[pi][srcId] = {});
+            if (res.status === 206) {
+              st.probe = { good: true };
+              setBadge(pi, srcId, 'ok', '通过 · 206');
+              setMeta(pi, srcId, 'CORS 通过 · Range 通过\n总大小 ' + fmtSize(total) + ' · 首字节 ' + ms + ' ms');
+            } else if (res.status === 200) {
+              st.probe = { good: true };
+              setBadge(pi, srcId, 'warn', '可达 · 200');
+              setMeta(pi, srcId, 'CORS 通过，但没给 206（Range 未生效）\n总大小 ' + fmtSize(total) + ' · 首字节 ' + ms + ' ms');
+            } else {
+              st.probe = { good: false };
+              setBadge(pi, srcId, 'bad', 'HTTP ' + res.status);
+              setMeta(pi, srcId, '服务器回了 HTTP ' + res.status + '（CORS 头在不在都先看这个）\n耗时 ' + ms + ' ms');
+            }
+          })
+          .catch(function (err) {
+            to.done();
+            var st = state[pi][srcId] || (state[pi][srcId] = {});
+            st.probe = { good: false };
+            setBadge(pi, srcId, 'bad', '被拦截');
+            var why = (err && err.name === 'AbortError')
+              ? '30 秒没等到响应（超时）'
+              : 'fetch 直接失败：多半是 CORS 被拦，或网络不通';
+            setMeta(pi, srcId, why + '\n' + url);
+          })
+          .then(updateSummary);
+      }
+
+      function download(pi, srcId) {
+        if (activeDl) return;
+        var p = PATCHES[pi];
+        var url = srcUrl(srcId, p.file);
+        var c = cell(pi, srcId);
+        var prog = c.querySelector('[data-prog]');
+        var bar = c.querySelector('[data-bar]');
+        var txt = c.querySelector('[data-progtxt]');
+        var btnDl = c.querySelector('[data-act="dl"]');
+        var btnCancel = c.querySelector('[data-act="cancel"]');
+        var ctrl = new AbortController();
+        activeDl = { pi: pi, srcId: srcId, ctrl: ctrl };
+        prog.classList.add('on');
+        btnDl.disabled = true;
+        btnCancel.hidden = false;
+        setBadge(pi, srcId, 'run', '下载中…');
+        document.querySelectorAll('[data-act="dl"]').forEach(function (b) { b.disabled = true; });
+        btnCancel.disabled = false;
+
+        var t0 = performance.now();
+        var got = 0, total = p.size || null, lastTick = 0;
+
+        function finish(cls, badgeText, metaText, dlResult) {
+          activeDl = null;
+          btnDl.disabled = false;
+          btnCancel.hidden = true;
+          document.querySelectorAll('[data-act="dl"]').forEach(function (b) { b.disabled = false; });
+          setBadge(pi, srcId, cls, badgeText);
+          if (metaText) setMeta(pi, srcId, metaText);
+          if (dlResult) {
+            var st = state[pi][srcId] || (state[pi][srcId] = {});
+            st.dl = dlResult;
+            updateVerdict(pi);
+          }
+          updateSummary();
+        }
+
+        fetch(url, { signal: ctrl.signal, cache: 'no-store' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            var cl = res.headers.get('content-length');
+            if (cl) total = parseInt(cl, 10);
+            if (!res.body || !res.body.getReader) {
+              return res.arrayBuffer().then(function (buf) { got = buf.byteLength; });
+            }
+            var reader = res.body.getReader();
+            function pump() {
+              return reader.read().then(function (r) {
+                if (r.done) return;
+                got += r.value.byteLength;
+                var now = performance.now();
+                if (now - lastTick > 120) {
+                  lastTick = now;
+                  var secs = (now - t0) / 1000;
+                  var pct = total ? Math.min(100, got / total * 100) : 0;
+                  bar.style.width = pct + '%';
+                  txt.textContent = fmtSize(got) + (total ? ' / ' + fmtSize(total) + ' · ' + pct.toFixed(1) + '%' : '') +
+                    ' · 当前均速 ' + fmtSpeed(got / secs);
+                }
+                return pump();
+              });
+            }
+            return pump();
+          })
+          .then(function () {
+            var secs = (performance.now() - t0) / 1000;
+            var speed = got / secs;
+            bar.style.width = '100%';
+            txt.textContent = '完成：' + fmtSize(got) + ' · ' + secs.toFixed(1) + ' s · 平均 ' + fmtSpeed(speed);
+            finish('ok', '测速完成',
+              '完整下载成功\n' + fmtSize(got) + ' · ' + secs.toFixed(1) + ' 秒 · 平均 ' + fmtSpeed(speed),
+              { speed: speed, secs: secs });
+          })
+          .catch(function (err) {
+            if (err && err.name === 'AbortError') {
+              var secs = (performance.now() - t0) / 1000;
+              txt.textContent = '已取消：下了 ' + fmtSize(got) + ' 后停下';
+              finish('', '已取消', '下载被手动取消\n已下 ' + fmtSize(got) + ' · 均速 ' + fmtSpeed(secs > 0 ? got / secs : 0), null);
+            } else {
+              txt.textContent = '';
+              prog.classList.remove('on');
+              finish('bad', '下载失败',
+                '下载失败：' + (err && err.message ? err.message : err) + '\n直连源多半是 CORS；Worker/Pages 源失败请看状态码', null);
+            }
+          });
+      }
+
+      function runBatch(srcIds) {
+        if (batch.running) return Promise.resolve();
+        batch.running = true;
+        batch.stop = false;
+        var stopBtn = document.getElementById('btnStopBatch');
+        stopBtn.disabled = false;
+        var chain = Promise.resolve();
+        PATCHES.forEach(function (p, pi) {
+          srcIds.forEach(function (srcId) {
+            chain = chain.then(function () {
+              if (batch.stop) return;
+              return probe(pi, srcId);
+            });
+          });
+        });
+        return chain.then(function () {
+          batch.running = false;
+          stopBtn.disabled = true;
+        });
+      }
+
+      document.getElementById('btnAllWorker').addEventListener('click', function () { runBatch(['worker']); });
+      document.getElementById('btnAll').addEventListener('click', function () { runBatch(['worker', 'pages', 'ms']); });
+      document.getElementById('btnStopBatch').addEventListener('click', function () { batch.stop = true; });
+      document.getElementById('baseInput').addEventListener('change', function () {
+        state = PATCHES.map(function () { return {}; });
+        PATCHES.forEach(function (p, pi) {
+          SRC_DEFS.forEach(function (s) {
+            if (s.id === 'worker') { setBadge(pi, 'worker', '', '未测'); setMeta(pi, 'worker', 'Worker 地址已改，重新测一次'); }
+          });
+        });
+        updateSummary();
+      });
+
+      buildCards();
+      updateSummary();
+    </script>
+  </body>
+</html>
