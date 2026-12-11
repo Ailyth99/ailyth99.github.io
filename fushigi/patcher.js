@@ -471,6 +471,7 @@
     clog('autopatch start: ' + t.label + ' crc=' + S.rom.crc + ' pieces=' + PIECES.length);
 
     var total = 0, got = 0, chunks = [];
+    var pieceTotal = [];
 
     var marks = [25, 50, 75];
     function bump() {
@@ -500,6 +501,12 @@
       clog('download start [' + SRC_NAMES[idx] + '] ' + list[idx]);
       return fetch(list[idx], { cache: 'no-store', signal: ac.signal }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
+        /* 下载响应的 content-length 就是整片大小（CORS 可见），拿它纠正探测不到的总大小 */
+        var cl = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+        if (cl > (pieceTotal[i] || 0)) {
+          total += cl - (pieceTotal[i] || 0);
+          pieceTotal[i] = cl;
+        }
         var rd = r.body && r.body.getReader ? r.body.getReader() : null;
         if (!rd) {
           return r.arrayBuffer().then(function (ab) {
@@ -563,11 +570,16 @@
           if (r.status !== 206 && !r.ok) throw new Error('HTTP ' + r.status);
           var cr = r.headers.get('content-range'), one = 0;
           if (cr) { var m = cr.match(/\/(\d+)\s*$/); if (m) one = parseInt(m[1], 10); }
-          if (!one) one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+          /* 没拿到 content-range 时 content-length 只是这 1 字节探针的长度，不代表文件大小 */
+          if (!one) {
+            one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+            if (one <= 1) one = 0;
+          }
           total += one;
+          pieceTotal[i] = one;
           CHOSEN[i] = list[k];
           var ms = Math.round(performance.now() - t0);
-          log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，总大小 ' + size(one) + '，' + ms + ' ms）');
+          log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，总大小 ' + (one ? size(one) : '未知') + '，' + ms + ' ms）');
           clog('probe ok [' + SRC_NAMES[k] + '] ' + r.status + ' total=' + one + ' ' + ms + 'ms');
         }).catch(function (e) {
           clearTimeout(tm);
@@ -585,7 +597,7 @@
       PIECES.forEach(function (u, i) {
         var list = cands(u);
         var at = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : -1;
-        if (at >= 0) log('已选定补丁源：' + SRC_NAMES[at] + '（总大小 ' + size(total) + '）');
+        if (at >= 0) log('已选定补丁源：' + SRC_NAMES[at] + '（总大小 ' + (total ? size(total) : '未知') + '）');
         else log('三个源都没探通，下载时按顺序再试一次', 'warn');
       });
       bump();
