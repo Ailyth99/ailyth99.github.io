@@ -12,8 +12,24 @@
   var MS = 'https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/';
   var GH = 'https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/';
   var PAGES = 'https://eilialan.github.io/fushigi_patcher/patches/';
+  var WORKER = 'https://ms.morrigan.cv/ms/';
+  var PI = 'https://patches.morrigan.cv/';
+  /* 树莓派上是 ModelScope 数据集的原样文件名，两个镜之巫女带空格；Worker 侧已在服务端做映射 */
+  var PI_NAME = {
+    'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta',
+    'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta'
+  };
+  var SRC_NAMES = ['Worker 代理', 'Pages', '树莓派'];
+  /* 每片补丁的三个候选地址：Worker -> Pages -> 树莓派（顺序即重试顺序）。
+     src 里是 Pages 地址，由此拼出另外两条；ModelScope 不再进下载链，
+     它的 302 跳转不带 CORS 头，浏览器 fetch 拿不到数据。 */
+  function cands(u) {
+    var f = decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0];
+    var pf = PI_NAME[f] || f;
+    return [WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf)];
+  }
 
-  /* 支持自动匹配的整盘 CRC32 -> 平台 / 成品名 / 补丁地址（src 主源，back 备用源） */
+  /* 支持自动匹配的整盘 CRC32 -> 平台 / 成品名 / 补丁地址（src 是 Pages 地址，实际按 Worker -> Pages -> 树莓派 三级试） */
   var TARGETS = {
     /* NDS 不可思议游戏DS */
     '991E4757': { key: 'nds', label: 'NDS', out: 'Fushigi Yuugi DS (CHINESE).nds',
@@ -432,7 +448,6 @@
       return;
     }
     var PIECES = (t.src || []).slice();
-    var BACK = t.back || [];
     if (!PIECES.length) {
       setSlot('fail', '补丁源未配置', '该平台还没有补丁地址', false);
       return;
@@ -457,10 +472,10 @@
       elSlotS.textContent = '已加载 ' + size(got) + ' / ' + size(total || 0);
     }
 
-    /* 单址下载；失败时若还有备用源就重来一次 */
-    function pull(u, alt, i) {
+    /* 单址下载；失败就按顺序换下一个源重来 */
+    function pullFrom(list, idx, i) {
       var base = got;
-      return fetch(u, { cache: 'no-store' }).then(function (r) {
+      return fetch(list[idx], { cache: 'no-store' }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         var rd = r.body && r.body.getReader ? r.body.getReader() : null;
         if (!rd) {
@@ -487,34 +502,44 @@
           });
         })();
       }).catch(function (e) {
-        if (!alt) throw e;
         got = base;
         bump();
-        status('主源不可用，正在从备用源获取补丁…');
-        return pull(alt, null, i);
+        var next = idx + 1;
+        if (next >= list.length) throw e;
+        status(SRC_NAMES[idx] + ' 不可用，正在从 ' + SRC_NAMES[next] + ' 获取补丁…');
+        return pullFrom(list, next, i);
       });
     }
 
-    /* 先用 HEAD 探一遍，主源不通就换成备用地址 */
+    /* 先用 Range 探一遍，按顺序取第一个通的源，同时拿到总大小。
+       Worker 只支持 GET/OPTIONS（HEAD 会回 405），所以不用 HEAD 探。 */
+    var CHOSEN = [];
     Promise.all(PIECES.map(function (u, i) {
-      return fetch(u, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        total += parseInt(r.headers.get('content-length') || '0', 10) || 0;
-      }).catch(function () {
-        var alt = BACK[i];
-        if (!alt) return;
-        return fetch(alt, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-          if (!r.ok) return;
-          total += parseInt(r.headers.get('content-length') || '0', 10) || 0;
-          PIECES[i] = alt;
-        }).catch(function () { /* 备用源 HEAD 也失败，下载阶段再试 */ });
-      });
+      var list = cands(u), k = 0;
+      function probeOne() {
+        if (k >= list.length) return Promise.resolve();
+        return fetch(list[k], { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store' }).then(function (r) {
+          if (r.body) { try { r.body.cancel(); } catch (e) {} }
+          if (r.status !== 206 && !r.ok) throw new Error('HTTP ' + r.status);
+          var cr = r.headers.get('content-range'), one = 0;
+          if (cr) { var m = cr.match(/\/(\d+)\s*$/); if (m) one = parseInt(m[1], 10); }
+          if (!one) one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+          total += one;
+          CHOSEN[i] = list[k];
+        }).catch(function () {
+          k++;
+          return probeOne();
+        });
+      }
+      return probeOne();
     })).then(function () {
       if (!total) total = PIECES.length;
       bump();
       return Promise.all(PIECES.map(function (u, i) {
-        var alt = BACK[i] && BACK[i] !== u ? BACK[i] : null;
-        return pull(u, alt, i);
+        var list = cands(u);
+        var start = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : 0;
+        if (start < 0) start = 0;
+        return pullFrom(list, start, i);
       }));
     }).then(function () {
       var n = 0;
