@@ -136,6 +136,10 @@
       '<span class="' + (cls || '') + '">[' + t + '] ' + esc(msg) + '</span>\n');
     elLog.scrollTop = elLog.scrollHeight;
   }
+  /* 调试日志：只进浏览器 console（F12），不进页面日志 */
+  function clog(m) {
+    try { console.log('[不思议补丁] ' + m); } catch (e) {}
+  }
   function status(msg, cls) {
     elSt.textContent = msg;
     elSt.className = 'p-st' + (cls ? ' ' + cls : '');
@@ -463,23 +467,43 @@
     setSlot('wait on', '正在获取补丁…', '准备中', false);
     status('正在获取 ' + t.label + ' 补丁，请稍等片刻…');
     elLog.textContent = '';
+    log('开始获取补丁：' + t.label + '（' + S.rom.crc + '），共 ' + PIECES.length + ' 片');
+    clog('autopatch start: ' + t.label + ' crc=' + S.rom.crc + ' pieces=' + PIECES.length);
 
     var total = 0, got = 0, chunks = [];
 
+    var marks = [25, 50, 75];
     function bump() {
       var p = total > 0 ? got / total : 0;
       setPct(Math.min(100, Math.round(p * 100)));
       elSlotS.textContent = '已加载 ' + size(got) + ' / ' + size(total || 0);
+      var pct = Math.round(p * 100);
+      while (marks.length && pct >= marks[0]) {
+        log('补丁下载 ' + marks.shift() + '%（' + size(got) + ' / ' + size(total) + '）');
+      }
     }
 
-    /* 单址下载；失败就按顺序换下一个源重来 */
+    /* 单址下载；失败就按顺序换下一个源重来。
+       30 秒收不到一个字节就当它卡死了，断开换下一个源。 */
+    var STALL_MS = 30000;
     function pullFrom(list, idx, i) {
       var base = got;
-      return fetch(list[idx], { cache: 'no-store' }).then(function (r) {
+      var ac = new AbortController();
+      var timer = null;
+      function arm() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { ac.abort(); }, STALL_MS);
+      }
+      function disarm() { clearTimeout(timer); timer = null; }
+      arm();
+      log('正在从 ' + SRC_NAMES[idx] + ' 下载补丁…');
+      clog('download start [' + SRC_NAMES[idx] + '] ' + list[idx]);
+      return fetch(list[idx], { cache: 'no-store', signal: ac.signal }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         var rd = r.body && r.body.getReader ? r.body.getReader() : null;
         if (!rd) {
           return r.arrayBuffer().then(function (ab) {
+            disarm();
             chunks[i] = new Uint8Array(ab);
             got += ab.byteLength;
             bump();
@@ -489,6 +513,7 @@
         return (function pump() {
           return rd.read().then(function (res) {
             if (res.done) {
+              disarm();
               var outb = new Uint8Array(len), off = 0;
               parts.forEach(function (c) { outb.set(c, off); off += c.length; });
               chunks[i] = outb;
@@ -497,13 +522,19 @@
             parts.push(res.value);
             len += res.value.length;
             got += res.value.length;
+            arm();
             bump();
             return pump();
           });
         })();
       }).catch(function (e) {
+        disarm();
         got = base;
+        marks = [25, 50, 75];
         bump();
+        var why = (e && e.name === 'AbortError') ? '30 秒没收到数据（卡住）' : String((e && e.message) || e);
+        log(SRC_NAMES[idx] + ' 下载失败：' + why, 'err');
+        clog('download failed [' + SRC_NAMES[idx] + ']: ' + why);
         var next = idx + 1;
         if (next >= list.length) throw e;
         status(SRC_NAMES[idx] + ' 不可用，正在从 ' + SRC_NAMES[next] + ' 获取补丁…');
@@ -512,13 +543,22 @@
     }
 
     /* 先用 Range 探一遍，按顺序取第一个通的源，同时拿到总大小。
-       Worker 只支持 GET/OPTIONS（HEAD 会回 405），所以不用 HEAD 探。 */
+       Worker 只支持 GET/OPTIONS（HEAD 会回 405），所以不用 HEAD 探。
+       每个源最多等 15 秒，没反应就换下一个，不让一个卡死的源拖住全程。 */
+    var PROBE_MS = 15000;
     var CHOSEN = [];
+    setSlot('wait on', '正在获取补丁…', '正在探测补丁源…', false);
     Promise.all(PIECES.map(function (u, i) {
       var list = cands(u), k = 0;
+      clog('probe piece ' + i + ': ' + list.join(' | '));
       function probeOne() {
         if (k >= list.length) return Promise.resolve();
-        return fetch(list[k], { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store' }).then(function (r) {
+        var ac = new AbortController();
+        var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
+        var t0 = performance.now();
+        clog('probe start [' + SRC_NAMES[k] + '] ' + list[k]);
+        return fetch(list[k], { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
+          clearTimeout(tm);
           if (r.body) { try { r.body.cancel(); } catch (e) {} }
           if (r.status !== 206 && !r.ok) throw new Error('HTTP ' + r.status);
           var cr = r.headers.get('content-range'), one = 0;
@@ -526,7 +566,15 @@
           if (!one) one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
           total += one;
           CHOSEN[i] = list[k];
-        }).catch(function () {
+          var ms = Math.round(performance.now() - t0);
+          log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，总大小 ' + size(one) + '，' + ms + ' ms）');
+          clog('probe ok [' + SRC_NAMES[k] + '] ' + r.status + ' total=' + one + ' ' + ms + 'ms');
+        }).catch(function (e) {
+          clearTimeout(tm);
+          var ms = Math.round(performance.now() - t0);
+          var why = (e && e.name === 'AbortError') ? '15 秒没响应（超时）' : String((e && e.message) || e);
+          log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
+          clog('probe fail [' + SRC_NAMES[k] + ']: ' + why + ' ' + ms + 'ms');
           k++;
           return probeOne();
         });
@@ -534,6 +582,12 @@
       return probeOne();
     })).then(function () {
       if (!total) total = PIECES.length;
+      PIECES.forEach(function (u, i) {
+        var list = cands(u);
+        var at = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : -1;
+        if (at >= 0) log('已选定补丁源：' + SRC_NAMES[at] + '（总大小 ' + size(total) + '）');
+        else log('三个源都没探通，下载时按顺序再试一次', 'warn');
+      });
       bump();
       return Promise.all(PIECES.map(function (u, i) {
         var list = cands(u);
@@ -554,7 +608,8 @@
 
       elProg.classList.remove('on');
       setSlot('done', '补丁已就绪，正在应用补丁', '准备完成', false);
-      log('补丁已获取', 'ok');
+      log('补丁已获取，共 ' + size(n), 'ok');
+      clog('patch fetched: ' + n + ' bytes');
 
       if (mode === 'auto') {
         status('补丁就绪，正在自动打补丁，请勿关闭页面…');
@@ -567,8 +622,10 @@
       AUTO.busy = false;
       elProg.classList.remove('on');
       setSlot('fail', '补丁获取失败', '点右侧重试', true);
-      log('补丁获取失败', 'err');
-      status('补丁获取失败，可点「重新获取」重试，或改用手动模式', 'err');
+      var why = String((e && e.message) || e);
+      log('补丁获取失败：' + why, 'err');
+      try { console.error('[不思议补丁] autopatch failed:', e); } catch (err) {}
+      status('补丁获取失败（' + why + '），可点「重新获取」重试，或改用手动模式', 'err');
       refresh();
     });
   }
