@@ -356,7 +356,13 @@
       }
 
       readBig(f, function (got, total) {
-        metaEl.textContent = '读取中 ' + Math.round(got / total * 100) + '%…';
+        var pct = Math.round(got / total * 100);
+        metaEl.textContent = '读取中 ' + pct + '%…';
+        if (key === 'rom' && mode === 'auto') {
+          elSlotS.textContent = '读取中 ' + pct + '%…';
+          elProg.classList.add('on');
+          setPct(pct);
+        }
       }, function (u8) {
         var info = identify(u8);
         var hx = crcHex(u8);
@@ -430,12 +436,14 @@
         log('已选择：' + f.name);
 
         if (key === 'rom' && matched && mode === 'auto') autopatch();
+        if (key === 'rom' && !(matched && mode === 'auto')) elProg.classList.remove('on');
         if (key === 'pat' && info.name === null) {
           log('补丁文件无法识别', 'warn');
         }
         refresh();
       }, function (msg) {
         metaEl.textContent = '';
+        elProg.classList.remove('on');
         log('读取失败：' + msg, 'err');
         status('文件读取失败：' + msg, 'err');
         if (key === 'rom') setSlot('fail', '读取失败', msg, false);
@@ -465,7 +473,7 @@
     elProg.classList.add('on');
     setPct(0);
     setSlot('wait on', '正在获取补丁…', '准备中', false);
-    status('正在获取 ' + t.label + ' 补丁，请稍等片刻…');
+    status('正在获取游戏补丁，请稍等片刻…');
     elLog.textContent = '';
     log('开始获取补丁：' + t.label + '（' + S.rom.crc + '），共 ' + PIECES.length + ' 片');
     clog('autopatch start: ' + t.label + ' crc=' + S.rom.crc + ' pieces=' + PIECES.length);
