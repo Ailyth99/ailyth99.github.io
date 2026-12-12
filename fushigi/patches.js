@@ -51,34 +51,6 @@
     })(fvs[f]);
   }
 
-  var HEX = '0123456789ABCDEF';
-  function scrambleHex(el){
-    var target = el.textContent.replace(/\s+/g, '');
-    var t0 = null, dur = 550;
-    function tick(ts){
-      if (!t0) t0 = ts;
-      var p = (ts - t0) / dur;
-      if (p < 1){
-        var out = '';
-        for (var j = 0; j < target.length; j++){
-          out += (j / target.length < p) ? target.charAt(j) : HEX.charAt(Math.floor(Math.random() * 16));
-        }
-        el.textContent = out;
-        requestAnimationFrame(tick);
-      } else { el.textContent = target; }
-    }
-    requestAnimationFrame(tick);
-  }
-  var crcs = document.querySelectorAll('.crc');
-  if ('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(e){
-        if (e.isIntersecting){ scrambleHex(e.target); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.4 });
-    for (var c = 0; c < crcs.length; c++) io.observe(crcs[c]);
-  }
-
   function scrambleIn(el){
     var finalText = el.textContent;
     el.setAttribute('aria-label', finalText);
