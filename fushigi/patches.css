@@ -86,7 +86,7 @@ button,[role="button"]{min-height:2.75rem}
 .note{display:flex;margin-top:16px;border:1px solid var(--line);max-width:640px}
 .note .n-tag{flex:none;display:flex;align-items:center;padding:8px 12px;font-size:19px}
 .note .n-body{padding:9px 12px;font-size:13px;line-height:1.7}
-.note.orange .n-tag{background:var(--orange);color:#000}
+.note.orange .n-tag{background:var(--orange);color:#000;font-weight:700}
 .note.red .n-tag{background:var(--red);color:#fff}
 
 .facts{
