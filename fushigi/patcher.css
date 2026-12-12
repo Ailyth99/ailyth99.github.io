@@ -24,6 +24,7 @@
   .p-drop.filled{ border-style:solid; border-color:#cdeed6; background:#e0ffe8; }
   #dRom.filled:not(.bad){ background:#e0ffe8; border-color:#cdeed6; box-shadow:var(--shadow-s); }
   #dRom.verified .p-t{ font-size:clamp(28px,4vw,36px); line-height:1.2; color:#1E6B3A; letter-spacing:.04em; }
+  #dRom.done .p-t{ font-size:clamp(24px,3.6vw,32px); }
   #dRom.verified .p-h{ font-size:15px; line-height:1.6; color:#1E6B3A; font-weight:700; }
   .p-drop.bad{ border-color:var(--bad); background:color-mix(in srgb, var(--bad) 7%, var(--card)); }
   .p-t{ font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:17px; }
@@ -71,6 +72,7 @@
   .p-prog .pct{ position:absolute; right:2px; top:-24px; font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:13px; color:var(--pink-deep); }
   #pProg{ margin-top:30px; }
   .p-st{ margin-top:12px; font-size:13.5px; line-height:1.8; color:var(--ink2); }
+  .p-st:empty{ display:none; }
   .p-st.err{ color:var(--bad); font-weight:700; } .p-st.ok{ color:var(--ok); font-weight:700; }
 
   .p-res{ display:none; margin-top:18px; background:linear-gradient(140deg, #FFFDF5, #FFF6E0 45%, #EAF6F1); border:1px solid color-mix(in srgb, var(--sage) 40%, transparent); border-radius:28px; padding:18px 22px; }

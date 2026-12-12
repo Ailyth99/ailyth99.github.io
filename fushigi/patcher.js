@@ -165,6 +165,7 @@
     var title = drop.querySelector('.p-t');
     var hint = drop.querySelector('.p-h');
     drop.classList.toggle('verified', !!verified);
+    drop.classList.remove('done');
     if (verified) {
       title.textContent = '版本验证通过';
       hint.textContent = label ? '已适配 ' + label : '';
@@ -172,6 +173,15 @@
       title.innerHTML = '选择 原版 ROM/镜像 <i>必需</i>';
       hint.textContent = '点击选择，或把文件拖进来';
     }
+  }
+  function romDone() {
+    var drop = $('dRom');
+    var title = drop.querySelector('.p-t');
+    var hint = drop.querySelector('.p-h');
+    drop.classList.add('verified', 'done');
+    drop.classList.remove('bad');
+    title.textContent = '补丁应用成功，可以保存了';
+    if (hint.textContent.indexOf('点击选择') === 0) hint.textContent = '';
   }
 
   function unmatchedRom() {
@@ -753,7 +763,8 @@
         elRes.classList.add('on');
         elBar.classList.add('hide');
         elSlot.classList.add('hide');
-        status('补丁应用成功，可以保存了', 'ok');
+        romDone();
+        status('');
       } catch (e) {
         var msg = String((e && e.message) || e);
         log('补丁应用失败', 'err');
