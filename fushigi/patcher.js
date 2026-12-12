@@ -156,6 +156,23 @@
     if (!b) { b = document.createElement('div'); b.className = 'pct'; elProg.appendChild(b); }
     b.textContent = Math.round(p) + '%';
   }
+  function targetLabel(t) {
+    if (!t) return '';
+    return t.game ? ((t.label || '') + ' ' + t.game).trim() : (t.label || '');
+  }
+  function romTitle(verified, label) {
+    var drop = $('dRom');
+    var title = drop.querySelector('.p-t');
+    var hint = drop.querySelector('.p-h');
+    drop.classList.toggle('verified', !!verified);
+    if (verified) {
+      title.textContent = '版本验证通过';
+      hint.textContent = label ? '已适配 ' + label : '';
+    } else {
+      title.innerHTML = '选择 原版 ROM/镜像 <i>必需</i>';
+      hint.textContent = '点击选择，或把文件拖进来';
+    }
+  }
 
   function unmatchedRom() {
     S.pat = null;
@@ -185,7 +202,7 @@
     if (S.rom.crc !== before) {
       $('mRom').textContent = size(S.rom.bytes.length);
       if (targetFor(S.rom.crc)) {
-        $('mRom').insertAdjacentHTML('beforeend', '  ·  <span class="pass">版本验证通过</span>');
+        romTitle(true, vr ? vr.label : targetLabel(targetFor(S.rom.crc)));
         $('dRom').classList.remove('bad');
       }
       if (vr) log('已适配：' + vr.label);
@@ -197,10 +214,11 @@
     var matched = !!targetFor(S.rom.crc);
     $('mRom').textContent = size(S.rom.bytes.length);
     if (matched) {
-      $('mRom').insertAdjacentHTML('beforeend', '  ·  <span class="pass">版本验证通过</span>');
+      romTitle(true, vr && S.rom.crc === vr.to ? vr.label : targetLabel(targetFor(S.rom.crc)));
       $('dRom').classList.remove('bad');
       autopatch();
     } else {
+      romTitle(false);
       if (!window.FushigiContent || window.FushigiContent.state !== 'loading') {
         $('mRom').insertAdjacentHTML('beforeend', '  ·  <span class="fail">未匹配到补丁</span>');
       }
@@ -347,6 +365,8 @@
 
       metaEl.textContent = '';
       if (key === 'rom') {
+        romTitle(false);
+        drop.classList.remove('filled', 'bad');
         S.out = null;
         elRes.classList.remove('on');
         elBar.classList.remove('hide');
@@ -413,22 +433,23 @@
 
         if (key === 'rom') {
           if (matched) {
-            metaEl.insertAdjacentHTML('beforeend', '  ·  <span class="pass">版本验证通过</span>');
+            romTitle(true, fix ? fix.label : targetLabel(targetFor(hx)));
             drop.classList.remove('bad');
           } else if (mode === 'auto') {
+            romTitle(false);
             /* 自动模式必须认出是哪个补丁，认不出就不能往下走 */
             if (!window.FushigiContent || window.FushigiContent.state !== 'loading') {
               metaEl.insertAdjacentHTML('beforeend', '  ·  <span class="fail">未匹配到补丁</span>');
             }
             unmatchedRom();
           } else {
+            romTitle(false);
             metaEl.insertAdjacentHTML('beforeend', '  ·  <span class="pass">手动模式</span>');
             drop.classList.remove('bad');
           }
         }
 
         if (key === 'rom' && fix) {
-          metaEl.insertAdjacentHTML('beforeend', '  ·  <span class="pass">已适配 ' + esc(fix.label) + '</span>');
           log('已适配：' + fix.label);
         }
 
@@ -907,6 +928,7 @@
     ['nRom', 'mRom', 'nPat', 'mPat'].forEach(function (id) { $(id).textContent = ''; });
     $('fRom').value = '';
     $('fPat').value = '';
+    romTitle(false);
     $('dRom').classList.remove('filled', 'bad');
     $('dPat').classList.remove('filled');
     elProg.classList.remove('on');
