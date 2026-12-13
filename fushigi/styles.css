@@ -189,6 +189,14 @@
   .comments-card .atk-date,
   .comments-card .atk-ua{ color:var(--muted) !important; }
   .comments-card .atk-content{ color:var(--ink); line-height:1.85; }
+  .comments-card .atk-list-read-more{ margin:18px 0 4px; text-align:center; }
+  .comments-card .atk-list-read-more-inner{
+    display:inline-flex; align-items:center; justify-content:center; min-height:40px;
+    padding:8px 22px; border:1px dashed var(--pink) !important; border-radius:999px !important;
+    background:linear-gradient(180deg, #FFFDF5, var(--pink-soft)) !important; color:var(--pink-deep) !important;
+    font-weight:800; letter-spacing:.08em; cursor:pointer; box-shadow:0 5px 14px rgba(226,130,130,.14);
+  }
+  .comments-card .atk-list-read-more-inner:hover{ background:linear-gradient(180deg, #F7C8C8, var(--pink)) !important; color:#FFFDF5 !important; }
   .comments-card .atk-no-comment{ color:var(--muted); padding:28px 0 10px; }
   .comments-card .atk-powered-by{ color:var(--muted) !important; opacity:.72; }
   .comments-card a{ color:var(--pink-deep); }

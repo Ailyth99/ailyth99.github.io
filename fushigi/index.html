@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20261213-artalk-warm" />
+<link rel="stylesheet" href="styles.css?v=20261213-artalk-warm2" />
 <link rel="stylesheet" href="patcher.css" />
 <link rel="stylesheet" href="guide.css" />
 </head>
@@ -259,7 +259,7 @@
 <section class="comments-sec" id="comments">
   <div class="wrap">
     <h2 class="gd-h">留言</h2>
-    <p class="g-sub">有想说的话、游戏感想，或者补丁使用中遇到的问题，都可以留在这里。留言审核后显示。</p>
+    <p class="g-sub">有想说的话、游戏感想，或者补丁使用中遇到的问题，都可以留在这里。</p>
     <div class="comments-card">
       <div id="Comments"></div>
     </div>
@@ -286,6 +286,8 @@
     pageTitle: document.title,
     server: 'https://comments.morrigan.cv',
     site: '不思议汉化组',
+    placeholder: '留下你的想法吧',
+    pagination: { pageSize: 5, readMore: true, autoLoad: false },
     beforeSubmit: function (editor, next) {
       var inputs = editor.getHeaderInputEls()
       var guestEmail = localStorage.getItem('fushigi-guest-email')
