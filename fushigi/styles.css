@@ -134,6 +134,9 @@
   .pl-msg{ margin:0 6px; font-weight:700; } .pl-msg.err{ color:var(--bad); } .pl-msg.ok{ color:var(--ok); }
 
   .comments-sec{ margin-top:56px; }
+  .comments-card .atk-main-editor .atk-email,
+  .comments-card .atk-main-editor .atk-link{ display:none !important; }
+  .comments-card .atk-main-editor .atk-name{ flex:1 1 auto !important; width:100% !important; }
   .comments-card{ margin-top:18px; background:var(--paper); border:1px solid var(--line); border-radius:24px; padding:22px; box-shadow:var(--shadow-s); }
   @media (max-width:640px){ .comments-card{ padding:14px; border-radius:18px; } }
     footer.foot{ position:relative; margin-top:56px; border-top:1px solid var(--line); background:color-mix(in srgb, var(--paper) 75%, transparent); }

@@ -285,7 +285,23 @@
     pageKey: '/fushigi/',
     pageTitle: document.title,
     server: 'https://comments.morrigan.cv',
-    site: '不思议汉化组'
+    site: '不思议汉化组',
+    beforeSubmit: function (editor, next) {
+      var inputs = editor.getHeaderInputEls()
+      var guestEmail = localStorage.getItem('fushigi-guest-email')
+      if (!guestEmail) {
+        var id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2)
+        guestEmail = 'guest-' + id + '@fushigi.example.com'
+        localStorage.setItem('fushigi-guest-email', guestEmail)
+      }
+      if (inputs.email) {
+        inputs.email.value = guestEmail
+        inputs.email.dispatchEvent(new Event('input', { bubbles: true }))
+        inputs.email.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+      if (inputs.link) inputs.link.value = ''
+      next()
+    }
   })
 </script>
 <script src="content.js"></script>
