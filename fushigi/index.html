@@ -256,6 +256,16 @@
 </section>
 </main>
 
+<section class="comments-sec" id="comments">
+  <div class="wrap">
+    <h2 class="gd-h">留言</h2>
+    <p class="g-sub">有想说的话、游戏感想，或者补丁使用中遇到的问题，都可以留在这里。留言审核后显示。</p>
+    <div class="comments-card">
+      <div id="Comments"></div>
+    </div>
+  </div>
+</section>
+
 <footer class="foot" id="foot">
   <div class="ft-in">
     <p class="ft-l1">© 2026 Fushigi Fan Localization Team</p>
@@ -267,6 +277,17 @@
   </div>
 </footer>
 
+<link href="https://comments.morrigan.cv/dist/Artalk.css" rel="stylesheet">
+<script src="https://comments.morrigan.cv/dist/Artalk.js"></script>
+<script>
+  Artalk.init({
+    el: '#Comments',
+    pageKey: '/fushigi/',
+    pageTitle: document.title,
+    server: 'https://comments.morrigan.cv',
+    site: '不思议汉化组'
+  })
+</script>
 <script src="content.js"></script>
 <script src="app.js"></script>
 
