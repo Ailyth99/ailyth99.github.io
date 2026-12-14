@@ -12,6 +12,10 @@
     {
       "date": "2026-11-29",
       "text": "增加PSP《众神的恶作剧》汉化支持。"
+    },
+    {
+      "date": "2026-12-14",
+      "text": "增加PSP《鹅妈妈的秘密之馆》汉化支持。"
     }
   ],
   "variants": [
@@ -76,6 +80,24 @@
           "patchId": "p2"
         }
       ]
+    },
+    {
+      "id": "g4",
+      "title": "鹅妈妈的秘密之馆",
+      "platform": "PSP",
+      "cover": "https://pic1.imgdb.cn/i/035EaImlvg7qnpz4DlXgHu.jpg",
+      "description": "某天，少女艾莉卡（名字可改）翻开书架上闲置已久的英国童谣集《鹅妈妈》，竟被一道强光吸入了书中的陌生洋馆。\n在馆内等待她的，是五位自称“书本住民”的男性。因为不满她长期冷落这本书，他们借助馆主“古斯夫人”的力量将她拉入书中。为了回到现实世界，艾莉卡必须留在洋馆学习童谣知识，并答对他们提出的100道《鹅妈妈》谜题。在解谜与交流中，她与五位住民逐渐拉近距离，展开了一段奇妙的恋爱物语。",
+      "enabled": true,
+      "order": 4,
+      "versions": [
+        {
+          "label": "",
+          "serial": "ULJM-05892",
+          "romName": "Mother Goose no Himitsu no Yakata - Nursery Rhymes for you (Japan).iso",
+          "crc32": "7A4A90EF",
+          "patchId": "p4"
+        }
+      ]
     }
   ],
   "patches": [
@@ -115,6 +137,19 @@
         {
           "url": "https://eilialan.github.io/fushigi_patcher/patches/Kamigami_no_Asobi_CHS.patch",
           "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_CHS.patch"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "version": "1.00",
+      "releasedAt": "2026-12-14",
+      "notes": "",
+      "outputName": "Mother Goose (CHINESE).iso",
+      "files": [
+        {
+          "url": "https://eilialan.github.io/fushigi_patcher/patches/Mother_Goose.patch",
+          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Mother_Goose.patch"
         }
       ]
     }
@@ -161,6 +196,20 @@
       "cover": "https://pic1.imgdb.cn/i/0354sxJUXKMupe2eRx16kQ.png",
       "enabled": true,
       "order": 3
+    },
+    {
+      "id": "gd4",
+      "gameIds": [
+        "g4"
+      ],
+      "url": "guide/goose/",
+      "title": "鹅妈妈的秘密之馆",
+      "highlight": "秘密之馆",
+      "platform": "PSP",
+      "description": "某天，少女艾莉卡（名字可改）翻开书架上闲置已久的英国童谣集《鹅妈妈》，竟被一道强光吸入了书中的陌生洋馆。\n在馆内等待她的，是五位自称“书本住民”的男性。因为不满她长期冷落这本书，他们借助馆主“古斯夫人”的力量将她拉入书中。为了回到现实世界，艾莉卡必须留在洋馆学习童谣知识，并答对他们提出的100道《鹅妈妈》谜题。在解谜与交流中，她与五位住民逐渐拉近距离，展开了一段奇妙的恋爱物语。",
+      "cover": "https://pic1.imgdb.cn/i/035EaImlvg7qnpz4DlXgHu.jpg",
+      "enabled": true,
+      "order": 4
     }
   ]
 }
