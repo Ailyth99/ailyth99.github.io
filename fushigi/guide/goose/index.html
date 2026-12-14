@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鹅妈妈的秘密之馆 · 角色攻略</title>
+  <link rel="icon" href="assets/mother-emblem.png">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <div class="brand">
+        <img src="assets/mother-emblem.png" width="62" height="62" alt="">
+        <div><h1>MOTHER GOOSE</h1><p>鹅妈妈的秘密之馆 · 角色攻略</p></div>
+      </div>
+      <nav aria-label="选择角色路线"></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="panel profile">
+      <div class="scene"><img id="portrait" alt=""></div>
+      <div class="identity">
+        <small id="route"></small>
+        <h2 id="name"></h2>
+        <p id="cv"></p>
+      </div>
+      <div class="tips">
+        <h3>答题提示</h3>
+        <p>选定角色后直接进入问答，没有剧情选项。每轮随机出题，按 <kbd>L</kbd> 键可听相关童谣，或查看解说，题目的答案都藏在童谣本身或解说里面。</p>
+        <p>要集齐朗读背景，记得通过「朗读」「搜索」或答题时的「帮助」收听童谣。</p>
+      </div>
+    </section>
+
+    <section class="panel chart">
+      <div class="heading">
+        <h2>问答流程</h2><small>CHART</small>
+      </div>
+      <div class="opening"><b>序章 <span>OP</span></b><span>其他 CG　No.01–10</span></div>
+      <p class="goal"><img src="assets/gold.png" width="24" height="24" alt="">每轮答对全部 10 题，获得金牌并触发对应事件。</p>
+      <table aria-label="各轮满分事件与个人 CG 编号">
+        <thead><tr><th>问答轮次</th><th>剧情事件</th><th id="gallery"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="summary"><b id="ending"></b><span id="total"></span></div>
+    </section>
+
+    <aside class="panel">
+      <div class="heading"><h2>通关后</h2><small>OTHER CG</small></div>
+      <div class="extras">
+        <h3>双人事件</h3>
+        <p>两人的第 10 个事件都看过后，进入「鉴赏」→「剧情回想」，播放对应的双人事件，收集其他 CG。</p>
+        <div id="pairs"></div>
+        <h3>全员通关</h3>
+        <p>五条路线全部通关后，自动触发「全员通关」事件。</p>
+        <strong>其他 CG　No.31–39</strong>
+      </div>
+    </aside>
+  </main>
+  <footer class="wrap"><span>MOTHER GOOSE　·　PSP</span><a id="source" target="_blank" rel="noopener">攻略参考　乙女ゲーム攻略.com ↗</a></footer>
+
+  <script>
+    const routes = [
+      { id:'art', en:'Arthur', name:'亚瑟·林德格伦', cv:'櫻井孝宏', scene:'ho',
+        cg:['','01–02','','','03–04','05–06','07–08','09–11','12–15','16–22'] },
+      { id:'bac', en:'Bacchus', name:'巴克斯·摩尔', cv:'諏訪部順一', scene:'sk',
+        cg:['01–03','04–07','','08–10','11–13','','','14–16','17–22','23–29'] },
+      { id:'cez', en:'Cezary', name:'切萨里·弗里奇', cv:'森川智之', scene:'ts',
+        cg:['','01–04','05–07','08–11','12–13','','14–18','19','','20–24'] },
+      { id:'eri', en:'Eric', name:'埃里克·巴雷尔', cv:'鳥海浩輔', scene:'ni',
+        cg:['01–02','03–05','','','06–07','08–10','','11–13','14–21','22–24'] },
+      { id:'vin', en:'Vincent', name:'文森特·诺贝尔', cv:'安元洋貴', scene:'rk',
+        cg:['','01–04','05–06','07–08','09–10','11–12','13–15','','16–21','22–26'] }
+    ];
+    const pairs = [[0,1,'11–15'],[0,4,'16–18'],[2,1,'19–22'],[2,3,'23–26'],[3,4,'27–30']];
+    const select = s => document.querySelector(s);
+    const shortName = i => routes[i].name.split('·')[0];
+    const face = i => `<span class="face"><img src="assets/${routes[i].id}.png" alt=""></span>`;
+    select('nav').innerHTML = routes.map((r,i) => `
+      <a href="#${r.en}">${face(i)}<span>${shortName(i)}<small>${r.en}</small></span></a>`).join('');
+
+    function showRoute() {
+      const i = Math.max(0, routes.findIndex(r => r.en === location.hash.slice(1)));
+      const r = routes[i];
+      document.querySelectorAll('nav a').forEach((a,n) => a.setAttribute('aria-current', n === i ? 'page' : 'false'));
+      select('.scene').style.backgroundImage = `url(assets/${r.scene}.jpg)`;
+      select('#portrait').src = `assets/${r.id}.png`;
+      select('#route').textContent = `ROUTE 0${i+1}　·　${r.en.toUpperCase()}`;
+      select('#name').textContent = r.name;
+      select('#cv').textContent = 'CV　' + r.cv;
+      select('#gallery').textContent = r.en + ' CG';
+      select('tbody').innerHTML = r.cg.map((cg,n) => `<tr>
+        <td>第 ${n+1} 轮</td><td>${shortName(i)} ${n+1}</td>
+        <td>${cg ? 'No.' + cg : '<span aria-label="无新增 CG">—</span>'}</td></tr>`).join('');
+      select('#ending').textContent = `10 轮全满分 · ${shortName(i)}线通关`;
+      select('#total').textContent = '个人 CG 共 ' + r.cg[9].split('–')[1] + ' 张';
+      select('#pairs').innerHTML = pairs.filter(([a,b]) => a === i || b === i).map(([a,b,cg]) => `
+        <div class="pair"><div>${face(a)}${face(b)}</div>
+          <div><b>${shortName(a)} ＆ ${shortName(b)}</b><strong>其他 CG　No.${cg}</strong></div>
+        </div>`).join('');
+      select('#source').href = `https://otomegame-capture.com/psp/mothergoose/chart${i+1}.html`;
+    }
+    window.addEventListener('hashchange', showRoute);
+    showRoute();
+  </script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+:root {
+  --paper:#f9f2c6; --panel:#fff9dd; --ink:#3c2819; --brown:#583715;
+  --gold:#7a5a2a; --edge:#c19d58; --line:#d4bf86; --green:#e8edb9;
+  --wash:linear-gradient(100deg,#f9f2c7,#f4e5a9);
+  --serif:Georgia,'Times New Roman','Songti SC',SimSun,serif;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; color:var(--ink); font:14px/1.75 'Microsoft YaHei','PingFang SC',sans-serif;
+  background:url(assets/leaf-left.png) left top/26px 272px repeat-y,
+    url(assets/leaf-right.png) right top/26px 272px repeat-y,var(--paper);
+}
+h1,h2,h3,p { margin:0 }
+h1,h2,h3 { font:600 20px/1.4 var(--serif); color:var(--brown) }
+h3 { font-size:17px; margin-bottom:9px }
+small { font:11px/1.5 Georgia,serif; letter-spacing:.13em; color:var(--gold) }
+.wrap { width:min(1240px,100% - 84px); margin-inline:auto }
+header {
+  background:linear-gradient(var(--paper),#f4e5a9); border-top:5px solid var(--gold);
+  border-bottom:2px solid var(--edge); box-shadow:0 3px #c19d5828;
+}
+.head,.brand,nav a,.heading,.opening,.goal,.summary,.pair,footer { display:flex; align-items:center }
+.head,.heading,.opening,.summary,footer { justify-content:space-between }
+.brand { gap:12px; padding:10px 0; white-space:nowrap }
+h1 { font-size:25px; letter-spacing:.1em }
+.brand p { letter-spacing:.12em; font-size:12px; color:#624326 }
+nav { display:grid; grid-template-columns:repeat(5,1fr); align-self:stretch; width:65% }
+nav a {
+  justify-content:center; gap:10px; border-bottom:3px solid transparent; padding-top:4px;
+  color:var(--brown); text-decoration:none; font-size:15px; font-weight:600;
+}
+nav small { display:block; text-transform:uppercase; font-size:10px }
+nav a:hover { background:#fff9dd99 }
+nav a[aria-current=page] {
+  background:var(--green); border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--line);
+}
+.face {
+  display:inline-block; position:relative; width:46px; height:46px; border-radius:50%;
+  background:var(--panel); border:1px solid var(--edge); overflow:hidden; vertical-align:middle;
+}
+.face img { position:absolute; top:3%; height:222%; left:50%; transform:translateX(-50%) }
+.face img[src$='art.png'] { left:63% }
+.face img[src$='eri.png'] { left:40% }
+.face img[src$='vin.png'] { left:61% }
+main { display:grid; grid-template-columns:23fr 49fr 28fr; align-items:start; gap:24px; padding:28px 0 22px }
+.panel { background:var(--panel); border:1px solid var(--edge); box-shadow:inset 0 0 0 3px #f9f2c7 }
+.profile { padding:6px }
+.scene {
+  background-position:center; background-size:cover; border:1px solid var(--line);
+  display:flex; align-items:end; justify-content:center; overflow:hidden; height:235px;
+}
+#portrait { height:96%; filter:drop-shadow(1px 0 4px #39231066) }
+.identity { text-align:center; padding:13px 0 16px; border-bottom:1px solid var(--line); background:var(--wash) }
+.identity h2 { margin:3px 0; font-size:21px }
+#cv { font-size:12px; letter-spacing:.05em; color:#624326 }
+.tips { padding:17px 13px 14px }
+.tips p+p { margin-top:10px }
+kbd { background:var(--paper); border:1px solid var(--line); border-bottom-width:2px; padding:0 5px; border-radius:3px }
+.chart { border:2px solid var(--edge); box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--line) }
+.heading { padding:12px 19px; background:var(--wash); border-bottom:1px solid var(--edge) }
+.heading h2::before,.tips h3::before,.extras h3::before { content:'◆'; color:var(--edge); font-size:10px; vertical-align:middle; margin-right:9px }
+.opening,.summary { padding:10px 20px }
+.opening { border-bottom:1px dotted var(--line) }
+.opening b span { color:var(--gold); font:12px Georgia,serif; margin-left:5px }
+.goal { gap:9px; margin:12px 18px; color:#624326 }
+table { width:100%; border-collapse:collapse; text-align:center; font-variant-numeric:tabular-nums }
+th { font-size:13px; color:#624326; background:#f5ebbb; border-block:1px solid var(--line); padding:6px 0 }
+td { width:33.33%; padding:6px 0; border-bottom:1px dotted var(--line) }
+td+td,th+th { border-left:1px solid #d4bf8666 }
+td:last-child { color:#765023; font-family:Consolas,monospace }
+td span { color:#ad9365 }
+tbody tr:nth-child(odd) { background:#fffdf0 }
+tbody tr:hover { background:var(--green) }
+tbody tr:last-child { font-weight:600 }
+.summary { background:var(--green); border-top:1px solid var(--line); color:#475629; font-size:13px }
+.extras { padding:19px 20px 23px }
+#pairs { margin:17px 0 21px; border-top:1px dotted var(--line) }
+.pair { gap:13px; border-bottom:1px dotted var(--line); padding:16px 0 }
+.pair>div:first-child { flex:none }
+.pair .face { width:40px; height:40px; background:var(--paper) }
+.face+.face { margin-left:-9px }
+strong { display:block; color:var(--gold); font-weight:400; font-size:13px; font-variant-numeric:tabular-nums }
+.extras p+strong { margin-top:9px }
+footer { border-top:1px solid var(--line); padding:11px 0 20px; font:11px/1.6 var(--serif); letter-spacing:.1em; color:var(--gold) }
+footer a { font:12px 'Microsoft YaHei',sans-serif; color:inherit; letter-spacing:0; text-underline-offset:3px }
+@media(max-width:1150px) {
+  main { gap:16px; grid-template-columns:24fr 46fr 30fr }
+  .extras { padding:16px 13px }
+  .pair { gap:8px }
+  .face { width:38px; height:38px }
+  nav a { gap:5px }
+  .identity h2 { font-size:18px }
+}
+@media(max-width:1000px) {
+  .head { flex-direction:column }
+  nav { width:100% }
+  nav a { padding:8px 0; gap:8px }
+  main { grid-template-columns:32fr 68fr; gap:22px }
+  aside { grid-column:1/-1 }
+  #pairs { display:grid; grid-template-columns:1fr 1fr }
+}
+@media(max-width:740px) {
+  body { background:var(--paper) }
+  .wrap { width:calc(100% - 30px) }
+  .brand img { width:48px; height:48px }
+  h1 { font-size:21px }
+  nav a { flex-direction:column; gap:3px; font-size:13px }
+  nav small { display:none }
+  main { grid-template-columns:1fr; padding-top:16px; gap:18px }
+  .profile { display:grid; grid-template-columns:34% 1fr }
+  .scene { height:119px }
+  .identity { display:grid; align-content:center; border:none }
+  .tips { grid-column:1/-1; padding:12px 9px 7px; font-size:13px }
+  .tips h3 { display:none }
+  .tips p+p { margin-top:4px }
+  .goal,.summary { font-size:12px }
+  .goal { margin:9px }
+  .summary,.opening { padding:9px 11px; flex-wrap:wrap }
+  #pairs { display:block }
+  footer { flex-wrap:wrap; gap:8px }
+}
