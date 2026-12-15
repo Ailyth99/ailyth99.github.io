@@ -16,6 +16,10 @@
     {
       "date": "2026-12-14",
       "text": "增加PSP《鹅妈妈的秘密之馆》汉化支持。"
+    },
+    {
+      "date": "2026-12-15",
+      "text": "PSP《鹅妈妈的秘密之馆》汉化补丁更新至1.01。"
     }
   ],
   "variants": [
@@ -142,8 +146,8 @@
     },
     {
       "id": "p4",
-      "version": "1.00",
-      "releasedAt": "2026-12-14",
+      "version": "1.01",
+      "releasedAt": "2026-12-15",
       "notes": "",
       "outputName": "Mother Goose (CHINESE).iso",
       "files": [
