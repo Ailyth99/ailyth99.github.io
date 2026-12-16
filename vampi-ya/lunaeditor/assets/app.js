@@ -192,7 +192,8 @@ function defaultTextLayer(text){
     strokeType: "solid", strokeGradientAngle: 90,
     strokeGradientStops: [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ],
     shadowOn: false, shadowColor: "#000000", shadowX: 4, shadowY: 6, shadowBlur: 6,
-    glowOn: false, glowColor: "#b0cbae", glowBlur: 18, glowStrength: 2
+    glowOn: false, glowColor: "#b0cbae", glowBlur: 18, glowStrength: 2,
+    erodeOn: false, erodeAmount: 34, erodeSize: 7, erodeRough: 55, erodeSeed: 20261217
   };
 }
 function defaultShapeLayer(){
@@ -206,7 +207,8 @@ function defaultShapeLayer(){
     strokeType: "solid", strokeGradientAngle: 90,
     strokeGradientStops: [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ],
     shadowOn: false, shadowColor: "#000000", shadowX: 3, shadowY: 5, shadowBlur: 8,
-    glowOn: false, glowColor: "#b0cbae", glowBlur: 16, glowStrength: 2
+    glowOn: false, glowColor: "#b0cbae", glowBlur: 16, glowStrength: 2,
+    erodeOn: false, erodeAmount: 34, erodeSize: 7, erodeRough: 55, erodeSeed: 20261217
   };
 }
 /* old presets have no stroke-gradient fields: fill in defaults, keep solid stroke */
@@ -216,6 +218,14 @@ function ensureStrokeFields(l){
   if (!Array.isArray(l.strokeGradientStops) || !l.strokeGradientStops.length){
     l.strokeGradientStops = [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ];
   }
+}
+/* old presets have no erosion （斑纹） fields: fill in defaults, keep the effect off */
+function ensureErodeFields(l){
+  if (typeof l.erodeOn !== "boolean") l.erodeOn = false;
+  if (typeof l.erodeAmount !== "number" || isNaN(l.erodeAmount)) l.erodeAmount = 34;
+  if (typeof l.erodeSize !== "number" || isNaN(l.erodeSize)) l.erodeSize = 7;
+  if (typeof l.erodeRough !== "number" || isNaN(l.erodeRough)) l.erodeRough = 55;
+  if (typeof l.erodeSeed !== "number" || isNaN(l.erodeSeed)) l.erodeSeed = 20261217;
 }
 /* textAlign is the anchor: left = left edge fixed at x, center = center fixed (original behaviour), right = right edge fixed.
    Old presets have no textAlign: default to "center" so they render exactly as before, and leave their
@@ -301,12 +311,23 @@ function presetE(){
   t.x = 450; t.y = 90;
   return { canvas:{w:900,h:180,bgType:"transparent",bgColor:"#000000"}, layers:[t] };
 }
+function presetF(){
+  var t = defaultTextLayer("特典");
+  t.fontFamily = "\"Ma Shan Zheng\", \"Noto Serif SC\", serif";
+  t.fontSize = 190; t.fontWeight = 400; t.letterSpacing = 10;
+  t.fillType = "solid"; t.fillColor = "#23201c";
+  t.strokeWidth = 0;
+  t.erodeOn = true; t.erodeAmount = 34; t.erodeSize = 9; t.erodeRough = 60; t.erodeSeed = 20261217;
+  t.x = 320; t.y = 150;
+  return { canvas:{w:640,h:300,bgType:"transparent",bgColor:"#000000"}, layers:[t] };
+}
 var BUILTINS = [
   { name:"CHAPTER 章节字", desc:"红色衬线 · 黑色粗描边", make: presetA },
   { name:"斜排标题字", desc:"红粉渐变 · 紫描边 · 倾斜 −15°", make: presetB },
   { name:"扭曲之音", desc:"紫粉渐变 · 深紫描边", make: presetC },
   { name:"章节横幅条", desc:"蓝紫渐变底 · 白字＋大标题", make: presetD },
-  { name:"物語 渐变描边", desc:"白字纯色 · 红→黄渐变描边", make: presetE }
+  { name:"物語 渐变描边", desc:"白字纯色 · 红→黄渐变描边", make: presetE },
+  { name:"斑纹标题字", desc:"书法大字 · 墨迹腐蚀斑纹", make: presetF }
 ];
 
 /* ============================== state ============================== */
@@ -333,7 +354,7 @@ function applyProject(p, keepBg){
   if (typeof p.canvas.bgOpacity === "number") state.canvas.bgOpacity = clamp(p.canvas.bgOpacity, 0, 1);
   if (typeof p.canvas.bgVisible === "boolean") state.canvas.bgVisible = p.canvas.bgVisible;
   state.layers = deepClone(p.layers || []);
-  state.layers.forEach(function(l){ if (!l.id) l.id = uid(); ensureStrokeFields(l); ensureTextAlign(l); });
+  state.layers.forEach(function(l){ if (!l.id) l.id = uid(); ensureStrokeFields(l); ensureTextAlign(l); ensureErodeFields(l); });
   state.selectedId = state.layers.length ? state.layers[state.layers.length-1].id : null;
   if (!keepBg && p.canvas.bgImageSrc){
     setBgImageFromSrc(p.canvas.bgImageSrc, p.canvas.bgImageName || "预设底图", false);
@@ -532,6 +553,85 @@ function drawShapeLayer(c, l){
     c.strokeStyle = strokeStyleFor(c, l, 0, 0, l.w, l.h); c.lineWidth = l.strokeWidth; c.stroke();
   }
 }
+/* ============================== erosion （斑纹） ==============================
+   Ink-erosion effect: the layer renders to an offscreen canvas in its own
+   local space, then a seeded fractal-noise mask eats holes into it with
+   destination-out, like a stamp pressed unevenly onto washi paper. The seed
+   lives on the layer, so the pattern is stable across renders and exports
+   and moves with the layer instead of swimming over it. */
+function erodeHash(ix, iy, seed){
+  var h = (ix * 374761393 + iy * 668265263 + seed * 974634211) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+function erodeNoise(x, y, cell, seed){
+  var gx = x / cell, gy = y / cell;
+  var ix = Math.floor(gx), iy = Math.floor(gy);
+  var fx = gx - ix, fy = gy - iy;
+  var sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  var a = erodeHash(ix, iy, seed), b = erodeHash(ix + 1, iy, seed);
+  var c2 = erodeHash(ix, iy + 1, seed), d = erodeHash(ix + 1, iy + 1, seed);
+  return a + (b - a) * sx + (c2 - a) * sy + (a - b - c2 + d) * sx * sy;
+}
+var erodeMaskCache = {};
+function erodeMask(w, h, amount, size, rough, seed){
+  var key = [w, h, amount, size, rough, seed].join("|");
+  if (erodeMaskCache[key]) return erodeMaskCache[key];
+  if (Object.keys(erodeMaskCache).length > 12) erodeMaskCache = {};
+  var m = document.createElement("canvas"); m.width = w; m.height = h;
+  var mc = m.getContext("2d");
+  var img = mc.createImageData(w, h);
+  var data = img.data;
+  var cell = Math.max(size, 1);
+  var t = 0.95 - clamp(amount, 0, 100) / 100 * 0.9;
+  var edge = 0.015 + clamp(rough, 0, 100) / 100 * 0.22;
+  var sd = seed | 0;
+  for (var y = 0; y < h; y++){
+    for (var x = 0; x < w; x++){
+      var v = erodeNoise(x, y, cell, sd) * 0.52
+            + erodeNoise(x, y, cell / 2.13, sd + 101) * 0.30
+            + erodeNoise(x, y, cell / 4.71, sd + 202) * 0.18;
+      v = v * 0.84 + erodeHash(x, y, sd + 303) * 0.16;
+      var a = clamp((v - (t - edge)) / (2 * edge), 0, 1);
+      a = a * a * (3 - 2 * a);
+      var i = (y * w + x) * 4;
+      data[i] = 0; data[i + 1] = 0; data[i + 2] = 0;
+      data[i + 3] = Math.round(a * 255);
+    }
+  }
+  mc.putImageData(img, 0, 0);
+  erodeMaskCache[key] = m;
+  return m;
+}
+function drawLayerEroded(c, l){
+  /* bbox in layer-local space; a text block's centre sits at anchorShiftX */
+  var shiftX = 0, bw, bh;
+  if (l.type === "text"){
+    textBlockSize(c, l);
+    bw = l._bw; bh = l._bh; shiftX = anchorShiftX(l);
+  } else {
+    bw = l.w + (l.strokeWidth || 0) * 2;
+    bh = l.h + (l.strokeWidth || 0) * 2;
+    l._bw = bw; l._bh = bh;
+  }
+  var pad = 4;
+  if (l.shadowOn) pad = Math.max(pad, Math.ceil((l.shadowBlur || 0) * 2 + Math.max(Math.abs(l.shadowX || 0), Math.abs(l.shadowY || 0))) + 2);
+  if (l.glowOn) pad = Math.max(pad, Math.ceil((l.glowBlur || 0) * 2) + 2);
+  var ow = Math.max(1, Math.ceil(bw) + pad * 2);
+  var oh = Math.max(1, Math.ceil(bh) + pad * 2);
+  var off = document.createElement("canvas"); off.width = ow; off.height = oh;
+  var oc = off.getContext("2d");
+  oc.imageSmoothingEnabled = false;
+  oc.translate(pad + bw / 2 - shiftX, pad + bh / 2);
+  if (l.type === "text") drawTextLayer(oc, l); else drawShapeLayer(oc, l);
+  oc.setTransform(1, 0, 0, 1, 0, 0);
+  oc.globalCompositeOperation = "destination-out";
+  oc.drawImage(erodeMask(ow, oh, l.erodeAmount, l.erodeSize, l.erodeRough, l.erodeSeed), 0, 0);
+  c.save();
+  c.imageSmoothingEnabled = true;
+  c.drawImage(off, -bw / 2 + shiftX - pad, -bh / 2 - pad);
+  c.restore();
+}
 function withTransform(c, l, fn){
   c.save();
   c.translate(l.x, l.y);
@@ -566,7 +666,9 @@ function drawScene(c, W, H, preview){
   state.layers.forEach(function(l){
     if (!l.visible) return;
     withTransform(c, l, function(){
-      if (l.type === "text") drawTextLayer(c, l); else drawShapeLayer(c, l);
+      if (l.erodeOn) drawLayerEroded(c, l);
+      else if (l.type === "text") drawTextLayer(c, l);
+      else drawShapeLayer(c, l);
     });
   });
   if (preview){
@@ -817,14 +919,14 @@ function strokeSectionHTML(l){
   return h + '</div>';
 }
 function fxSectionHTML(){
-  return '<div class="prop-group"><h3>投影 / 外发光</h3>' +
-    '<div class="row" style="margin-bottom:8px">' + toggleBtn("投影", "shadowOn") + toggleBtn("外发光", "glowOn") + '</div>' +
-    '<div id="shadowBox"></div><div id="glowBox"></div></div>';
+  return '<div class="prop-group"><h3>投影 / 外发光 / 斑纹</h3>' +
+    '<div class="row" style="margin-bottom:8px">' + toggleBtn("投影", "shadowOn") + toggleBtn("外发光", "glowOn") + toggleBtn("斑纹", "erodeOn") + '</div>' +
+    '<div id="shadowBox"></div><div id="glowBox"></div><div id="erodeBox"></div></div>';
 }
 function renderProps(){
   var panel = $("#propPanel"); panel.innerHTML = "";
   var l = selectedLayer();
-  if (l) ensureTextAlign(l);
+  if (l){ ensureTextAlign(l); ensureErodeFields(l); }
   if (!l){
     panel.innerHTML = '<div class="empty">未选中图层。在左侧新增图层，或点画布上的内容选中它。</div>';
     return;
@@ -1004,8 +1106,23 @@ function renderSubFx(l){
       '<div class="grid2">' + colorCtl("发光颜色", "glowColor") + numCtl("强度（重绘次数）", "glowStrength", 1, 6, 1) + '</div>' +
       rangeCtl("发光模糊", "glowBlur", 0, 100, 1) : "";
   }
+  var eb = $("#erodeBox");
+  if (eb){
+    eb.innerHTML = l.erodeOn ?
+      rangeCtl("斑纹密度", "erodeAmount", 0, 80, 1) +
+      rangeCtl("斑点大小 px", "erodeSize", 1, 30, 0.5) +
+      rangeCtl("边缘毛糙", "erodeRough", 0, 100, 1) +
+      '<button id="btnErodeSeed" style="width:100%; margin-bottom:8px">换个斑纹</button>' +
+      '<p class="hint" style="margin:-2px 0 8px">墨迹腐蚀效果：斑点把笔画咬出小洞，露出底图。密度越大咬得越多；斑点大小按像素算，大字用大一点；边缘毛糙控制斑点边缘是利落还是晕开。</p>' : "";
+  }
   if (sb) bindSubFx(sb, l);
   if (gb) bindSubFx(gb, l);
+  if (eb) bindSubFx(eb, l);
+  var seedBtn = $("#btnErodeSeed");
+  if (seedBtn) seedBtn.addEventListener("click", function(){
+    l.erodeSeed = Math.floor(Math.random() * 1000000000);
+    render(); pushHistory();
+  });
 }
 function bindSubFx(box, l){
   $$("[data-p]", box).forEach(function(inp){
