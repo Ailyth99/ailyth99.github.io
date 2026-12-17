@@ -332,10 +332,11 @@ function presetG(){
   var t = defaultTextLayer("赤蔷薇");
   t.fontFamily = "\"Noto Serif SC\", \"Songti SC\", SimSun, serif";
   t.fontSize = 150; t.fontWeight = 900; t.letterSpacing = 6;
+  t.fillType = "solid"; t.fillColor = "#ffffff";
   t.hollowOn = true; t.hollowInner = 2.5; t.hollowInnerColor = "#ffffff";
   t.strokeType = "gradient"; t.strokeGradientAngle = 0;
   t.strokeGradientStops = [ {color:"#7b5cff", pos:0}, {color:"#c86dd7", pos:55}, {color:"#ff7eb6", pos:100} ];
-  t.strokeWidth = 7;
+  t.strokeWidth = 5;
   t.x = 400; t.y = 120;
   return { canvas:{w:800,h:240,bgType:"transparent",bgColor:"#000000"}, layers:[t] };
 }
@@ -346,7 +347,7 @@ var BUILTINS = [
   { name:"章节横幅条", desc:"蓝紫渐变底 · 白字＋大标题", make: presetD },
   { name:"物語 渐变描边", desc:"白字纯色 · 红→黄渐变描边", make: presetE },
   { name:"斑纹标题字", desc:"书法大字 · 墨迹腐蚀斑纹", make: presetF },
-  { name:"赤蔷薇空心字", desc:"透明内芯 · 紫→粉渐变描边 · 白色内圈", make: presetG }
+  { name:"赤蔷薇空心字", desc:"白字 · 紫→粉渐变外描边 · 白色分隔线", make: presetG }
 ];
 
 /* ============================== state ============================== */
@@ -474,8 +475,9 @@ function textBlockSize(c, l){
   var ws = lineWidths(c, l, lines);
   var bw = Math.max.apply(null, ws.concat([0]));
   var bh = l.fontSize * l.lineHeight * lines.length;
-  l._bw = bw + (l.strokeWidth || 0) * 2;
-  l._bh = bh + (l.strokeWidth || 0) * 2;
+  var extra = (l.strokeWidth || 0) + (l.hollowOn ? (l.hollowInner || 0) : 0);
+  l._bw = bw + extra * 2;
+  l._bh = bh + extra * 2;
   return { lines: lines, ws: ws, bw: bw, bh: bh };
 }
 /* draw one full text pass; mode: "fill" | "stroke" */
@@ -525,18 +527,23 @@ function drawTextLayer(c, l){
     c.restore(); setFont(c, l); c.textAlign = "left"; c.textBaseline = "middle";
   }
   if (l.hollowOn){
-    /* hollow （空心）: gradient/solid outline band + thin inner ring; the glyph
-       interior is erased on the offscreen pass in drawLayerOffscreen, so this
-       only paints strokes. Fill colour is ignored while hollow is on. */
+    /* reference effect （赤蔷薇）: solid light fill, gradient outline band
+       OUTSIDE the glyph, and a thin light line separating band from fill.
+       Paint order: wide gradient stroke, narrower light stroke, then fill
+       on top covering the inner halves of both strokes. Visible outside the
+       glyph edge: gradient band = strokeWidth, light line = hollowInner. */
     var sw = Math.max(l.strokeWidth || 0, 1);
+    var iw = Math.max(l.hollowInner || 0, 0);
     c.strokeStyle = strokeStyleFor(c, l, shiftX, 0, Math.max(info.bw,1), Math.max(info.bh,1));
-    c.lineWidth = sw * 2;
+    c.lineWidth = (sw + iw) * 2;
     drawTextPass(c, l, info, "stroke");
-    if (l.hollowInner > 0){
+    if (iw > 0){
       c.strokeStyle = l.hollowInnerColor || "#ffffff";
-      c.lineWidth = Math.max(sw * 2 - l.hollowInner * 2, 0.5);
+      c.lineWidth = iw * 2;
       drawTextPass(c, l, info, "stroke");
     }
+    c.fillStyle = fill;
+    drawTextPass(c, l, info, "fill");
     return;
   }
   /* stroke */
@@ -582,13 +589,14 @@ function drawShapeLayer(c, l){
   }
   if (l.hollowOn){
     var ssw = Math.max(l.strokeWidth || 0, 1);
+    var siw = Math.max(l.hollowInner || 0, 0);
     shapePath(c, l);
-    c.strokeStyle = strokeStyleFor(c, l, 0, 0, l.w, l.h); c.lineWidth = ssw * 2; c.stroke();
-    if (l.hollowInner > 0){
+    c.strokeStyle = strokeStyleFor(c, l, 0, 0, l.w, l.h); c.lineWidth = (ssw + siw) * 2; c.stroke();
+    if (siw > 0){
       shapePath(c, l);
-      c.strokeStyle = l.hollowInnerColor || "#ffffff";
-      c.lineWidth = Math.max(ssw * 2 - l.hollowInner * 2, 0.5); c.stroke();
+      c.strokeStyle = l.hollowInnerColor || "#ffffff"; c.lineWidth = siw * 2; c.stroke();
     }
+    shapePath(c, l); c.fillStyle = fill; c.fill();
     return;
   }
   shapePath(c, l);
@@ -669,19 +677,6 @@ function drawLayerOffscreen(c, l){
   oc.imageSmoothingEnabled = false;
   oc.translate(pad + bw / 2 - shiftX, pad + bh / 2);
   if (l.type === "text") drawTextLayer(oc, l); else drawShapeLayer(oc, l);
-  if (l.hollowOn){
-    /* erase the glyph/shape interior so only the outline band + inner ring
-       remain; done offscreen so background and lower layers survive */
-    oc.globalCompositeOperation = "destination-out";
-    if (l.type === "text"){
-      setFont(oc, l); oc.textAlign = "left"; oc.textBaseline = "middle";
-      oc.fillStyle = "#000";
-      drawTextPass(oc, l, textBlockSize(oc, l), "fill");
-    } else {
-      shapePath(oc, l); oc.fillStyle = "#000"; oc.fill();
-    }
-    oc.globalCompositeOperation = "source-over";
-  }
   oc.setTransform(1, 0, 0, 1, 0, 0);
   if (l.erodeOn){
     oc.globalCompositeOperation = "destination-out";
@@ -726,7 +721,7 @@ function drawScene(c, W, H, preview){
   state.layers.forEach(function(l){
     if (!l.visible) return;
     withTransform(c, l, function(){
-      if (l.erodeOn || l.hollowOn) drawLayerOffscreen(c, l);
+      if (l.erodeOn) drawLayerOffscreen(c, l);
       else if (l.type === "text") drawTextLayer(c, l);
       else drawShapeLayer(c, l);
     });
@@ -1179,7 +1174,7 @@ function renderSubFx(l){
   if (hb){
     hb.innerHTML = l.hollowOn ?
       '<div class="grid2">' + colorCtl("内圈颜色", "hollowInnerColor") + numCtl("内圈粗细 px", "hollowInner", 0, 20, 0.5) + '</div>' +
-      '<p class="hint" style="margin:-2px 0 8px">空心字：内芯透明，只留描边。描边的粗细和颜色（纯色/渐变）在上面「描边」区调；内圈是贴着内芯的那道细线，粗细填 0 就不要内圈。</p>' : "";
+      '<p class="hint" style="margin:-2px 0 8px">空心描边：字芯是填充色（参考图是白字），外圈是描边色带，中间隔一道细线。描边粗细和颜色（纯色/渐变）在上面「描边」区调；内圈就是那道分隔线，粗细填 0 就不要。</p>' : "";
   }
   if (hb) bindSubFx(hb, l);
   if (sb) bindSubFx(sb, l);
