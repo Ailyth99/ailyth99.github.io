@@ -193,7 +193,8 @@ function defaultTextLayer(text){
     strokeGradientStops: [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ],
     shadowOn: false, shadowColor: "#000000", shadowX: 4, shadowY: 6, shadowBlur: 6,
     glowOn: false, glowColor: "#b0cbae", glowBlur: 18, glowStrength: 2,
-    erodeOn: false, erodeAmount: 34, erodeSize: 7, erodeRough: 55, erodeSeed: 20261217
+    erodeOn: false, erodeAmount: 34, erodeSize: 7, erodeRough: 55, erodeSeed: 20261217,
+    hollowOn: false, hollowInner: 2, hollowInnerColor: "#ffffff"
   };
 }
 function defaultShapeLayer(){
@@ -208,7 +209,8 @@ function defaultShapeLayer(){
     strokeGradientStops: [ {color:"#e60012", pos:0}, {color:"#ffd200", pos:100} ],
     shadowOn: false, shadowColor: "#000000", shadowX: 3, shadowY: 5, shadowBlur: 8,
     glowOn: false, glowColor: "#b0cbae", glowBlur: 16, glowStrength: 2,
-    erodeOn: false, erodeAmount: 34, erodeSize: 7, erodeRough: 55, erodeSeed: 20261217
+    erodeOn: false, erodeAmount: 34, erodeSize: 7, erodeRough: 55, erodeSeed: 20261217,
+    hollowOn: false, hollowInner: 2, hollowInnerColor: "#ffffff"
   };
 }
 /* old presets have no stroke-gradient fields: fill in defaults, keep solid stroke */
@@ -220,6 +222,11 @@ function ensureStrokeFields(l){
   }
 }
 /* old presets have no erosion （斑纹） fields: fill in defaults, keep the effect off */
+function ensureHollowFields(l){
+  if (typeof l.hollowOn !== "boolean") l.hollowOn = false;
+  if (typeof l.hollowInner !== "number" || isNaN(l.hollowInner)) l.hollowInner = 2;
+  if (!l.hollowInnerColor) l.hollowInnerColor = "#ffffff";
+}
 function ensureErodeFields(l){
   if (typeof l.erodeOn !== "boolean") l.erodeOn = false;
   if (typeof l.erodeAmount !== "number" || isNaN(l.erodeAmount)) l.erodeAmount = 34;
@@ -321,13 +328,25 @@ function presetF(){
   t.x = 320; t.y = 150;
   return { canvas:{w:640,h:300,bgType:"transparent",bgColor:"#000000"}, layers:[t] };
 }
+function presetG(){
+  var t = defaultTextLayer("赤蔷薇");
+  t.fontFamily = "\"Noto Serif SC\", \"Songti SC\", SimSun, serif";
+  t.fontSize = 150; t.fontWeight = 900; t.letterSpacing = 6;
+  t.hollowOn = true; t.hollowInner = 2.5; t.hollowInnerColor = "#ffffff";
+  t.strokeType = "gradient"; t.strokeGradientAngle = 0;
+  t.strokeGradientStops = [ {color:"#7b5cff", pos:0}, {color:"#c86dd7", pos:55}, {color:"#ff7eb6", pos:100} ];
+  t.strokeWidth = 7;
+  t.x = 400; t.y = 120;
+  return { canvas:{w:800,h:240,bgType:"transparent",bgColor:"#000000"}, layers:[t] };
+}
 var BUILTINS = [
   { name:"CHAPTER 章节字", desc:"红色衬线 · 黑色粗描边", make: presetA },
   { name:"斜排标题字", desc:"红粉渐变 · 紫描边 · 倾斜 −15°", make: presetB },
   { name:"扭曲之音", desc:"紫粉渐变 · 深紫描边", make: presetC },
   { name:"章节横幅条", desc:"蓝紫渐变底 · 白字＋大标题", make: presetD },
   { name:"物語 渐变描边", desc:"白字纯色 · 红→黄渐变描边", make: presetE },
-  { name:"斑纹标题字", desc:"书法大字 · 墨迹腐蚀斑纹", make: presetF }
+  { name:"斑纹标题字", desc:"书法大字 · 墨迹腐蚀斑纹", make: presetF },
+  { name:"赤蔷薇空心字", desc:"透明内芯 · 紫→粉渐变描边 · 白色内圈", make: presetG }
 ];
 
 /* ============================== state ============================== */
@@ -354,7 +373,7 @@ function applyProject(p, keepBg){
   if (typeof p.canvas.bgOpacity === "number") state.canvas.bgOpacity = clamp(p.canvas.bgOpacity, 0, 1);
   if (typeof p.canvas.bgVisible === "boolean") state.canvas.bgVisible = p.canvas.bgVisible;
   state.layers = deepClone(p.layers || []);
-  state.layers.forEach(function(l){ if (!l.id) l.id = uid(); ensureStrokeFields(l); ensureTextAlign(l); ensureErodeFields(l); });
+  state.layers.forEach(function(l){ if (!l.id) l.id = uid(); ensureStrokeFields(l); ensureTextAlign(l); ensureErodeFields(l); ensureHollowFields(l); });
   state.selectedId = state.layers.length ? state.layers[state.layers.length-1].id : null;
   if (!keepBg && p.canvas.bgImageSrc){
     setBgImageFromSrc(p.canvas.bgImageSrc, p.canvas.bgImageName || "预设底图", false);
@@ -493,7 +512,7 @@ function drawTextLayer(c, l){
     c.save();
     c.shadowColor = l.glowColor; c.shadowBlur = l.glowBlur; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
     c.fillStyle = l.glowColor;
-    for (pass = 0; pass < clamp(l.glowStrength||1,1,6); pass++) drawTextPass(c, l, info, "fill");
+    for (pass = 0; pass < clamp(l.glowStrength||1,1,6); pass++) drawTextPass(c, l, info, l.hollowOn ? "stroke" : "fill");
     c.restore(); setFont(c, l); c.textAlign = "left"; c.textBaseline = "middle";
   }
   /* drop shadow */
@@ -504,6 +523,21 @@ function drawTextLayer(c, l){
     c.fillStyle = fill;
     drawTextPass(c, l, info, "fill");
     c.restore(); setFont(c, l); c.textAlign = "left"; c.textBaseline = "middle";
+  }
+  if (l.hollowOn){
+    /* hollow （空心）: gradient/solid outline band + thin inner ring; the glyph
+       interior is erased on the offscreen pass in drawLayerOffscreen, so this
+       only paints strokes. Fill colour is ignored while hollow is on. */
+    var sw = Math.max(l.strokeWidth || 0, 1);
+    c.strokeStyle = strokeStyleFor(c, l, shiftX, 0, Math.max(info.bw,1), Math.max(info.bh,1));
+    c.lineWidth = sw * 2;
+    drawTextPass(c, l, info, "stroke");
+    if (l.hollowInner > 0){
+      c.strokeStyle = l.hollowInnerColor || "#ffffff";
+      c.lineWidth = Math.max(sw * 2 - l.hollowInner * 2, 0.5);
+      drawTextPass(c, l, info, "stroke");
+    }
+    return;
   }
   /* stroke */
   if (l.strokeWidth > 0){
@@ -545,6 +579,17 @@ function drawShapeLayer(c, l){
     c.shadowOffsetX = l.shadowX; c.shadowOffsetY = l.shadowY;
     c.fillStyle = fill; shapePath(c, l); c.fill();
     c.restore();
+  }
+  if (l.hollowOn){
+    var ssw = Math.max(l.strokeWidth || 0, 1);
+    shapePath(c, l);
+    c.strokeStyle = strokeStyleFor(c, l, 0, 0, l.w, l.h); c.lineWidth = ssw * 2; c.stroke();
+    if (l.hollowInner > 0){
+      shapePath(c, l);
+      c.strokeStyle = l.hollowInnerColor || "#ffffff";
+      c.lineWidth = Math.max(ssw * 2 - l.hollowInner * 2, 0.5); c.stroke();
+    }
+    return;
   }
   shapePath(c, l);
   c.fillStyle = fill; c.fill();
@@ -603,7 +648,7 @@ function erodeMask(w, h, amount, size, rough, seed){
   erodeMaskCache[key] = m;
   return m;
 }
-function drawLayerEroded(c, l){
+function drawLayerOffscreen(c, l){
   /* bbox in layer-local space; a text block's centre sits at anchorShiftX */
   var shiftX = 0, bw, bh;
   if (l.type === "text"){
@@ -624,9 +669,24 @@ function drawLayerEroded(c, l){
   oc.imageSmoothingEnabled = false;
   oc.translate(pad + bw / 2 - shiftX, pad + bh / 2);
   if (l.type === "text") drawTextLayer(oc, l); else drawShapeLayer(oc, l);
+  if (l.hollowOn){
+    /* erase the glyph/shape interior so only the outline band + inner ring
+       remain; done offscreen so background and lower layers survive */
+    oc.globalCompositeOperation = "destination-out";
+    if (l.type === "text"){
+      setFont(oc, l); oc.textAlign = "left"; oc.textBaseline = "middle";
+      oc.fillStyle = "#000";
+      drawTextPass(oc, l, textBlockSize(oc, l), "fill");
+    } else {
+      shapePath(oc, l); oc.fillStyle = "#000"; oc.fill();
+    }
+    oc.globalCompositeOperation = "source-over";
+  }
   oc.setTransform(1, 0, 0, 1, 0, 0);
-  oc.globalCompositeOperation = "destination-out";
-  oc.drawImage(erodeMask(ow, oh, l.erodeAmount, l.erodeSize, l.erodeRough, l.erodeSeed), 0, 0);
+  if (l.erodeOn){
+    oc.globalCompositeOperation = "destination-out";
+    oc.drawImage(erodeMask(ow, oh, l.erodeAmount, l.erodeSize, l.erodeRough, l.erodeSeed), 0, 0);
+  }
   c.save();
   c.imageSmoothingEnabled = true;
   c.drawImage(off, -bw / 2 + shiftX - pad, -bh / 2 - pad);
@@ -666,7 +726,7 @@ function drawScene(c, W, H, preview){
   state.layers.forEach(function(l){
     if (!l.visible) return;
     withTransform(c, l, function(){
-      if (l.erodeOn) drawLayerEroded(c, l);
+      if (l.erodeOn || l.hollowOn) drawLayerOffscreen(c, l);
       else if (l.type === "text") drawTextLayer(c, l);
       else drawShapeLayer(c, l);
     });
@@ -919,14 +979,14 @@ function strokeSectionHTML(l){
   return h + '</div>';
 }
 function fxSectionHTML(){
-  return '<div class="prop-group"><h3>投影 / 外发光 / 斑纹</h3>' +
-    '<div class="row" style="margin-bottom:8px">' + toggleBtn("投影", "shadowOn") + toggleBtn("外发光", "glowOn") + toggleBtn("斑纹", "erodeOn") + '</div>' +
-    '<div id="shadowBox"></div><div id="glowBox"></div><div id="erodeBox"></div></div>';
+  return '<div class="prop-group"><h3>投影 / 外发光 / 斑纹 / 空心</h3>' +
+    '<div class="row" style="margin-bottom:8px">' + toggleBtn("投影", "shadowOn") + toggleBtn("外发光", "glowOn") + toggleBtn("斑纹", "erodeOn") + toggleBtn("空心", "hollowOn") + '</div>' +
+    '<div id="shadowBox"></div><div id="glowBox"></div><div id="erodeBox"></div><div id="hollowBox"></div></div>';
 }
 function renderProps(){
   var panel = $("#propPanel"); panel.innerHTML = "";
   var l = selectedLayer();
-  if (l){ ensureTextAlign(l); ensureErodeFields(l); }
+  if (l){ ensureTextAlign(l); ensureErodeFields(l); ensureHollowFields(l); }
   if (!l){
     panel.innerHTML = '<div class="empty">未选中图层。在左侧新增图层，或点画布上的内容选中它。</div>';
     return;
@@ -1037,7 +1097,7 @@ function bindProps(l){
     var label = btn.getAttribute("data-label") || btn.textContent;
     function paint(){ btn.textContent = label + "：" + (l[p] ? "开" : "关"); btn.classList.toggle("on", !!l[p]); btn.setAttribute("aria-pressed", !!l[p]); }
     paint();
-    btn.addEventListener("click", function(){ l[p] = !l[p]; paint(); renderSubFx(l); render(); pushHistory(); });
+    btn.addEventListener("click", function(){ l[p] = !l[p]; if (p === "hollowOn" && l[p] && !(l.strokeWidth > 0)){ l.strokeWidth = 6; renderProps(); } paint(); renderSubFx(l); render(); pushHistory(); });
   });
   /* fill type */
   $$("[data-filltype]", panel).forEach(function(btn){
@@ -1115,6 +1175,13 @@ function renderSubFx(l){
       '<button id="btnErodeSeed" style="width:100%; margin-bottom:8px">换个斑纹</button>' +
       '<p class="hint" style="margin:-2px 0 8px">墨迹腐蚀效果：斑点把笔画咬出小洞，露出底图。密度越大咬得越多；斑点大小按像素算，大字用大一点；边缘毛糙控制斑点边缘是利落还是晕开。</p>' : "";
   }
+  var hb = $("#hollowBox");
+  if (hb){
+    hb.innerHTML = l.hollowOn ?
+      '<div class="grid2">' + colorCtl("内圈颜色", "hollowInnerColor") + numCtl("内圈粗细 px", "hollowInner", 0, 20, 0.5) + '</div>' +
+      '<p class="hint" style="margin:-2px 0 8px">空心字：内芯透明，只留描边。描边的粗细和颜色（纯色/渐变）在上面「描边」区调；内圈是贴着内芯的那道细线，粗细填 0 就不要内圈。</p>' : "";
+  }
+  if (hb) bindSubFx(hb, l);
   if (sb) bindSubFx(sb, l);
   if (gb) bindSubFx(gb, l);
   if (eb) bindSubFx(eb, l);
