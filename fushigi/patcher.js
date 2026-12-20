@@ -760,6 +760,8 @@
         var sh = $('pSaveHint');
         if (sh) sh.textContent = '保存前请确认目标位置至少有 ' +
           Math.max(1, Math.ceil(S.out.length / 1073741824 * 2)) + 'GB 空余储存空间';
+        var mt = $('pMobileTip');
+        if (mt) mt.style.display = MOBILE ? '' : 'none';
         elRes.classList.add('on');
         elBar.classList.add('hide');
         elSlot.classList.add('hide');
