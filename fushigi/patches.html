@@ -167,5 +167,19 @@
 </div>
 
   <script src="patches.js" defer></script>
+  <script>
+  /* 手动下载点击统计:只报文件名和线路,不阻塞下载 */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[download]');
+    if (!a) return;
+    var route = a.href.indexOf('modelscope.cn') >= 0 ? 'modelscope'
+      : a.href.indexOf('github.com') >= 0 ? 'github'
+      : a.href.indexOf('eilialan.github.io') >= 0 ? 'pages' : 'unknown';
+    var file = decodeURIComponent(a.href.slice(a.href.lastIndexOf('/') + 1)).split('?')[0];
+    try { navigator.sendBeacon('https://dl.morrigan.cv/report',
+      new Blob([JSON.stringify({ kind: 'manual-click', file: file, route: route, ok: true })],
+        { type: 'text/plain' })); } catch (err) {}
+  });
+  </script>
 </body>
 </html>

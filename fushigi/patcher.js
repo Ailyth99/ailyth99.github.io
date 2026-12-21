@@ -20,6 +20,20 @@
     'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta'
   };
   var SRC_NAMES = ['Worker 代理', 'Pages', '树莓派'];
+
+  /* 下载统计上报:sendBeacon 发到树莓派,不阻塞、不影响打补丁,失败静默 */
+  var DL_REPORT = 'https://dl.morrigan.cv/report';
+  var ROUTE_KEYS = ['worker', 'pages', 'pi'];
+  function dlReport(kind, game, file, routeIdx, ok, bytes, ms, note) {
+    try {
+      var payload = JSON.stringify({ kind: kind, game: game || '', file: file || '',
+        route: ROUTE_KEYS[routeIdx] || 'unknown', ok: !!ok,
+        bytes: bytes || 0, ms: Math.round(ms || 0), note: note || '' });
+      if (navigator.sendBeacon) navigator.sendBeacon(DL_REPORT, new Blob([payload], { type: 'text/plain' }));
+      else fetch(DL_REPORT, { method: 'POST', body: payload, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  function fileOf(u) { return decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0]; }
   /* 每片补丁的三个候选地址：Worker -> Pages -> 树莓派（顺序即重试顺序）。
      src 里是 Pages 地址，由此拼出另外两条；ModelScope 不再进下载链，
      它的 302 跳转不带 CORS 头，浏览器 fetch 拿不到数据。 */
@@ -536,6 +550,7 @@
       }
       function disarm() { clearTimeout(timer); timer = null; }
       arm();
+      var dlT0 = performance.now();
       log('正在从 ' + SRC_NAMES[idx] + ' 下载补丁…');
       clog('download start [' + SRC_NAMES[idx] + '] ' + list[idx]);
       return fetch(list[idx], { cache: 'no-store', signal: ac.signal }).then(function (r) {
@@ -552,6 +567,7 @@
             disarm();
             chunks[i] = new Uint8Array(ab);
             got += ab.byteLength;
+            dlReport('auto-ok', t.game || t.label, fileOf(PIECES[i]), idx, true, ab.byteLength, performance.now() - dlT0);
             bump();
           });
         }
@@ -563,6 +579,7 @@
               var outb = new Uint8Array(len), off = 0;
               parts.forEach(function (c) { outb.set(c, off); off += c.length; });
               chunks[i] = outb;
+              dlReport('auto-ok', t.game || t.label, fileOf(PIECES[i]), idx, true, len, performance.now() - dlT0);
               return;
             }
             parts.push(res.value);
@@ -581,6 +598,7 @@
         var why = (e && e.name === 'AbortError') ? '30 秒没收到数据（卡住）' : String((e && e.message) || e);
         log(SRC_NAMES[idx] + ' 下载失败：' + why, 'err');
         clog('download failed [' + SRC_NAMES[idx] + ']: ' + why);
+        dlReport('auto-fail', t.game || t.label, fileOf(PIECES[i]), idx, false, 0, performance.now() - dlT0, why);
         var next = idx + 1;
         if (next >= list.length) throw e;
         status(SRC_NAMES[idx] + ' 不可用，正在从 ' + SRC_NAMES[next] + ' 获取补丁…');
@@ -626,6 +644,7 @@
           var why = (e && e.name === 'AbortError') ? '15 秒没响应（超时）' : String((e && e.message) || e);
           log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
           clog('probe fail [' + SRC_NAMES[k] + ']: ' + why + ' ' + ms + 'ms');
+          dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why);
           k++;
           return probeOne();
         });
