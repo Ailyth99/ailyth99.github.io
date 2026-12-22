@@ -112,6 +112,7 @@ button,[role="button"]{min-height:2.75rem}
   color:#fff;
 }
 .card-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
+.psize{color:var(--orange);font-weight:700}
 .c-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
 .plat{
   flex:none;font-family:var(--mono);font-size:11px;letter-spacing:.14em;font-weight:700;
