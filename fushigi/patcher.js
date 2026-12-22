@@ -547,9 +547,9 @@
     /* 单址下载 + 自动换线:
        - 预计剩余时间超过 90 秒(最近 5 秒均速估算)就换下一条线,Range 续传不丢已下字节;
        - 四条线都试过还慢,回到实测最快的那条躺平,不再横跳;
-       - 卡死(30 秒无数据)/断开是故障,永远换线,躺平状态也解除。
+       - 卡死(6 秒无数据)/断开是故障,永远换线,躺平状态也解除。
        线路编号:1=Worker 2=Pages 3=树莓派 4=GitLab。 */
-    var STALL_MS = 30000;
+    var STALL_MS = 6000;
     var SLOW_ETA_MS = 90000;   /* 预计剩余超过 90 秒判定太慢 */
     var SLOW_WINDOW_MS = 5000;  /* 测速窗口 / 最少观察时间 */
     function routeName(idx) { return '线路' + (idx + 1); }
@@ -661,7 +661,7 @@
       }).catch(function (e) {
         disarm();
         if (slowAbort) return pullFrom(list, st.nextIdx, i, st);
-        var why = (e && e.name === 'AbortError') ? '30 秒没收到数据（卡住）' : String((e && e.message) || e);
+        var why = (e && e.name === 'AbortError') ? '6 秒没收到数据（卡住）' : String((e && e.message) || e);
         log(routeName(idx) + '下载失败：' + why, 'err');
         clog('download failed [' + SRC_NAMES[idx] + ']: ' + why);
         dlReport('auto-fail', t.game || t.label, fileOf(PIECES[i]), idx, false,
