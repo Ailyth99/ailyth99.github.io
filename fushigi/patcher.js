@@ -679,9 +679,10 @@
 
     /* 先用 Range 探一遍，按顺序取第一个通的源，同时拿到总大小。
        Worker 只支持 GET/OPTIONS（HEAD 会回 405），所以不用 HEAD 探。
-       每个源最多等 15 秒，没反应就换下一个，不让一个卡死的源拖住全程。 */
-    var PROBE_MS = 15000;
+       每个源最多等 8 秒，没反应就换下一个，不让一个卡死的源拖住全程。 */
+    var PROBE_MS = 8000;
     var CHOSEN = [];
+    var DEAD = [];  /* 探测失败的源:下载换线时排除,不再回头试 */
     setSlot('wait on', '正在获取补丁…', '正在探测补丁源…', false);
     Promise.all(PIECES.map(function (u, i) {
       var list = cands(u), k = 0;
@@ -712,10 +713,11 @@
         }).catch(function (e) {
           clearTimeout(tm);
           var ms = Math.round(performance.now() - t0);
-          var why = (e && e.name === 'AbortError') ? '15 秒没响应（超时）' : String((e && e.message) || e);
+          var why = (e && e.name === 'AbortError') ? '8 秒没响应（超时）' : String((e && e.message) || e);
           log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
           clog('probe fail [' + SRC_NAMES[k] + ']: ' + why + ' ' + ms + 'ms');
           dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why);
+          (DEAD[i] = DEAD[i] || {})[k] = true;
           k++;
           return probeOne();
         });
@@ -734,7 +736,11 @@
         var list = cands(u);
         var start = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : 0;
         if (start < 0) start = 0;
-        return pullFrom(list, start, i);
+        var st = { parts: [], len: 0, tried: {}, speeds: {}, settled: false, t0: performance.now() };
+        if (CHOSEN[i] && DEAD[i]) {  /* 有源探通时,探失败的源直接排除出换线轮询 */
+          Object.keys(DEAD[i]).forEach(function (k) { st.tried[k] = true; st.speeds[k] = -1; });
+        }
+        return pullFrom(list, start, i, st);
       }));
     }).then(function () {
       var n = 0;
