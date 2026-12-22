@@ -14,16 +14,22 @@
   var PAGES = 'https://eilialan.github.io/fushigi_patcher/patches/';
   var WORKER = 'https://ms.morrigan.cv/ms/';
   var PI = 'https://patches.morrigan.cv/';
+  var GITLAB = 'https://gitlab.com/api/v4/projects/windaensland%2Ffushigi-patches/repository/files/';
+  /* GitLab 仓库 patches/ 里是下划线版文件名（两个镜之巫女），其余与 Pages 同名 */
+  var GL_NAME = {
+    'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko__Japan__patch.xdelta',
+    'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko_patch.xdelta'
+  };
   /* 树莓派上是 ModelScope 数据集的原样文件名，两个镜之巫女带空格；Worker 侧已在服务端做映射 */
   var PI_NAME = {
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta',
     'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta'
   };
-  var SRC_NAMES = ['Worker 代理', 'Pages', '树莓派'];
+  var SRC_NAMES = ['Worker 代理', 'Pages', '树莓派', 'GitLab'];
 
   /* 下载统计上报:sendBeacon 发到树莓派,不阻塞、不影响打补丁,失败静默 */
   var DL_REPORT = 'https://dl.morrigan.cv/report';
-  var ROUTE_KEYS = ['worker', 'pages', 'pi'];
+  var ROUTE_KEYS = ['worker', 'pages', 'pi', 'gitlab'];
   function dlReport(kind, game, file, routeIdx, ok, bytes, ms, note) {
     try {
       var payload = JSON.stringify({ kind: kind, game: game || '', file: file || '',
@@ -40,7 +46,8 @@
   function cands(u) {
     var f = decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0];
     var pf = PI_NAME[f] || f;
-    return [WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf)];
+    return [WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf),
+            GITLAB + encodeURIComponent('patches/' + (GL_NAME[f] || f)) + '/raw?ref=main'];
   }
 
   /* 支持自动匹配的整盘 CRC32 -> 平台 / 成品名 / 补丁地址（src 是 Pages 地址，实际按 Worker -> Pages -> 树莓派 三级试） */
@@ -539,9 +546,9 @@
 
     /* 单址下载 + 自动换线:
        - 预计剩余时间超过 2 分钟(最近 5 秒均速估算)就换下一条线,Range 续传不丢已下字节;
-       - 三条线都试过还慢,回到实测最快的那条躺平,不再横跳;
+       - 四条线都试过还慢,回到实测最快的那条躺平,不再横跳;
        - 卡死(30 秒无数据)/断开是故障,永远换线,躺平状态也解除。
-       线路编号:1=Worker 2=Pages 3=树莓派。 */
+       线路编号:1=Worker 2=Pages 3=树莓派 4=GitLab。 */
     var STALL_MS = 30000;
     var SLOW_ETA_MS = 120000;   /* 预计剩余超过 2 分钟判定太慢 */
     var SLOW_WINDOW_MS = 5000;  /* 测速窗口 / 最少观察时间 */
@@ -630,8 +637,8 @@
                 var nxt = pickNext();
                 if (nxt.idx === idx) {
                   st.settled = true;
-                  log('三条线路都较慢，已选最快的' + routeName(idx) + '继续下载', 'warn');
-                  status('三条线路都较慢，已选最快的' + routeName(idx) + '继续下载…');
+                  log('四条线路都较慢，已选最快的' + routeName(idx) + '继续下载', 'warn');
+                  status('四条线路都较慢，已选最快的' + routeName(idx) + '继续下载…');
                 } else {
                   slowAbort = true;
                   st.settled = nxt.settled;
@@ -720,7 +727,7 @@
         var list = cands(u);
         var at = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : -1;
         if (at >= 0) log('已选定补丁源：' + SRC_NAMES[at] + '（总大小 ' + (total ? size(total) : '未知') + '）');
-        else log('三个源都没探通，下载时按顺序再试一次', 'warn');
+        else log('四个源都没探通，下载时按顺序再试一次', 'warn');
       });
       bump();
       return Promise.all(PIECES.map(function (u, i) {
