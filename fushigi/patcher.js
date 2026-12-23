@@ -14,16 +14,22 @@
   var PAGES = 'https://eilialan.github.io/fushigi_patcher/patches/';
   var WORKER = 'https://ms.morrigan.cv/ms/';
   var PI = 'https://patches.morrigan.cv/';
+  var GITLAB = 'https://gitlab.com/api/v4/projects/windaensland%2Ffushigi-patches/repository/files/';
+  /* GitLab 仓库 patches/ 里是下划线版文件名（两个镜之巫女），其余与 Pages 同名 */
+  var GL_NAME = {
+    'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko__Japan__patch.xdelta',
+    'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko_patch.xdelta'
+  };
   /* 树莓派上是 ModelScope 数据集的原样文件名，两个镜之巫女带空格；Worker 侧已在服务端做映射 */
   var PI_NAME = {
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta',
     'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta'
   };
-  var SRC_NAMES = ['Worker 代理', 'Pages', '树莓派'];
+  var SRC_NAMES = ['Worker 代理', 'Pages', '树莓派', 'GitLab'];
 
   /* 下载统计上报:sendBeacon 发到树莓派,不阻塞、不影响打补丁,失败静默 */
   var DL_REPORT = 'https://dl.morrigan.cv/report';
-  var ROUTE_KEYS = ['worker', 'pages', 'pi'];
+  var ROUTE_KEYS = ['worker', 'pages', 'pi', 'gitlab'];
   function dlReport(kind, game, file, routeIdx, ok, bytes, ms, note) {
     try {
       var payload = JSON.stringify({ kind: kind, game: game || '', file: file || '',
@@ -40,7 +46,8 @@
   function cands(u) {
     var f = decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0];
     var pf = PI_NAME[f] || f;
-    return [WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf)];
+    return [WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf),
+            GITLAB + encodeURIComponent('patches/' + (GL_NAME[f] || f)) + '/raw?ref=main'];
   }
 
   /* 支持自动匹配的整盘 CRC32 -> 平台 / 成品名 / 补丁地址（src 是 Pages 地址，实际按 Worker -> Pages -> 树莓派 三级试） */
@@ -537,80 +544,145 @@
       }
     }
 
-    /* 单址下载；失败就按顺序换下一个源重来。
-       30 秒收不到一个字节就当它卡死了，断开换下一个源。 */
-    var STALL_MS = 30000;
-    function pullFrom(list, idx, i) {
-      var base = got;
+    /* 单址下载 + 自动换线:
+       - 预计剩余时间超过 90 秒(最近 5 秒均速估算)就换下一条线,Range 续传不丢已下字节;
+       - 四条线都试过还慢,回到实测最快的那条躺平,不再横跳;
+       - 卡死(6 秒无数据)/断开是故障,永远换线,躺平状态也解除。
+       线路编号:1=Worker 2=Pages 3=树莓派 4=GitLab。 */
+    var STALL_MS = 6000;
+    var SLOW_ETA_MS = 90000;   /* 预计剩余超过 90 秒判定太慢 */
+    var SLOW_WINDOW_MS = 5000;  /* 测速窗口 / 最少观察时间 */
+    function routeName(idx) { return '线路' + (idx + 1); }
+    function pullFrom(list, idx, i, st) {
+      st = st || { parts: [], len: 0, tried: {}, speeds: {}, settled: false, t0: performance.now() };
       var ac = new AbortController();
-      var timer = null;
+      var timer = null, slowAbort = false;
       function arm() {
         clearTimeout(timer);
         timer = setTimeout(function () { ac.abort(); }, STALL_MS);
       }
       function disarm() { clearTimeout(timer); timer = null; }
       arm();
-      var dlT0 = performance.now();
-      log('正在从 ' + SRC_NAMES[idx] + ' 下载补丁…');
-      clog('download start [' + SRC_NAMES[idx] + '] ' + list[idx]);
-      return fetch(list[idx], { cache: 'no-store', signal: ac.signal }).then(function (r) {
+      var routeT0 = performance.now();
+      var samples = [[routeT0, st.len]];
+      function windowSpeed(now) {
+        while (samples.length > 1 && now - samples[0][0] > SLOW_WINDOW_MS) samples.shift();
+        var dt = (now - samples[0][0]) / 1000;
+        return dt > 0.5 ? (st.len - samples[0][1]) / dt : 0;
+      }
+      function pickNext() {
+        /* 优先没试过的线(按 1→2→3 顺序);都试过则选实测最快的 */
+        for (var k = 0; k < list.length; k++) if (!st.tried[k]) return { idx: k, settled: false };
+        var best = -1, bestSp = -1;
+        for (var j = 0; j < list.length; j++) {
+          var sp = st.speeds[j] || 0;
+          if (sp > bestSp) { bestSp = sp; best = j; }
+        }
+        return { idx: best, settled: true };
+      }
+      log('正在从 ' + routeName(idx) + '（' + SRC_NAMES[idx] + '）下载补丁' +
+          (st.len ? '，续传已下 ' + size(st.len) : '') + '…');
+      clog('download start [' + SRC_NAMES[idx] + '] offset=' + st.len + ' ' + list[idx]);
+      var opt = { cache: 'no-store', signal: ac.signal };
+      if (st.len > 0) opt.headers = { Range: 'bytes=' + st.len + '-' };
+      return fetch(list[idx], opt).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        /* 下载响应的 content-length 就是整片大小（CORS 可见），拿它纠正探测不到的总大小 */
+        if (st.len > 0 && r.status === 200) {
+          /* 服务器没理 Range,返回完整文件:丢弃已下部分,从这条线重下 */
+          log(routeName(idx) + ' 不支持续传，从头下载', 'warn');
+          got -= st.len; st.parts = []; st.len = 0; samples = [[performance.now(), 0]];
+        }
         var cl = parseInt(r.headers.get('content-length') || '0', 10) || 0;
-        if (cl > (pieceTotal[i] || 0)) {
-          total += cl - (pieceTotal[i] || 0);
-          pieceTotal[i] = cl;
+        var full = st.len + cl;
+        if (full > (pieceTotal[i] || 0)) {
+          total += full - (pieceTotal[i] || 0);
+          pieceTotal[i] = full;
         }
         var rd = r.body && r.body.getReader ? r.body.getReader() : null;
         if (!rd) {
+          if (st.len > 0) throw new Error('浏览器不支持流式续传');
           return r.arrayBuffer().then(function (ab) {
             disarm();
             chunks[i] = new Uint8Array(ab);
             got += ab.byteLength;
-            dlReport('auto-ok', t.game || t.label, fileOf(PIECES[i]), idx, true, ab.byteLength, performance.now() - dlT0);
+            dlReport('auto-ok', t.game || t.label, fileOf(PIECES[i]), idx, true,
+                     ab.byteLength, performance.now() - st.t0);
             bump();
           });
         }
-        var parts = [], len = 0;
         return (function pump() {
           return rd.read().then(function (res) {
             if (res.done) {
               disarm();
-              var outb = new Uint8Array(len), off = 0;
-              parts.forEach(function (c) { outb.set(c, off); off += c.length; });
+              var outb = new Uint8Array(st.len), off = 0;
+              st.parts.forEach(function (c) { outb.set(c, off); off += c.length; });
               chunks[i] = outb;
-              dlReport('auto-ok', t.game || t.label, fileOf(PIECES[i]), idx, true, len, performance.now() - dlT0);
+              dlReport('auto-ok', t.game || t.label, fileOf(PIECES[i]), idx, true,
+                       st.len, performance.now() - st.t0);
               return;
             }
-            parts.push(res.value);
-            len += res.value.length;
+            st.parts.push(res.value);
+            st.len += res.value.length;
             got += res.value.length;
             arm();
             bump();
+            var now = performance.now();
+            samples.push([now, st.len]);
+            if (!st.settled && now - routeT0 >= SLOW_WINDOW_MS && pieceTotal[i] > st.len) {
+              var sp = windowSpeed(now);
+              var remain = pieceTotal[i] - st.len;
+              if (sp > 0 && remain > 512 * 1024 && remain / sp * 1000 > SLOW_ETA_MS) {
+                st.tried[idx] = true;
+                st.speeds[idx] = sp;
+                var nxt = pickNext();
+                if (nxt.idx === idx) {
+                  st.settled = true;
+                  log('四条线路都较慢，已选最快的' + routeName(idx) + '继续下载', 'warn');
+                  status('四条线路都较慢，已选最快的' + routeName(idx) + '继续下载…');
+                } else {
+                  slowAbort = true;
+                  st.settled = nxt.settled;
+                  var etaMin = Math.ceil(remain / sp / 60);
+                  log(routeName(idx) + '太慢（约 ' + size(Math.round(sp)) + '/s，预计还要 ' +
+                      etaMin + ' 分钟），切换到' + routeName(nxt.idx) + '续传…', 'warn');
+                  status(routeName(idx) + '太慢，切换到' + routeName(nxt.idx) + '续传…');
+                  dlReport('switch', t.game || t.label, fileOf(PIECES[i]), idx, false,
+                           st.len, now - routeT0,
+                           routeName(idx) + '太慢 ' + Math.round(sp / 1024) + 'KB/s -> ' + routeName(nxt.idx));
+                  st.nextIdx = nxt.idx;
+                  ac.abort();
+                  throw { slowSwitch: true };
+                }
+              }
+            }
             return pump();
           });
         })();
       }).catch(function (e) {
         disarm();
-        got = base;
-        marks = [25, 50, 75];
-        bump();
-        var why = (e && e.name === 'AbortError') ? '30 秒没收到数据（卡住）' : String((e && e.message) || e);
-        log(SRC_NAMES[idx] + ' 下载失败：' + why, 'err');
+        if (slowAbort) return pullFrom(list, st.nextIdx, i, st);
+        var why = (e && e.name === 'AbortError') ? '6 秒没收到数据（卡住）' : String((e && e.message) || e);
+        log(routeName(idx) + '下载失败：' + why, 'err');
         clog('download failed [' + SRC_NAMES[idx] + ']: ' + why);
-        dlReport('auto-fail', t.game || t.label, fileOf(PIECES[i]), idx, false, 0, performance.now() - dlT0, why);
-        var next = idx + 1;
-        if (next >= list.length) throw e;
-        status(SRC_NAMES[idx] + ' 不可用，正在从 ' + SRC_NAMES[next] + ' 获取补丁…');
-        return pullFrom(list, next, i);
+        dlReport('auto-fail', t.game || t.label, fileOf(PIECES[i]), idx, false,
+                 st.len, performance.now() - routeT0, why);
+        st.tried[idx] = true;
+        st.speeds[idx] = -1;   /* 故障线不再选回 */
+        st.settled = false;
+        var nxt = pickNext();
+        if (nxt.idx < 0 || (nxt.settled && (st.speeds[nxt.idx] || 0) < 0)) throw e;
+        st.settled = nxt.settled;
+        status(routeName(idx) + '不可用，切换到' + routeName(nxt.idx) + '续传…');
+        return pullFrom(list, nxt.idx, i, st);
       });
     }
 
     /* 先用 Range 探一遍，按顺序取第一个通的源，同时拿到总大小。
        Worker 只支持 GET/OPTIONS（HEAD 会回 405），所以不用 HEAD 探。
-       每个源最多等 15 秒，没反应就换下一个，不让一个卡死的源拖住全程。 */
-    var PROBE_MS = 15000;
+       每个源最多等 8 秒，没反应就换下一个，不让一个卡死的源拖住全程。 */
+    var PROBE_MS = 8000;
     var CHOSEN = [];
+    var DEAD = [];  /* 探测失败的源:下载换线时排除,不再回头试 */
     setSlot('wait on', '正在获取补丁…', '正在探测补丁源…', false);
     Promise.all(PIECES.map(function (u, i) {
       var list = cands(u), k = 0;
@@ -641,10 +713,11 @@
         }).catch(function (e) {
           clearTimeout(tm);
           var ms = Math.round(performance.now() - t0);
-          var why = (e && e.name === 'AbortError') ? '15 秒没响应（超时）' : String((e && e.message) || e);
+          var why = (e && e.name === 'AbortError') ? '8 秒没响应（超时）' : String((e && e.message) || e);
           log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
           clog('probe fail [' + SRC_NAMES[k] + ']: ' + why + ' ' + ms + 'ms');
           dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why);
+          (DEAD[i] = DEAD[i] || {})[k] = true;
           k++;
           return probeOne();
         });
@@ -656,14 +729,18 @@
         var list = cands(u);
         var at = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : -1;
         if (at >= 0) log('已选定补丁源：' + SRC_NAMES[at] + '（总大小 ' + (total ? size(total) : '未知') + '）');
-        else log('三个源都没探通，下载时按顺序再试一次', 'warn');
+        else log('四个源都没探通，下载时按顺序再试一次', 'warn');
       });
       bump();
       return Promise.all(PIECES.map(function (u, i) {
         var list = cands(u);
         var start = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : 0;
         if (start < 0) start = 0;
-        return pullFrom(list, start, i);
+        var st = { parts: [], len: 0, tried: {}, speeds: {}, settled: false, t0: performance.now() };
+        if (CHOSEN[i] && DEAD[i]) {  /* 有源探通时,探失败的源直接排除出换线轮询 */
+          Object.keys(DEAD[i]).forEach(function (k) { st.tried[k] = true; st.speeds[k] = -1; });
+        }
+        return pullFrom(list, start, i, st);
       }));
     }).then(function () {
       var n = 0;
