@@ -32,8 +32,9 @@
       var payload = JSON.stringify({ kind: kind, game: game || '', file: file || '',
         route: ROUTE_KEYS[routeIdx] || 'unknown', ok: !!ok,
         bytes: bytes || 0, ms: Math.round(ms || 0), note: note || '' });
-      if (navigator.sendBeacon) navigator.sendBeacon(DL_REPORT, new Blob([payload], { type: 'text/plain' }));
-      else fetch(DL_REPORT, { method: 'POST', body: payload, keepalive: true }).catch(function () {});
+      var sent = false;
+      if (navigator.sendBeacon) sent = navigator.sendBeacon(DL_REPORT, new Blob([payload], { type: 'text/plain' }));
+      if (!sent) fetch(DL_REPORT, { method: 'POST', body: payload, keepalive: true }).catch(function () {});
     } catch (e) {}
   }
   function fileOf(u) { return decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0]; }
@@ -856,7 +857,7 @@
         S.out = out._u8array;
         S.name = outName();
 
-        if (mode === 'manual') {
+        if (mode === 'man') {
           dlReport('manual-ok', manualGame(), S.pat.name || '', -1, true,
                    S.pat.bytes ? S.pat.bytes.length : 0, dt * 1000, '');
         }
@@ -882,7 +883,7 @@
         status('');
       } catch (e) {
         var msg = String((e && e.message) || e);
-        if (mode === 'manual') {
+        if (mode === 'man') {
           dlReport('manual-fail', manualGame(), S.pat.name || '', -1, false,
                    S.pat.bytes ? S.pat.bytes.length : 0, 0, msg.slice(0, 80));
         }
