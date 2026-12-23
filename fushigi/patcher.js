@@ -862,7 +862,13 @@
         }
         log('补丁应用完成', 'ok');
 
-        $('pName').textContent = S.name;
+        var pn = $('pName');
+        pn.textContent = '';
+        var tag = document.createElement('span');
+        tag.className = 'rainbow-tag';
+        tag.textContent = '【已生成汉化版】';
+        pn.appendChild(tag);
+        pn.appendChild(document.createTextNode(S.name));
         $('pMeta').textContent = size(S.out.length) + '  ·  用时 ' + dt.toFixed(1) + ' 秒';
         var sh = $('pSaveHint');
         if (sh) sh.textContent = '保存前请确认目标位置至少有 ' +

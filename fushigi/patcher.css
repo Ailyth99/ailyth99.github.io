@@ -83,6 +83,14 @@
   .p-res{ display:none; margin-top:18px; background:linear-gradient(140deg, #FFFDF5, #FFF6E0 45%, #EAF6F1); border:1px solid color-mix(in srgb, var(--sage) 40%, transparent); border-radius:28px; padding:18px 22px; }
   .p-res.on{ display:block; }
   .p-res .f{ font-weight:800; font-size:16px; word-break:break-all; }
+  .rainbow-tag{
+    background:linear-gradient(90deg,#ff5f6d,#ffc371,#f9f871,#7bed9f,#70a1ff,#eccc68,#ff6b81,#ff5f6d);
+    background-size:200% 100%;
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:rainbowFlow 3s linear infinite;
+  }
+  @keyframes rainbowFlow{ 0%{ background-position:0% 50%; } 100%{ background-position:200% 50%; } }
   .p-res .d{ font-size:13px; color:var(--ink2); margin-top:4px; }
   .p-res .acts{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
   .p-res .hint{ font-size:12.5px; color:var(--muted); margin-top:10px; }
