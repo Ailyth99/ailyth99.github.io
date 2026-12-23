@@ -13,7 +13,7 @@ body{
 }
 #app{display:flex;flex-direction:column;height:100%}
 
-
+/* ---------- top bar ---------- */
 #bar{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);
@@ -108,22 +108,30 @@ body.inv #lb .box img{filter:invert(1) contrast(1.06)}
 }
 .card:hover .pic .del,.card.sel .pic .del{opacity:1}
 .card .pic .del:hover{background:#d6544f;color:#fff;border-color:#d6544f}
-.card .meta{
-  display:flex;align-items:baseline;gap:5px;padding:3px 6px 0;
-  font-size:12px;
+/* 卡片底部：左边大字撑满高度，右边上编码下按钮 */
+.card .foot{
+  display:flex;align-items:stretch;gap:6px;margin-top:4px;
+  border-top:1px solid var(--line);padding:4px 6px;
 }
-.card .ch{font-size:16px;font-weight:600;line-height:1.1;font-family:"Microsoft YaHei",
-  "SimHei","PingFang SC",sans-serif}
-.card .cp{color:var(--dim);font-size:10.5px;font-family:Consolas,monospace}
-.card .acts{display:flex;gap:0;border-top:1px solid var(--line);margin-top:5px}
-.card .acts button{
-  flex:1;border:0;background:transparent;color:var(--dim);cursor:pointer;
-  padding:5px 0;font-size:11.5px;font-family:inherit;
+.card .foot .ch{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--cell,132px) * 0.34);font-weight:600;line-height:1;
+  font-family:"Microsoft YaHei","SimHei","PingFang SC",sans-serif;
+  user-select:text;cursor:text;
 }
-.card .acts button:hover{background:#2b3038;color:var(--txt)}
-.card .acts button.on-ok{background:var(--ok);color:#fff}
-.card .acts button.on-bad{background:var(--bad);color:#fff}
-.card .acts button+button{border-left:1px solid var(--line)}
+.card .foot .side{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;
+  justify-content:space-between;gap:4px;
+}
+.card .foot .cp{color:var(--dim);font-size:calc(var(--cell,132px) * 0.078);
+  font-family:Consolas,monospace;line-height:1.1}
+.card .foot .redo{
+  border:1px solid var(--line);background:var(--panel2);color:var(--dim);
+  border-radius:5px;padding:4px 7px;font-size:11.5px;line-height:1.1;
+  cursor:pointer;font-family:inherit;white-space:nowrap;
+}
+.card .foot .redo:hover{background:#2e333d;color:var(--txt);border-color:#444b59}
+.card .foot .redo.on-bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 
 /* ---------- empty ---------- */
 #empty{

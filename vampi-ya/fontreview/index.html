@@ -6,10 +6,10 @@
 <link rel="stylesheet" href="font_review.css">
 </head>
 <body>
-
 <div id="app">
   <div id="bar">
     <button class="btn pri" id="btnPick">选择图片目录</button>
+    <button class="btn" id="btnReload" title="重新读取当前目录（更新了图之后点这个）">重载</button>
     <input type="file" id="pick" webkitdirectory directory multiple>
     <span class="fold" id="fold">未选择目录</span>
     <input id="q" placeholder="搜索 字 / 编码 / 文件名">
@@ -18,6 +18,7 @@
       <button class="tab" data-f="ok">已确认<i>0</i></button>
       <button class="tab" data-f="bad">需重做<i>0</i></button>
     </div>
+    <button class="btn" id="btnOnlyBad" title="只显示需要重做的字">只看重做</button>
     <span class="sp"></span>
     <button class="btn" id="btnInv" title="图片黑白反色（黑字→白字，护眼）">反色：开</button>
     <div class="rng"><span>大小</span><input type="range" id="size" min="90" max="300" step="10" value="132"></div>
@@ -45,7 +46,7 @@
         </p>
       </div>
       <p>
-        点图放大看细节 · 每张卡片下方一个按钮「标记重做」（再点一次取消）<br>
+        点图放大看细节 · 每张卡片右侧「重做」按钮（再点一次撤销）<br>
         键盘：<kbd>← → ↑ ↓</kbd> 移动　<kbd>空格</kbd>/<kbd>X</kbd>=标记重做并跳下一张　
         <kbd>Backspace</kbd>=取消标记　<kbd>Delete</kbd>=删除硬盘上的文件　<kbd>Esc</kbd>=关闭放大
       </p>
@@ -59,7 +60,7 @@
 <div id="lb">
   <div class="box"><img id="lbImg" alt=""></div>
   <div class="info">
-    <span class="big" id="lbCh"></span>
+    <span class="big" id="lbCh" title="点一下复制这个字" style="cursor:pointer"></span>
     <span class="cp" id="lbCp"></span>
     <span class="cp" id="lbFn"></span>
   </div>

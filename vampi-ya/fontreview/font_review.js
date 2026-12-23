@@ -11,8 +11,10 @@ let filter = "all";
 let sel = 0;             // index in view
 let folderKey = "";
 let lbIndex = -1;
+let curDir = null;       // 当前打开的目录句柄（用于重载）
 const STORE = "fontrev.v1.";
 
+/* ---------- filename -> codepoint ---------- */
 function parseCode(name){
   const stem = name.replace(IMG_EXT, "");
   let m = stem.match(/U\+([0-9A-Fa-f]{4,6})/);
@@ -135,6 +137,7 @@ async function openDir(){
   let dh;
   try{ dh = await window.showDirectoryPicker({mode:"readwrite", id:"glyphs"}); }
   catch(e){ if(e.name !== "AbortError") toast("打开目录失败：" + e.message); return; }
+  curDir = dh;
   try{
     const st = await dh.requestPermission({mode:"readwrite"});
     if(st !== "granted") toast("未授权写入，本次只能查看，不能删文件");
@@ -142,6 +145,18 @@ async function openDir(){
     await walkHandle(dh, dh.name + "/", out);
     buildItems(out);
   }catch(e){ toast("读取目录失败：" + e.message); }
+}
+
+async function reloadDir(){
+  if(!curDir){ toast("请先用「选择图片目录」打开一个目录"); return; }
+  try{
+    const st = await curDir.requestPermission({mode:"readwrite"});
+    if(st !== "granted") toast("未授权写入，本次只能查看，不能删文件");
+    const out = [];
+    await walkHandle(curDir, curDir.name + "/", out);
+    buildItems(out);
+    toast("已重载 " + out.length + " 张");
+  }catch(e){ toast("重载失败：" + e.message); }
 }
 
 /* delete one PNG from disk */
@@ -241,9 +256,12 @@ function render(){
       <div class="pic" data-act="zoom">${warn}<img src="${it.url}" loading="lazy" alt="">
         <button class="del" data-act="del" title="删除硬盘上的这个文件">×</button>
       </div>
-      <div class="meta"><span class="ch">${esc(it.ch)}</span><span class="cp">U+${it.code.toString(16).toUpperCase().padStart(4,"0")}</span></div>
-      <div class="acts">
-        <button data-act="bad" class="${it.state===ST_BAD?"on-bad":""}">${it.state===ST_BAD?"已标记重做 · 点此取消":"标记重做"}</button>
+      <div class="foot">
+        <div class="ch" title="点一下复制这个字">${esc(it.ch)}</div>
+        <div class="side">
+          <span class="cp">U+${it.code.toString(16).toUpperCase().padStart(4,"0")}</span>
+          <button class="redo ${it.state===ST_BAD?"on-bad":""}" data-act="bad">${it.state===ST_BAD?"撤销":"重做"}</button>
+        </div>
       </div>
     </div>`;
   }).join("");
@@ -257,6 +275,7 @@ function render(){
     t.querySelector("i").textContent = cnt[t.dataset.f];
     t.classList.toggle("on", t.dataset.f === filter);
   });
+  $("#btnOnlyBad").classList.toggle("pri", filter === "bad");
   const done = items.length ? bad / items.length * 100 : 0;
   $("#prog i").style.width = done + "%";
   $("#fold").title = folderKey;
@@ -271,7 +290,7 @@ function setState(it, st){
     el.classList.toggle("bad", it.state === ST_BAD);
     const bb = el.querySelector('[data-act="bad"]');
     bb.classList.toggle("on-bad", it.state === ST_BAD);
-    bb.textContent = it.state === ST_BAD ? "已标记重做 · 点此取消" : "标记重做";
+    bb.textContent = it.state === ST_BAD ? "撤销" : "重做";
     let bad = 0; for(const x of items) if(x.state === ST_BAD) bad++;
     const c = {all: items.length, ok: items.length - bad, bad};
     document.querySelectorAll("#tabs .tab").forEach(t => { t.querySelector("i").textContent = c[t.dataset.f]; });
@@ -349,7 +368,7 @@ async function copyText(txt, msg){
 }
 async function copyList(cs, label){
   if(!cs.length){ toast("还没有「" + label + "」的字"); return; }
-  await copyText(cs.join("\n"), "已复制 " + cs.length + " 个「" + label + "」字");
+  await copyText(cs.join(""), "已复制 " + cs.length + " 个「" + label + "」字");
 }
 const doExport   = () => exportList(redoChars(), "redo", "需要重做");
 const doExportOk = () => exportList(confirmedChars(), "ok", "已确认");
@@ -383,6 +402,7 @@ function toast(msg){
 
 /* ---------- events ---------- */
 $("#btnPick").onclick = () => openDir();
+$("#btnReload").onclick = () => reloadDir();
 $("#pick").onchange = e => { if(e.target.files.length) loadFiles(e.target.files); e.target.value = ""; };
 
 $("#grid").addEventListener("click", e => {
@@ -395,12 +415,21 @@ $("#grid").addEventListener("click", e => {
   if(act === "del"){ delItem(it); return; }
   if(act === "zoom"){ openLb(sel); return; }
   paintSel();
+  // 点参考字＝复制这一个字（拖蓝选中时不触发）
+  const chEl = e.target.closest(".card .foot .ch");
+  if(chEl && window.getSelection().isCollapsed){
+    copyText(chEl.textContent, "已复制：" + chEl.textContent);
+  }
 });
 
 $("#tabs").addEventListener("click", e => {
   const t = e.target.closest(".tab"); if(!t) return;
   filter = t.dataset.f; sel = 0; render();
 });
+$("#btnOnlyBad").onclick = () => {
+  filter = (filter === "bad") ? "all" : "bad";
+  sel = 0; render();
+};
 $("#q").addEventListener("input", () => { sel = 0; render(); });
 
 /* ---------- invert (护眼反色) ---------- */
@@ -447,6 +476,7 @@ $("#lbClear").onclick = () => { const it = view[lbIndex]; if(it && it.state === 
 $("#lbPrev").onclick = () => lbNav(-1);
 $("#lbNext").onclick = () => lbNav(1);
 $("#lbDel").onclick = () => { const it = view[lbIndex]; if(it) delItem(it); };
+$("#lbCh").onclick = () => { const it = view[lbIndex]; if(it) copyText(it.ch, "已复制：" + it.ch); };
 $("#lb").onclick = e => { if(e.target.id === "lb") closeLb(); };
 
 document.addEventListener("keydown", e => {
