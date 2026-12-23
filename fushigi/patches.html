@@ -168,7 +168,6 @@
 
   <script src="patches.js" defer></script>
   <script>
-  /* 手动下载点击统计:只报文件名和线路,不阻塞下载 */
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[download]');
     if (!a) return;

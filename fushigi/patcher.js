@@ -15,19 +15,16 @@
   var WORKER = 'https://ms.morrigan.cv/ms/';
   var PI = 'https://patches.morrigan.cv/';
   var GITLAB = 'https://gitlab.com/api/v4/projects/windaensland%2Ffushigi-patches/repository/files/';
-  /* GitLab 仓库 patches/ 里是下划线版文件名（两个镜之巫女），其余与 Pages 同名 */
   var GL_NAME = {
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko__Japan__patch.xdelta',
     'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko_patch.xdelta'
   };
-  /* 树莓派上是 ModelScope 数据集的原样文件名，两个镜之巫女带空格；Worker 侧已在服务端做映射 */
   var PI_NAME = {
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta',
     'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta'
   };
   var SRC_NAMES = ['Worker 代理', 'Pages', '树莓派', 'GitLab'];
 
-  /* 下载统计上报:sendBeacon 发到树莓派,不阻塞、不影响打补丁,失败静默 */
   var DL_REPORT = 'https://dl.morrigan.cv/report';
   var ROUTE_KEYS = ['worker', 'pages', 'pi', 'gitlab'];
   function dlReport(kind, game, file, routeIdx, ok, bytes, ms, note) {
@@ -40,9 +37,7 @@
     } catch (e) {}
   }
   function fileOf(u) { return decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0]; }
-  /* 每片补丁的三个候选地址：Worker -> Pages -> 树莓派（顺序即重试顺序）。
-     src 里是 Pages 地址，由此拼出另外两条；ModelScope 不再进下载链，
-     它的 302 跳转不带 CORS 头，浏览器 fetch 拿不到数据。 */
+  /* 候选下载地址 */
   function cands(u) {
     var f = decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0];
     var pf = PI_NAME[f] || f;
@@ -50,7 +45,7 @@
             GITLAB + encodeURIComponent('patches/' + (GL_NAME[f] || f)) + '/raw?ref=main'];
   }
 
-  /* 支持自动匹配的整盘 CRC32 -> 平台 / 成品名 / 补丁地址（src 是 Pages 地址，实际按 Worker -> Pages -> 树莓派 三级试） */
+  /* 整盘 CRC32 -> 平台 / 成品名 / 补丁地址 */
   var TARGETS = {
     /* NDS 不可思议游戏DS */
     '991E4757': { key: 'nds', label: 'NDS', out: 'Fushigi Yuugi DS (CHINESE).nds',
@@ -544,11 +539,7 @@
       }
     }
 
-    /* 单址下载 + 自动换线:
-       - 预计剩余时间超过 90 秒(最近 5 秒均速估算)就换下一条线,Range 续传不丢已下字节;
-       - 四条线都试过还慢,回到实测最快的那条躺平,不再横跳;
-       - 卡死(6 秒无数据)/断开是故障,永远换线,躺平状态也解除。
-       线路编号:1=Worker 2=Pages 3=树莓派 4=GitLab。 */
+    /* 下载 + 自动换线 */
     var STALL_MS = 6000;
     var SLOW_ETA_MS = 90000;   /* 预计剩余超过 90 秒判定太慢 */
     var SLOW_WINDOW_MS = 5000;  /* 测速窗口 / 最少观察时间 */
@@ -677,12 +668,10 @@
       });
     }
 
-    /* 先用 Range 探一遍，按顺序取第一个通的源，同时拿到总大小。
-       Worker 只支持 GET/OPTIONS（HEAD 会回 405），所以不用 HEAD 探。
-       每个源最多等 8 秒，没反应就换下一个，不让一个卡死的源拖住全程。 */
+    /* 探测下载源 */
     var PROBE_MS = 8000;
     var CHOSEN = [];
-    var DEAD = [];  /* 探测失败的源:下载换线时排除,不再回头试 */
+    var DEAD = [];
     setSlot('wait on', '正在获取补丁…', '正在探测补丁源…', false);
     Promise.all(PIECES.map(function (u, i) {
       var list = cands(u), k = 0;
@@ -824,6 +813,24 @@
     elRun.disabled = !canRun();
   }
 
+  function normName(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function manualGame() {
+    var t = S.rom && S.rom.crc ? targetFor(S.rom.crc) : null;
+    if (t) return t.game || t.label || '';
+    var pn = normName(S.pat && S.pat.name);
+    if (!pn) return '';
+    var pools = [TARGETS, (window.FushigiContent && window.FushigiContent.targets) || {}];
+    for (var p = 0; p < pools.length; p++) {
+      for (var crc in pools[p]) {
+        var tg = pools[p][crc], srcs = (tg.src || []).concat(tg.back || []);
+        for (var i = 0; i < srcs.length; i++) {
+          if (normName(fileOf(srcs[i])) === pn) return tg.game || tg.label || '';
+        }
+      }
+    }
+    return '';
+  }
+
   function applyPatch() {
     if (!S.rom || !S.pat) return;
 
@@ -849,6 +856,10 @@
         S.out = out._u8array;
         S.name = outName();
 
+        if (mode === 'manual') {
+          dlReport('manual-ok', manualGame(), S.pat.name || '', -1, true,
+                   S.pat.bytes ? S.pat.bytes.length : 0, dt * 1000, '');
+        }
         log('补丁应用完成', 'ok');
 
         $('pName').textContent = S.name;
@@ -865,6 +876,10 @@
         status('');
       } catch (e) {
         var msg = String((e && e.message) || e);
+        if (mode === 'manual') {
+          dlReport('manual-fail', manualGame(), S.pat.name || '', -1, false,
+                   S.pat.bytes ? S.pat.bytes.length : 0, 0, msg.slice(0, 80));
+        }
         log('补丁应用失败', 'err');
         if (/secondary decompressor|deltaIndicator|not implemented/i.test(msg)) {
           status('这个补丁浏览器解不了，请改用本地补丁工具', 'err');
