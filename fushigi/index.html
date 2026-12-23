@@ -44,7 +44,7 @@
         <span class="lnk-side" aria-hidden="true">PATCHER</span>
         <span class="lnk-body">
           <span class="lnk-h">在线打<b>汉化补丁</b></span>
-          <span class="lnk-p">选择对应的原始游戏镜像或者ROM，提交后即可自动生成汉化版，无需其他操作。</span>
+          <span class="lnk-p">选择对应的原始游戏镜像文件，提交后即可自动生成汉化版，无需其他操作。</span>
         </span>
       </a>
 
@@ -67,7 +67,7 @@
       <div class="p-side" aria-hidden="true">PATCHER</div>
       <div>
         <h2 class="p-title">在线打汉化补丁</h2>
-        <p class="p-sub">选择对应的原始游戏镜像或者ROM，提交后即可自动生成汉化版，无需其他操作。</p>
+        <p class="p-sub">选择对应的原始游戏镜像文件，提交后即可自动生成汉化版，无需其他操作。</p>
         <p class="p-local">如果在本网页打补丁失败，请下载并使用本地补丁工具（适用于WINDOWS电脑）：<a href="https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/fushigi_patcher.zip" id="pLocal" data-alt="https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/fushigi_patcher.zip" target="_blank" rel="noopener">fushigi_patcher.zip</a><span class="pl-msg" id="pLocalMsg"></span>如果没电脑，可以安装安卓的打补丁工具：<a href="https://modelscope.cn/studio/flyheadko/DLM-Voice/resolve/master/UNIPtachter.apk" target="_blank" rel="noopener">UNIPatcher</a>（<a href="android.html" target="_blank" rel="noopener">使用方法</a>）</p>
       </div>
     </div>
@@ -75,7 +75,7 @@
     <div class="p-card">
       <div class="p-modes">
         <button class="p-mode on" id="pMAuto" type="button">
-          <b>自动模式（首选）</b><span>只需选择原版镜像，补丁自动获取</span>
+          <b>自动模式（首选）</b><span>只需选择原版游戏镜像文件，补丁自动获取</span>
         </button>
         <button class="p-mode" id="pMMan" type="button">
           <b>手动模式（备用）</b><span>自动模式失败时再用</span>
@@ -84,7 +84,7 @@
 
       <div class="p-grid" id="pGrid">
         <div class="p-drop" id="dRom">
-          <div class="p-t neon">选择 原版 ROM/镜像 <i>必需</i></div>
+          <div class="p-t neon">选择 原版 游戏镜像文件 <i>必需</i></div>
           <div class="p-h">点击选择，或把文件拖进来</div>
           <div class="p-n" id="nRom"></div>
           <div class="p-m" id="mRom"></div>
@@ -106,7 +106,7 @@
 
       <div class="p-slot on" id="pSlot">
         <span class="ico" aria-hidden="true"></span>
-        <span class="tx"><b id="pSlotT">等待 ROM/镜像</b><small id="pSlotS">选择原版 ROM/镜像 后自动获取补丁</small></span>
+        <span class="tx"><b id="pSlotT">等待 游戏镜像文件</b><small id="pSlotS">选择原版 游戏镜像文件 后自动获取补丁</small></span>
         <span class="rt" id="pSlotR">重新获取</span>
       </div>
 
@@ -116,7 +116,7 @@
       </div>
 
       <div class="p-prog on" id="pProg"><i></i><div class="pct">0%</div></div>
-      <div class="p-st" id="pSt">选择原版 ROM/镜像 后开始&nbsp;&nbsp;·&nbsp;&nbsp;文件不会上传服务器，全部在本地完成</div>
+      <div class="p-st" id="pSt">选择原版 游戏镜像文件 后开始</div>
 
       <div class="p-res" id="pRes">
         <div class="f" id="pName"></div>
@@ -346,6 +346,6 @@
 <script src="lib/rom-patcher-js/modules/RomPatcher.format.pmsr.js"></script>
 <script src="lib/rom-patcher-js/modules/RomPatcher.format.vcdiff.js"></script>
 <script src="lib/norm.js"></script>
-<script src="patcher.js?v=20261223"></script>
+<script src="patcher.js?v=20261224"></script>
 </body>
 </html>

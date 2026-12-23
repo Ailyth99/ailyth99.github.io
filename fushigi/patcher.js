@@ -186,7 +186,7 @@
       title.textContent = '版本验证通过';
       hint.textContent = label ? '已适配 ' + label : '';
     } else {
-      title.innerHTML = '选择 原版 ROM/镜像 <i>必需</i>';
+      title.innerHTML = '选择 原版 游戏镜像文件 <i>必需</i>';
       hint.textContent = '点击选择，或把文件拖进来';
     }
   }
@@ -212,9 +212,9 @@
       setSlot('fail', '游戏信息未加载', '请在游戏列表下方重新加载，或使用手动模式', false);
       status('更多游戏信息加载失败，请点游戏列表下方的「重新加载」，或改用手动模式', 'err');
     } else {
-      setSlot('fail', '未匹配到补丁', '换一个原版镜像试试', false);
+      setSlot('fail', '未匹配到补丁', '换一个原版游戏镜像文件试试', false);
       log('没有匹配到补丁，可切到「手动模式」自行选择', 'err');
-      status('这个镜像没有匹配到补丁，请切换到手动模式自行选择补丁文件', 'err');
+      status('这个游戏镜像文件没有匹配到补丁，请切换到手动模式自行选择补丁文件', 'err');
     }
   }
 
@@ -258,7 +258,7 @@
   /* 打补丁要同时放原盘和成品，运行内存需求约为镜像的两倍 */
   function noRam(n) {
     var need = (n * 2.2 / 1073741824).toFixed(1);
-    return '运行内存不足，打这个镜像大约需要 ' + need + ' GB 运行内存。请改用电脑打开本页，或用本地补丁工具。';
+    return '运行内存不足，打这个游戏镜像文件大约需要 ' + need + ' GB 运行内存。请改用电脑打开本页，或用本地补丁工具。';
   }
   function readBig(f, tick, done, fail) {
     var u8;
@@ -397,7 +397,7 @@
         elRes.classList.remove('on');
         elBar.classList.remove('hide');
         elSlot.classList.remove('hide');
-        if (mode === 'auto') setSlot('wait on', '正在验证 ROM/镜像…', '读取文件并计算整盘校验值', false);
+        if (mode === 'auto') setSlot('wait on', '正在验证 游戏镜像文件…', '读取文件并计算整盘校验值', false);
         if (MOBILE && f.size > 1073741824) log('文件较大，手机运行内存可能不够，如果失败可以使用电脑打补丁。', 'warn');
       }
 
@@ -435,12 +435,12 @@
           var ne = normOf(hx);
           if (ne) {
             if (u8.length !== ne.size) {
-              log('镜像版本不符，无法继续', 'err');
+              log('游戏镜像文件版本不符，无法继续', 'err');
             } else {
               var undo = normApply(u8, ne);
               if (headHex(u8, ne.limit) !== ne.head) {
                 normUndo(u8, undo);
-                log('镜像校验未通过，文件未改动', 'err');
+                log('游戏镜像文件校验未通过，文件未改动', 'err');
               } else {
                 hx = ne.base;
                 fix = { label: ne.label, to: ne.base, bytes: 0 };
@@ -789,12 +789,12 @@
       $('mPat').textContent = '';
       $('dPat').classList.remove('filled');
       $('fPat').value = '';
-      setSlot('on', '等待 ROM/镜像', '选择原版 ROM/镜像 后自动获取补丁', false);
+      setSlot('on', '等待 游戏镜像文件', '选择原版 游戏镜像文件 后自动获取补丁', false);
       if (S.rom) autopatch();
     } else {
       elProg.classList.remove('on');
       AUTO.busy = false;
-      setSlot('on', '手动模式', '请同时选择原版 ROM/镜像 和补丁文件', false);
+      setSlot('on', '手动模式', '请同时选择原版 游戏镜像文件 和补丁文件', false);
       if (S.rom) log('已切换到手动模式');
     }
     refresh();
@@ -884,7 +884,7 @@
         if (/secondary decompressor|deltaIndicator|not implemented/i.test(msg)) {
           status('这个补丁浏览器解不了，请改用本地补丁工具', 'err');
         } else {
-          status('应用失败，请确认镜像版本，或改用本地补丁工具', 'err');
+          status('应用失败，请确认游戏镜像文件版本，或改用本地补丁工具', 'err');
         }
       } finally {
         elProg.classList.remove('on');
@@ -1061,10 +1061,10 @@
     elSlot.classList.remove('hide');
     elRes.classList.remove('on');
     saveBar(false);
-    setSlot('on', '等待 ROM/镜像',
-      mode === 'auto' ? '选择原版 ROM/镜像 后自动获取补丁' : '请同时选择原版 ROM/镜像 和补丁文件', false);
+    setSlot('on', '等待 游戏镜像文件',
+      mode === 'auto' ? '选择原版 游戏镜像文件 后自动获取补丁' : '请同时选择原版 游戏镜像文件 和补丁文件', false);
     elLog.textContent = '';
-    status('选择原版 ROM/镜像 后开始  ·  文件不会上传服务器，全部在本地完成');
+    status('选择原版 游戏镜像文件 后开始');
     refresh();
     log('已重置');
   }
@@ -1152,6 +1152,6 @@
   bind('dRom', 'fRom', 'rom', 'nRom', 'mRom');
   bind('dPat', 'fPat', 'pat', 'nPat', 'mPat');
 
-  setSlot('on', '等待 ROM/镜像', '选择原版 ROM/镜像 后自动获取补丁', false);
+  setSlot('on', '等待 游戏镜像文件', '选择原版 游戏镜像文件 后自动获取补丁', false);
   refresh();
 })();
