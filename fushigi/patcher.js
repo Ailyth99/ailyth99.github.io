@@ -27,10 +27,17 @@
 
   var DL_REPORT = 'https://dl.morrigan.cv/report';
   var ROUTE_KEYS = ['worker', 'pages', 'pi', 'gitlab'];
+  function deviceKind() {
+    var ua = navigator.userAgent || '';
+    if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
+    if (/Mobi|Android|iPhone|iPod|Windows Phone/i.test(ua)) return 'mobile';
+    if (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) >= 600) return 'tablet';
+    return 'desktop';
+  }
   function dlReport(kind, game, file, routeIdx, ok, bytes, ms, note) {
     try {
       var payload = JSON.stringify({ kind: kind, game: game || '', file: file || '',
-        route: ROUTE_KEYS[routeIdx] || 'unknown', ok: !!ok,
+        route: ROUTE_KEYS[routeIdx] || 'unknown', ok: !!ok, device: deviceKind(),
         bytes: bytes || 0, ms: Math.round(ms || 0), note: note || '' });
       var sent = false;
       if (navigator.sendBeacon) sent = navigator.sendBeacon(DL_REPORT, new Blob([payload], { type: 'text/plain' }));

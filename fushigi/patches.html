@@ -175,8 +175,12 @@
       : a.href.indexOf('github.com') >= 0 ? 'github'
       : a.href.indexOf('eilialan.github.io') >= 0 ? 'pages' : 'unknown';
     var file = decodeURIComponent(a.href.slice(a.href.lastIndexOf('/') + 1)).split('?')[0];
+    var ua = navigator.userAgent || '';
+    var device = /iPad|Tablet|PlayBook|Silk/i.test(ua) ? 'tablet'
+      : /Mobi|Android|iPhone|iPod|Windows Phone/i.test(ua) ? 'mobile'
+      : (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) >= 600) ? 'tablet' : 'desktop';
     try { navigator.sendBeacon('https://dl.morrigan.cv/report',
-      new Blob([JSON.stringify({ kind: 'manual-click', file: file, route: route, ok: true })],
+      new Blob([JSON.stringify({ kind: 'manual-click', file: file, route: route, ok: true, device: device })],
         { type: 'text/plain' })); } catch (err) {}
   });
   </script>
