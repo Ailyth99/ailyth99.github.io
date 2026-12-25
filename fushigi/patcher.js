@@ -14,6 +14,7 @@
   var PAGES = 'https://eilialan.github.io/fushigi_patcher/patches/';
   var WORKER = 'https://ms.morrigan.cv/ms/';
   var PI = 'https://patches.morrigan.cv/';
+  var VERCEL = 'https://vc.morrigan.cv/patches/';
   var GITLAB = 'https://gitlab.com/api/v4/projects/windaensland%2Ffushigi-patches/repository/files/';
   var GL_NAME = {
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko__Japan__patch.xdelta',
@@ -23,10 +24,10 @@
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta',
     'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta'
   };
-  var SRC_NAMES = ['Worker 代理', 'Pages', '树莓派', 'GitLab'];
+  var SRC_NAMES = ['Vercel', 'Worker 代理', 'Pages', '树莓派', 'GitLab'];
 
   var DL_REPORT = 'https://dl.morrigan.cv/report';
-  var ROUTE_KEYS = ['worker', 'pages', 'pi', 'gitlab'];
+  var ROUTE_KEYS = ['vercel', 'worker', 'pages', 'pi', 'gitlab'];
   function deviceKind() {
     var ua = navigator.userAgent || '';
     if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
@@ -49,7 +50,7 @@
   function cands(u) {
     var f = decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0];
     var pf = PI_NAME[f] || f;
-    return [WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf),
+    return [VERCEL + encodeURIComponent(GL_NAME[f] || f), WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf),
             GITLAB + encodeURIComponent('patches/' + (GL_NAME[f] || f)) + '/raw?ref=main'];
   }
 
@@ -636,8 +637,8 @@
                 var nxt = pickNext();
                 if (nxt.idx === idx) {
                   st.settled = true;
-                  log('四条线路都较慢，已选最快的' + routeName(idx) + '继续下载', 'warn');
-                  status('四条线路都较慢，已选最快的' + routeName(idx) + '继续下载…');
+                  log('五条线路都较慢，已选最快的' + routeName(idx) + '继续下载', 'warn');
+                  status('五条线路都较慢，已选最快的' + routeName(idx) + '继续下载…');
                 } else {
                   slowAbort = true;
                   st.settled = nxt.settled;
