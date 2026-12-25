@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>バクダン★ハンダン 攻略 - 爆弹★裁决</title>
 <style>
-@import url("https://fontsapi.zeoseven.com/2328/main/result.css");
-
 :root{
   --bg:#0d0d12; --bg2:#14141c; --panel:#1a1a24; --panel2:#20202c;
   --pink:#ff4d9d; --pink2:#ff7ab8; --gold:#f5c542;
@@ -15,28 +13,13 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
+  font-size:17px;
   background-color:#0d0d12;color:var(--text);
-  font-family:"Cheese Foam Oolong Song","Songti SC","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;
-  font-weight:normal;
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
   line-height:1.7;
-  min-height:100vh;
-}
-/* 背景：稍微倾斜 + 慢速横向滚动 */
-body::before{
-  content:"";
-  position:fixed;
-  inset:-12%;
-  z-index:-1;
-  pointer-events:none;
   background-image:url("assets/img/bg_texture.jpg");
-  background-repeat:repeat;
-  background-size:144px 2000px;
-  transform:rotate(-4deg);
-  animation:bgScrollX 20s linear infinite;
-}
-@keyframes bgScrollX{
-  from{background-position:0 0}
-  to{background-position:144px 0}
+  background-repeat:repeat;background-size:144px 2000px;
+  min-height:100vh;
 }
 a{color:var(--pink2);text-decoration:none}
 a:hover{color:var(--gold)}
@@ -46,9 +29,9 @@ a:hover{color:var(--gold)}
   display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
   padding:10px 20px;background:rgba(13,13,18,.8);border-bottom:1px solid var(--line);
 }
-.langbar .lb-label{font-size:12px;color:var(--muted);letter-spacing:1px;margin-right:2px}
+.langbar .lb-label{font-size:14px;color:var(--muted);letter-spacing:1px;margin-right:2px}
 .langbar button{
-  padding:6px 16px;font-family:inherit;font-size:12px;cursor:pointer;border-radius:20px;
+  padding:6px 16px;font-family:inherit;font-size:14px;cursor:pointer;border-radius:20px;
   background:var(--panel2);border:1px solid var(--line);color:var(--muted);transition:.2s;letter-spacing:1px;
 }
 .langbar button:hover{border-color:var(--pink2);color:var(--pink2)}
@@ -56,60 +39,65 @@ a:hover{color:var(--gold)}
 
 /* 双语文本 */
 .opt .j,.rt-step-text .j{display:block;color:var(--text)}
-.opt .c,.rt-step-text .c{display:block;color:var(--pink2);font-size:12px;margin-top:1px;line-height:1.5}
+.opt .c,.rt-step-text .c{display:block;color:var(--pink2);font-size:14px;margin-top:1px;line-height:1.5}
 body.lang-ja .opt .c,body.lang-ja .rt-step-text .c{display:none}
 body.lang-zh .opt .j,body.lang-zh .rt-step-text .j{display:none}
+/* 译文为空时回退：任何模式都显示日文原文（等手动填好译文后自动切换） */
+body.lang-zh .j.no-zh,body.lang-zh .rt-step-text .j.no-zh{display:block}
+/* 角色中文名旁的日文原名 */
+.cn-name .jpn{font-size:13px;color:var(--muted);font-weight:400;letter-spacing:0;margin-left:6px;white-space:nowrap}
+body.lang-ja .cn-name .jpn{display:none}
 
 .brandbar{
   background:#000;border-bottom:2px solid var(--pink);
   display:flex;align-items:center;justify-content:space-between;padding:8px 24px;
 }
-.brandbar .logo{font-weight:900;letter-spacing:2px;color:#fff;font-size:15px}
+.brandbar .logo{font-weight:900;letter-spacing:2px;color:#fff;font-size:17px}
 .brandbar .logo span{color:var(--pink)}
-.brandbar .back{font-size:13px;color:var(--muted);border:1px solid var(--line);padding:4px 14px;border-radius:20px}
+.brandbar .back{font-size:15px;color:var(--muted);border:1px solid var(--line);padding:4px 14px;border-radius:20px}
 .brandbar .back:hover{color:var(--pink2);border-color:var(--pink)}
 
 .hero{text-align:center;padding:36px 20px 28px;background:radial-gradient(ellipse at center,rgba(13,13,18,.5),rgba(13,13,18,.9) 80%)}
-.hero h1{font-size:clamp(24px,5vw,40px);letter-spacing:3px;color:#fff;text-shadow:0 0 20px rgba(255,77,157,.5)}
-.hero .sub{color:var(--muted);margin-top:6px;font-size:13px;letter-spacing:2px}
+.hero h1{font-size:clamp(28px,5.5vw,46px);letter-spacing:3px;color:#fff;text-shadow:0 0 20px rgba(255,77,157,.5)}
+.hero .sub{color:var(--muted);margin-top:6px;font-size:15px;letter-spacing:2px}
 
 nav{
   position:sticky;top:0;z-index:50;background:rgba(13,13,18,.94);backdrop-filter:blur(8px);
   border-top:1px solid var(--line);border-bottom:1px solid var(--pink);
 }
 nav ul{list-style:none;display:flex;justify-content:center;flex-wrap:wrap}
-nav a{display:block;padding:13px 22px;color:var(--text);font-size:14px;letter-spacing:1px;transition:.2s;border-bottom:2px solid transparent}
+nav a{display:block;padding:13px 22px;color:var(--text);font-size:16px;letter-spacing:1px;transition:.2s;border-bottom:2px solid transparent}
 nav a:hover{color:var(--pink2);border-bottom-color:var(--pink)}
 nav a.active{color:var(--pink);border-bottom-color:var(--pink)}
 
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 section{padding:40px 28px;margin:24px auto;background:rgba(13,13,18,.85);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-.sec-title{text-align:center;margin-bottom:24px;font-size:24px;letter-spacing:3px;color:#fff}
-.sec-title .en{color:var(--pink);font-size:13px;letter-spacing:6px;display:block;margin-bottom:6px}
+.sec-title{text-align:center;margin-bottom:24px;font-size:27px;letter-spacing:3px;color:#fff}
+.sec-title .en{color:var(--pink);font-size:15px;letter-spacing:6px;display:block;margin-bottom:6px}
 
 /* 进度条 */
 .progress-area{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px}
 .progress-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
-.progress-card h4{font-size:15px;color:#fff;margin-bottom:14px;letter-spacing:1px}
-.progress-card h4 .tag{font-size:11px;color:var(--pink2);margin-left:6px;font-weight:400}
+.progress-card h4{font-size:17px;color:#fff;margin-bottom:14px;letter-spacing:1px}
+.progress-card h4 .tag{font-size:13px;color:var(--pink2);margin-left:6px;font-weight:400}
 .progress-track{height:18px;background:var(--bg);border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .progress-fill{height:100%;width:0;border-radius:9px;transition:width .45s ease;background:linear-gradient(90deg,var(--pink),var(--gold))}
-.progress-num{font-size:13px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;align-items:center}
-.progress-num b{color:var(--pink2);font-size:18px}
+.progress-num{font-size:15px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.progress-num b{color:var(--pink2);font-size:20px}
 .progress-input{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
-.progress-input input{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 12px;font-size:14px;width:76px;font-family:inherit}
+.progress-input input{background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 12px;font-size:16px;width:76px;font-family:inherit}
 .progress-input input:focus{outline:none;border-color:var(--pink)}
-.progress-input label{font-size:13px;color:var(--muted)}
+.progress-input label{font-size:15px;color:var(--muted)}
 
 /* 攻略区块 */
 .guide-block{margin-bottom:26px}
-.guide-block > h3{font-size:18px;color:var(--pink);letter-spacing:1px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.guide-block > h3 .jp{font-size:12px;color:var(--muted);margin-left:8px;font-weight:400}
+.guide-block > h3{font-size:20px;color:var(--pink);letter-spacing:1px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.guide-block > h3 .jp{font-size:14px;color:var(--muted);margin-left:8px;font-weight:400}
 .chap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px}
-.chap .cht{font-size:14px;color:var(--gold);font-weight:700;margin-bottom:8px;letter-spacing:1px}
-.chap .opt{font-size:13px;color:var(--text);padding:3px 0 3px 16px;position:relative;line-height:1.65}
+.chap .cht{font-size:16px;color:var(--gold);font-weight:700;margin-bottom:8px;letter-spacing:1px}
+.chap .opt{font-size:15px;color:var(--text);padding:3px 0 3px 16px;position:relative;line-height:1.65}
 .chap .opt::before{content:"▸";position:absolute;left:0;color:var(--pink2)}
-.chap .opt .up{color:var(--gold);font-size:12px;margin-left:4px}
+.chap .opt .up{color:var(--gold);font-size:14px;margin-left:4px}
 
 /* ===== 角色路线：顶部 tab 切换 ===== */
 .rt-tabs{
@@ -119,7 +107,7 @@ section{padding:40px 28px;margin:24px auto;background:rgba(13,13,18,.85);border:
   border:1px solid var(--line);border-bottom:none;border-radius:12px 12px 0 0;
 }
 .rt-tab{
-  cursor:pointer;padding:9px 16px;font-family:inherit;font-size:13px;
+  cursor:pointer;padding:9px 16px;font-family:inherit;font-size:15px;
   color:var(--muted);background:linear-gradient(180deg,#2a2a36,#1a1a24);
   border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;
   transition:.2s;letter-spacing:1px;position:relative;
@@ -133,11 +121,11 @@ section{padding:40px 28px;margin:24px auto;background:rgba(13,13,18,.85);border:
 .rt-tab.active::after{
   content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--panel2);
 }
-.rt-tab .hi{font-size:10px;color:var(--gold);margin-left:4px}
+.rt-tab .hi{font-size:12px;color:var(--gold);margin-left:4px}
 
 /* ===== 角色路线：左右两栏 ===== */
 .rt-layout{
-  display:grid;grid-template-columns:250px 1fr;gap:0;
+  display:grid;grid-template-columns:300px 1fr;gap:0;
   border:1px solid var(--pink);border-radius:0 0 12px 12px;overflow:hidden;
   background:var(--panel);
 }
@@ -147,27 +135,27 @@ section{padding:40px 28px;margin:24px auto;background:rgba(13,13,18,.85);border:
   border-right:1px solid var(--line);padding:20px 18px;text-align:center;
 }
 .rt-portrait{
-  width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top center;
+  width:100%;aspect-ratio:1/1;object-fit:contain;object-position:center bottom;
   border:1px solid var(--pink);border-radius:10px;background:#000;display:block;
   box-shadow:0 0 22px rgba(255,77,157,.22);
 }
-.rt-name{font-size:24px;color:#fff;font-weight:800;letter-spacing:2px;margin-top:16px}
-.rt-romaji{font-size:12px;color:var(--pink2);letter-spacing:2px;margin-top:2px}
-.rt-cv{font-size:12px;color:var(--muted);margin-top:6px}
+.rt-name{font-size:27px;color:#fff;font-weight:800;letter-spacing:2px;margin-top:16px}
+.rt-romaji{font-size:14px;color:var(--pink2);letter-spacing:2px;margin-top:2px}
+.rt-cv{font-size:14px;color:var(--muted);margin-top:6px}
 .rt-cv b{color:var(--gold);font-weight:500}
-.rt-desc{font-size:12px;color:var(--muted);line-height:1.7;margin-top:12px;text-align:left}
+.rt-desc{font-size:14px;color:var(--muted);line-height:1.7;margin-top:12px;text-align:left}
 .rt-side-divider{height:1px;background:linear-gradient(90deg,transparent,var(--pink),transparent);margin:16px 0}
 .rt-menu{list-style:none;text-align:left}
 .rt-menu li{margin:2px 0}
 .rt-menu a{
   display:flex;justify-content:space-between;align-items:center;
-  padding:7px 10px;font-size:13px;color:var(--muted);border-radius:6px;transition:.2s;
+  padding:7px 10px;font-size:15px;color:var(--muted);border-radius:6px;transition:.2s;
 }
 .rt-menu a:hover{background:rgba(255,77,157,.12);color:var(--pink2)}
-.rt-menu a .pct{font-size:11px;color:var(--gold)}
+.rt-menu a .pct{font-size:13px;color:var(--gold)}
 .rt-side-btns{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .rt-side-btns button{
-  padding:8px;font-family:inherit;font-size:12px;cursor:pointer;border-radius:8px;transition:.2s;
+  padding:8px;font-family:inherit;font-size:14px;cursor:pointer;border-radius:8px;transition:.2s;
   background:var(--panel);border:1px solid var(--line);color:var(--muted);
 }
 .rt-side-btns button:hover{border-color:var(--pink2);color:var(--pink2)}
@@ -180,19 +168,19 @@ section{padding:40px 28px;margin:24px auto;background:rgba(13,13,18,.85);border:
   display:flex;justify-content:space-between;align-items:flex-end;gap:14px;
   border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px;
 }
-.rt-main-head h3{font-size:20px;color:#fff;letter-spacing:2px}
-.rt-main-head h3 span{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px;letter-spacing:1px}
-.rt-chap-progress{font-size:12px;color:var(--muted);white-space:nowrap}
-.rt-chap-progress b{color:var(--pink2);font-size:16px}
-.rt-tip{font-size:12px;color:var(--muted);margin-bottom:20px}
+.rt-main-head h3{font-size:23px;color:#fff;letter-spacing:2px}
+.rt-main-head h3 span{font-size:14px;color:var(--muted);font-weight:400;margin-left:8px;letter-spacing:1px}
+.rt-chap-progress{font-size:14px;color:var(--muted);white-space:nowrap}
+.rt-chap-progress b{color:var(--pink2);font-size:18px}
+.rt-tip{font-size:14px;color:var(--muted);margin-bottom:20px}
 .rt-chap{margin-bottom:22px;scroll-margin-top:80px}
 .rt-chap-head{
   display:flex;align-items:center;gap:10px;
-  font-size:15px;color:var(--gold);font-weight:700;letter-spacing:1px;
+  font-size:17px;color:var(--gold);font-weight:700;letter-spacing:1px;
   padding:8px 12px;background:linear-gradient(90deg,rgba(245,197,66,.12),transparent);
   border-left:3px solid var(--gold);border-radius:0 6px 6px 0;margin-bottom:6px;
 }
-.rt-chap-head .cn{font-size:12px;color:var(--muted);font-weight:400}
+.rt-chap-head .cn{font-size:14px;color:var(--muted);font-weight:400}
 .rt-step{
   display:flex;align-items:flex-start;gap:12px;
   padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;transition:.18s;
@@ -204,47 +192,25 @@ section{padding:40px 28px;margin:24px auto;background:rgba(13,13,18,.85);border:
 }
 .rt-step input:checked{background:var(--pink);border-color:var(--pink)}
 .rt-step input:checked::after{
-  content:"✓";position:absolute;inset:0;color:#fff;font-size:13px;font-weight:700;
+  content:"✓";position:absolute;inset:0;color:#fff;font-size:15px;font-weight:700;
   display:flex;align-items:center;justify-content:center;line-height:1;
 }
 .rt-step-body{flex:1}
-.rt-step-text{font-size:13.5px;color:var(--text);line-height:1.6}
-.rt-step-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.rt-step-text{font-size:15.5px;color:var(--text);line-height:1.6}
+.rt-step-sub{font-size:13px;color:var(--muted);margin-top:2px}
 .rt-step.checked .rt-step-text{color:#6a6a7c;text-decoration:line-through}
-.rt-step-pct{font-size:12px;color:var(--gold);white-space:nowrap;margin-top:2px}
+.rt-step-pct{font-size:14px;color:var(--gold);white-space:nowrap;margin-top:2px}
 .rt-step.checked .rt-step-pct{color:#5a5a6a;text-decoration:line-through}
 .rt-badend{
-  font-size:12px;color:var(--muted);margin-top:18px;padding:12px 14px;
+  font-size:14px;color:var(--muted);margin-top:18px;padding:12px 14px;
   background:rgba(0,0,0,.25);border:1px dashed var(--line);border-radius:8px;
 }
 .rt-badend b{color:var(--gold)}
 
-/* 神秘人物：解锁提示 / 剪影 / 条件 */
-.rt-mystery{
-  text-align:center;font-size:13px;color:var(--muted);letter-spacing:1px;line-height:1.9;
-  padding:11px 16px;margin-bottom:12px;
-  background:linear-gradient(90deg,transparent,rgba(245,197,66,.10),transparent);
-  border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);border-radius:6px;
-}
-.rt-mystery .q{color:var(--pink2);font-weight:800;font-size:15px}
-.rt-portrait.mystery{
-  filter:brightness(0) drop-shadow(0 0 14px rgba(245,197,66,.45));
-  border-color:var(--gold);
-}
-.rt-unlock-cond{
-  font-size:12.5px;color:var(--muted);line-height:1.9;
-  background:rgba(245,197,66,.08);border:1px dashed var(--gold);
-  border-radius:8px;padding:12px 16px;margin-bottom:18px;
-}
-.rt-unlock-cond b{color:var(--gold)}
-.common-tip{
-  font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:14px;
-  padding:10px 14px;background:rgba(245,197,66,.07);
-  border:1px solid rgba(245,197,66,.3);border-radius:8px;
-}
-.common-tip b{color:var(--gold)}
+/* 宽幅半身立绘：聚焦人物放大，只裁边缘黑底，不裁脸 */
+.rt-portrait.zoom{object-fit:cover}
 
-footer{background:rgba(13,13,18,.9);border-top:1px solid var(--line);margin-top:40px;padding:26px 20px;text-align:center;color:var(--muted);font-size:12px}
+footer{background:rgba(13,13,18,.9);border-top:1px solid var(--line);margin-top:40px;padding:26px 20px;text-align:center;color:var(--muted);font-size:14px}
 
 @media(max-width:760px){
   .rt-layout{grid-template-columns:1fr}
@@ -253,115 +219,11 @@ footer{background:rgba(13,13,18,.9);border-top:1px solid var(--line);margin-top:
   .rt-name,.rt-romaji,.rt-cv,.rt-desc{margin-top:0}
   .rt-side-divider,.rt-menu,.rt-side-btns{grid-column:1/-1}
   .rt-main{padding:18px 16px}
-  .rt-tab{padding:8px 10px;font-size:12px}
+  .rt-tab{padding:8px 10px;font-size:14px}
 }
 @media(max-width:640px){
   .progress-area{grid-template-columns:1fr}
-  nav a{padding:11px 14px;font-size:13px}
-}
-
-/* ===== 体验优化 ===== */
-section,.rt-chap,.rt-tabs,.rt-main-head,.rt-badend,.rt-mystery{scroll-margin-top:calc(var(--navh,60px) + 12px)}
-a:focus-visible,button:focus-visible,.rt-step input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.rt-step.checked .rt-step-text .j,.rt-step.checked .rt-step-text .c{color:#7c7c90}
-.chap .cht{display:flex;justify-content:space-between;align-items:baseline}
-.chap .cht .cnt{font-size:12px;color:var(--muted);font-weight:400}
-.chap .rt-step{padding:8px 4px}
-.chap .rt-step:last-child{border-bottom:none}
-.guide-block > h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
-.guide-block > h3 .jp{margin-left:0}
-.mini-btn{
-  margin-left:auto;padding:5px 12px;font-family:inherit;font-size:12px;cursor:pointer;border-radius:8px;
-  background:var(--panel);border:1px solid var(--line);color:var(--muted);transition:.2s;
-}
-.mini-btn:hover{border-color:var(--pink2);color:var(--pink2)}
-.to-top{
-  position:fixed;right:18px;bottom:18px;z-index:60;width:44px;height:44px;border-radius:50%;
-  background:var(--panel2);border:1px solid var(--pink);color:var(--pink2);
-  font-size:18px;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);
-}
-.to-top[hidden]{display:none}
-
-/* 语言切换并入吸顶导航，阅读途中随时可切 */
-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 20px}
-nav .langbar{padding:6px 12px;background:none;border-bottom:none;gap:6px}
-nav .langbar button{padding:4px 12px}
-@media(max-width:640px){
-  nav .lb-label{display:none}
-}
-/* ===== 选项字号放大 ===== */
-.rt-step{padding:12px}
-.chap .rt-step{padding:10px 4px}
-.rt-step input{width:20px;height:20px;margin-top:4px}
-.rt-step-text{font-size:17px;line-height:1.7}
-.opt .c,.rt-step-text .c{font-size:15px}
-body.lang-zh .rt-step-text .c{font-size:17px;color:var(--text);margin-top:0}
-.rt-step-pct{font-size:13px;margin-top:5px}
-.rt-chap-head,.chap .cht{font-size:17px}
-.rt-tab{font-size:14px}
-.rt-menu a{font-size:14px}
-.rt-tip,.rt-desc,.common-tip,.rt-unlock-cond,.rt-badend{font-size:14px}
-.intro-entry.solid{background:var(--pink);color:#fff;font-size:15px;padding:10px 30px;margin-top:22px}
-.intro-entry.solid:hover{background:var(--pink2)}
-/* ===== 角色路线：名字与周边文字放大 ===== */
-.rt-tab{font-size:18px;padding:11px 20px}
-.rt-tab .hi{font-size:12px}
-.rt-name{font-size:32px}
-.rt-romaji{font-size:13px}
-.rt-cv{font-size:15px}
-.rt-desc{font-size:15px}
-.rt-main-head h3{font-size:28px}
-.rt-main-head h3 span{font-size:15px}
-.rt-chap-progress{font-size:14px}
-.rt-chap-progress b{font-size:22px}
-.rt-menu a{font-size:15px;padding:9px 10px}
-.rt-menu a .pct{font-size:13px}
-.rt-side-btns button{font-size:14px;padding:10px}
-.rt-mystery{font-size:15px}
-.rt-mystery .q{font-size:17px}
-.rt-chap-head .cn{font-size:13px}
-.guide-block > h3{font-size:20px}
-.guide-block > h3 .jp{font-size:13px}
-.mini-btn{font-size:13px}
-.sec-desc{font-size:15px}
-.progress-card h4{font-size:17px}
-.progress-card h4 .tag{font-size:13px}
-.progress-num,.progress-input label{font-size:14px}
-.langbar button{font-size:13px}
-.subnav > a{font-size:15px}
-/* 介绍页人物 */
-.chara-tab .nm{font-size:15px}
-.chara-info .cname{font-size:28px}
-.chara-info .cv{font-size:15px}
-.chara-info .desc{font-size:16px}
-.chara-info .switch button{font-size:13px}
-.guide-item .t{font-size:18px}
-.guide-item .d{font-size:15px}
-@media(max-width:760px){
-  .rt-tab{font-size:16px;padding:9px 13px}
-  .rt-name{font-size:26px}
-  .rt-main-head h3{font-size:23px}
-}
-@media(max-width:640px){
-  .chara-tab .nm{font-size:13px}
-}
-/* ===== 角色路线头像：PNG 差分图只取上方 368x288 的立绘，下方表情零件裁掉 ===== */
-.rt-pbox{
-  width:100%;aspect-ratio:368/288;overflow:hidden;display:block;
-  border:1px solid var(--pink);border-radius:10px;
-  background:radial-gradient(ellipse at 50% 100%,rgba(255,77,157,.22),transparent 75%),#14141c;
-  box-shadow:0 0 22px rgba(255,77,157,.22);
-}
-.rt-pbox img{display:block;width:100%;height:auto}
-.rt-pbox.mystery{border-color:var(--gold);background:#14141c}
-.rt-pbox.mystery img{filter:brightness(0) drop-shadow(0 0 10px rgba(245,197,66,.6))}
-@media(max-width:760px){
-  .rt-pbox{grid-row:1/6;align-self:start}
-}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  body{animation:none}
-  *{transition:none!important}
+  nav a{padding:11px 14px;font-size:15px}
 }
 </style>
 </head>
@@ -369,7 +231,7 @@ body.lang-zh .rt-step-text .c{font-size:17px;color:var(--text);margin-top:0}
 
 <div class="brandbar">
   <div class="logo">不思议<span>汉化组</span> <span style="font-weight:400;color:var(--muted)">│</span> バクダン★ハンダン 攻略</div>
-  <a class="back" href="index.html#intro">游戏介绍 →</a>
+  <a class="back" href="index.html">← 返回首页</a>
 </div>
 
 <div class="hero">
@@ -383,15 +245,14 @@ body.lang-zh .rt-step-text .c{font-size:17px;color:var(--text);margin-top:0}
     <li><a href="#common" data-nav="common">共通路线</a></li>
     <li><a href="#routes" data-nav="routes">角色路线</a></li>
   </ul>
-  <div class="langbar">
-    <span class="lb-label">显示语言</span>
-    <button type="button" data-lang="zh" class="active" onclick="setLang('zh')">中文</button>
-    <button type="button" data-lang="both" onclick="setLang('both')">中日对照</button>
-    <button type="button" data-lang="ja" onclick="setLang('ja')">日文</button>
-  </div>
 </nav>
 
-<button type="button" class="to-top" id="toTop" aria-label="回到顶部" title="回到顶部" hidden>↑</button>
+<div class="langbar">
+  <span class="lb-label">显示语言</span>
+  <button type="button" data-lang="both" class="active" onclick="setLang('both')">中日对照</button>
+  <button type="button" data-lang="ja" onclick="setLang('ja')">日文</button>
+  <button type="button" data-lang="zh" onclick="setLang('zh')">中文</button>
+</div>
 
 <main class="wrap">
 
@@ -419,11 +280,8 @@ body.lang-zh .rt-step-text .c{font-size:17px;color:var(--text);margin-top:0}
   <!-- 共通路线 -->
   <section id="common">
     <div class="sec-title"><span class="en">COMMON ROUTE</span>共通路线</div>
-    <div class="common-tip">
-      <b>隐藏人物解锁提示：</b>序幕内容需<b>第 2 周目以后</b>才会发生；在 1~3 章把某位神秘人物的好感度刷到<b>全场最高</b>，才会在 3 章末自动进入其路线。（完成任意一条角色路线后，攻略页才会显示这位隐藏人物的入口。）
-    </div>
     <div class="guide-block">
-      <h3>序幕 〜 3章<span class="jp">选项后标注的角色好感度上升</span><button type="button" class="mini-btn" onclick="resetCommon()">清空勾选（新周目）</button></h3>
+      <h3>序幕 〜 3章<span class="jp">选项后标注的角色好感度上升</span></h3>
       <div id="commonGuide"></div>
     </div>
   </section>
@@ -433,7 +291,6 @@ body.lang-zh .rt-step-text .c{font-size:17px;color:var(--text);margin-top:0}
     <div class="sec-title"><span class="en">CHARACTER ROUTE</span>角色路线</div>
 
     <!-- 角色 tab -->
-    <div class="rt-mystery" id="rtMystery">✦ 除上述攻略对象外，本作还有 <span class="q">一位隐藏攻略人物</span>。<br>当你在下方<b>标记完成任意一条角色路线</b>后，这位神秘人物的攻略入口才会显现。ta 是谁，先留个悬念…… ✦</div>
     <div class="rt-tabs" id="rtTabs"></div>
 
     <!-- 左右两栏 -->
@@ -451,176 +308,196 @@ body.lang-zh .rt-step-text .c{font-size:17px;color:var(--text);margin-top:0}
 
 <script>
 /* ================= 中文翻译字典（日文原文 → 中文）=================
-   预留中日双语结构：新增选项只需在此补一条映射即可自动显示中文。
-   角色名保留日文汉字（中文玩家易辨识），好感度标注 ↑ 保留。
+   中文译文来源：游戏脚本汉化库（story/judge）+ 少量补译；可随时在此微调。
+   用法：把译文填到对应 key 的引号里；留空时「中日对照 / 中文」模式只显示日文原文。
+   新增选项也只需在此补一条映射即可。
 ==================================================================== */
 const CN_MAP = {
   // —— 共通路线：序幕 ——
-  "「知ってるの？」（-）":"「你知道吗？」（—）",
-  "「もらい物です」（？？？↑）":"「是别人送的」（？？？↑）",
+  "「知ってるの？」（-）":"您认识它吗？",
+  "「もらい物です」（魅神真↑）":"这是别人送的",
   // —— 共通路线：1章 ——
-  "分支：昴流・永遠・航大とパネルを調べる ／ 歩・流星・君麻呂と彫像を調べる":"分支：与昴流·永远·航大调查面板 ／ 与步·流星·君麻吕调查雕像",
-  "「尻尾だと思う」（調辺歩↑）":"「我觉得是尾巴」（调边步↑）",
-  "「己が宿命に目覚め」（-）":"「觉醒于自己的宿命」（—）",
-  "「何かが分かるかも」（若狭永遠↑）":"「也许能明白些什么」（若狭永远↑）",
-  "「芽御師さんに賭ける」（芽御師航大↑）":"「赌在芽御师身上」（芽御师航大↑）",
-  "「手を取る」（卜部君麻呂↑）":"「牵起手」（卜部君麻吕↑）",
-  "分支：昴流・君麻呂と一緒に彫像を調べる ／ 歩・航大と一緒に床を調べる ／ 流星・永遠と一緒にふすまを調べる":"分支：与昴流·君麻吕调查雕像 ／ 与步·航大调查地板 ／ 与流星·永远调查纸门",
-  "「なんでこんな無茶を！？」（御手洗流星↑）":"「为什么这么乱来！？」（御手洗流星↑）",
-  "「材質が違う」（-）":"「材质不一样」（—）",
-  "「喝を入れる」（士道昴流↑）":"「训斥一顿」（士道昴流↑）",
-  "「喝を入れる」（-）":"「训斥一顿」（—）",
-  "※ブレイクタイム：选择任一角色 → 好感度UP":"※休息时段：任选一位角色 → 好感度上升",
+  "分支：昴流・永遠・航大とパネルを調べる ／ 歩・流星・君麻呂と彫像を調べる":"和昴流、永远、航大一起调查面板 ／ 和歩、流星、君麻吕一起调查雕像",
+  "「尻尾だと思う」（調辺歩↑）":"我觉得是尾巴",
+  "「己が宿命に目覚め」（-）":"觉醒汝之宿命",
+  "「何かが分かるかも」（若狭永遠↑）":"说不定能知道些什么",
+  "「芽御師さんに賭ける」（芽御師航大↑）":"把希望押在芽御师先生身上",
+  "「手を取る」（卜部君麻呂↑）":"握住他的手",
+  "分支：昴流・君麻呂と一緒に彫像を調べる ／ 歩・航大と一緒に床を調べる ／ 流星・永遠と一緒にふすまを調べる":"和昴流、君麻吕一起调查雕像 ／ 和歩、航大一起调查地面 ／ 和流星、永远一起调查拉门",
+  "「なんでこんな無茶を！？」（御手洗流星↑）":"为什么要这么乱来！？",
+  "「材質が違う」（-）":"材质不同",
+  "「喝を入れる」（士道昴流↑）":"大声斥责他",
+  "「喝を入れる」（-）":"大声斥责他",
+  "※ブレイクタイム：选择任一角色 → 好感度UP":"※休息时段：任选一名角色 → 好感度UP",
   // —— 共通路线：2章 ——
-  "分支：グー ／ チョキ ／ パー":"分支：石头 ／ 剪刀 ／ 布",
-  "私もそう思う（士道昴流↑）":"我也这么想（士道昴流↑）",
-  "分かりました！（芽御師航大↑）":"明白了！（芽御师航大↑）",
-  "気をつかってくれた？（調辺歩↑）":"是照顾我吗？（调边步↑）",
-  "「卜部さん、大丈夫ですか？」（卜部君麻呂↑）":"「卜部先生，你没事吧？」（卜部君麻吕↑）",
+  "分支：グー ／ チョキ ／ パー":"石头 ／ 剪刀 ／ 布",
+  "私もそう思う（士道昴流↑）":"我也这么想",
+  "分かりました！（芽御師航大↑）":"我明白了！",
+  "気をつかってくれた？（調辺歩↑）":"是在替我着想？",
+  "「卜部さん、大丈夫ですか？」（卜部君麻呂↑）":"卜部先生，你没事吧？",
   "どちらでも可（-）":"都可以（—）",
-  "「頑張ってと言う」（若狭永遠↑）":"「说句加油吧」（若狭永远↑）",
-  "「ハートのQ」（-）":"「红桃Q」（—）",
-  "「何してたんですか？」（-）":"「你在做什么？」（—）",
-  "※隐藏人物好感度最高时：「逃げない」（？？？↑）":"※隐藏人物好感度最高时：「不逃走」（？？？↑）",
-  "「怪我は大丈夫ですか？」（御手洗流星↑）":"「伤势不要紧吗？」（御手洗流星↑）",
-  "※ブレイクタイム：选择角色 → 好感度UP":"※休息时段：选择角色 → 好感度上升",
+  "「頑張ってと言う」（若狭永遠↑）":"给他加油",
+  "「ハートのQ」（-）":"红心Q",
+  "「何してたんですか？」（-）":"你刚才在做什么？",
+  "※魅神真好感度最高时：「逃げない」（魅神真↑）":"我不会逃",
+  "「怪我は大丈夫ですか？」（御手洗流星↑）":"你的伤怎么样了？",
+  "※ブレイクタイム：选择角色 → 好感度UP":"※休息时段：选择角色 → 好感度UP",
   // —— 共通路线：3章 ——
-  "分支：昴流・航大ペア ／ 歩・永遠ペア ／ 流星・君麻呂ペア":"分支：昴流·航大组队 ／ 步·永远组队 ／ 流星·君麻吕组队",
-  "※隐藏人物好感度最高时：「ちょっと待って」（？？？↑）":"※隐藏人物好感度最高时：「等一下」（？？？↑）",
-  "ゲームオーバーになるよ？（芽御師航大↑）":"会游戏结束哦？（芽御师航大↑）",
-  "若狭くん、こっちに！（若狭永遠↑）":"若狭，到这边来！（若狭永远↑）",
-  "卜部さん、行きましょう！（御手洗流星↑）":"卜部先生，我们走吧！（御手洗流星↑）",
-  "「喝を入れる」（調辺歩↑）":"「训斥一顿」（调边步↑）",
-  "「何か言いたいのかな？」（-）":"「有什么想说的吗？」（—）",
-  "「七つの大罪」（-）":"「七宗罪」（—）",
-  "「分かりました！」（士道昴流↑）":"「明白了！」（士道昴流↑）",
-  "「全ての罪」（-）":"「所有的罪」（—）",
+  "分支：昴流・航大ペア ／ 歩・永遠ペア ／ 流星・君麻呂ペア":"昴流、航大组 ／ 歩、永远组 ／ 流星、君麻吕组",
+  "※魅神真好感度最高时：「ちょっと待って」（魅神真↑）":"等一下",
+  "ゲームオーバーになるよ？（芽御師航大↑）":"游戏要结束了哦！",
+  "若狭くん、こっちに！（若狭永遠↑）":"若狭，到这边来！",
+  "卜部さん、行きましょう！（御手洗流星↑）":"卜部先生，我们走吧！",
+  "「喝を入れる」（調辺歩↑）":"大声斥责他",
+  "「何か言いたいのかな？」（-）":"有话想说吗？",
+  "「七つの大罪」（-）":"七宗罪",
+  "「分かりました！」（士道昴流↑）":"我明白了！",
+  "「全ての罪」（-）":"所有的罪",
   "※ブレイクタイム：好感度最高角色的剧情自动发生 → 进入其路线":"※休息时段：好感度最高角色的剧情自动发生 → 进入其路线",
   // —— 角色路线：士道昴流 ——
-  "士道さんの誘いを受ける":"接受士道的邀请",
-  "【PW】が気になる":"在意【PW】",
+  "士道さんの誘いを受ける":"接受士道先生的邀请",
+  "【PW】が気になる":"我有点在意【PW】",
   "卜部さんはそんな人じゃない":"卜部先生不是那种人",
   "MOON":"MOON",
   "同時に攻撃":"同时攻击",
   "……信じる！":"……我相信你！",
-  "喝を入れる":"训斥一顿",
-  "案外好きですよ":"意外地喜欢呢",
-  "一度に全部載せるとか？":"一次性全放上去？",
-  "1匹200円くらいかな？":"一只大概200日元？",
-  "売買テクニック":"买卖技巧",
-  "ぬいぐるみ":"玩偶",
-  "話しても大丈夫？":"可以说话吗？",
+  "喝を入れる":"大声斥责他",
+  "案外好きですよ":"其实还挺喜欢的",
+  "一度に全部載せるとか？":"要不一次全放上去？",
+  "1匹200円くらいかな？":"一条两百日元左右？",
+  "売買テクニック":"会不会做买卖",
+  "ぬいぐるみ":"毛绒玩具",
+  "話しても大丈夫？":"说出来没关系吗？",
   "とりあえず様子を見る":"先看看情况",
-  "クリアのためです":"为了通关",
-  "御手洗さんがいれば！":"有御手洗先生在就好了！",
-  "命にかえてもだなんて":"说什么不惜付出生命",
-  "仲間を信頼して！":"相信同伴！",
-  "昴流さんと一緒なら":"和昴流在一起的话",
+  "クリアのためです":"为了通关啊",
+  "御手洗さんがいれば！":"要是御手洗先生在就好了！",
+  "命にかえてもだなんて":"怎么能说拼上这条命……",
+  "仲間を信頼して！":"相信同伴吧！",
+  "昴流さんと一緒なら":"有昴流先生在的话",
   "忍者スキップ":"忍者跳过",
   // —— 角色路线：若狭永遠 ——
-  "歌上手いんだね":"歌唱得真好呢",
-  "頼りにさせてね":"让我依靠你吧",
+  "歌上手いんだね":"你唱歌真好听",
+  "頼りにさせてね":"那就靠你啦",
   "一緒に決めようよ":"一起决定吧",
   "レストラン":"餐厅",
-  "何があったの？":"发生什么事了？",
-  "大人だね":"真成熟呢",
-  "恥ずかしいな":"好难为情",
-  "もう一つ":"再来一个",
+  "何があったの？":"刚才发生什么事了？",
+  "大人だね":"你真成熟啊",
+  "恥ずかしいな":"有点不好意思呢",
+  "もう一つ":"另一处",
   "ちょっと待って":"等一下",
-  "楽しもうよ！":"好好享受吧！",
-  "ふたりなら怖くない":"两个人的话就不怕",
-  "素敵だよ":"很棒哦",
+  "楽しもうよ！":"痛痛快快地唱吧！",
+  "ふたりなら怖くない":"两个人一起就不怕",
+  "素敵だよ":"你真帅",
   // —— 角色路线：芽御師航大 ——
   "ごめんね、若狭くん":"对不起，若狭",
-  "本当にありがとう":"真的谢谢你",
-  "そうさせてもらうね":"那我就这么做啦",
-  "なぜ引きこもったの？":"为什么闭门不出？",
-  "ありがとう":"谢谢",
-  "目の前の壁":"眼前的墙",
-  "ちょっと怖いな":"有点可怕呢",
+  "本当にありがとう":"真的很感谢你",
+  "そうさせてもらうね":"那我就睡会儿啦",
+  "なぜ引きこもったの？":"为什么把自己关在家里？",
+  "ありがとう":"谢谢您",
+  "目の前の壁":"眼前这面墙",
+  "ちょっと怖いな":"我有点害怕",
   "気を付けてね":"小心点哦",
-  "あなたで良かった":"是你就好了",
-  "今のは一体？":"刚才那到底是怎么回事？",
+  "あなたで良かった":"幸好是你",
+  "今のは一体？":"刚才那是什么？",
   "血文字":"血字",
-  "うん、そうだね！":"嗯，是啊！",
+  "うん、そうだね！":"嗯，好啊！",
   // —— 角色路线：調辺歩 ——
-  "一緒に行きます":"一起去",
-  "良く知らないの？":"不太清楚吗？",
-  "親子なら大丈夫":"是亲子就没问题",
-  "回り込む":"绕到后面",
-  "恥ずかしいです":"很不好意思",
+  "一緒に行きます":"我跟您一起去",
+  "良く知らないの？":"您不太了解她吗？",
+  "親子なら大丈夫":"你们是父女，没问题的",
+  "回り込む":"绕到他身后",
+  "恥ずかしいです":"有点不好意思",
   "同士討ち":"自相残杀",
-  "色々知れて良かった":"知道了很多真好",
-  "抱き締めてあげて":"抱紧他吧",
-  "『すまん』は禁止":"禁止说『抱歉』",
-  "別の意味":"别的意思",
-  "私も行きます！":"我也去！",
-  "関係……ないよ":"关系……没有啦",
-  "届くけど…・・・":"虽然传得到……",
-  "ワルドブーに会おう":"去见瓦尔多维吧",
+  "色々知れて良かった":"很高兴能多了解您一些",
+  "抱き締めてあげて":"抱抱她吧",
+  "『すまん』は禁止":"不许说『对不住』",
+  "別の意味":"别的含义",
+  "私も行きます！":"我也要去！",
+  "関係……ないよ":"又有……什么关系",
+  "届くけど…・・・":"够是够得着……",
+  "ワルドブーに会おう":"去见恶坏噗吧",
   // —— 角色路线：卜部君麻呂 ——
-  "なんで憎んでるの？":"为什么憎恨呢？",
-  "薄汚くなんてない":"才没有那么肮脏",
-  "それがワルドブー？":"那就是瓦尔多维？",
+  "なんで憎んでるの？":"为什么恨他？",
+  "薄汚くなんてない":"您一点也不肮脏",
+  "それがワルドブー？":"那个人就是恶坏噗？",
   "私も一緒に行く":"我也一起去",
   "恋愛運":"恋爱运",
-  "うれしいな":"好开心",
-  "ここにいれば安全":"待在这里就安全",
-  "うれしいけど……":"虽然开心……",
-  "足をかける":"绊住脚",
-  "一回転":"转一圈",
+  "うれしいな":"好开心啊",
+  "ここにいれば安全":"待在这里更安全",
+  "うれしいけど……":"我很高兴，可是……",
+  "足をかける":"伸脚绊他",
+  "一回転":"一圈",
   // —— 角色路线：御手洗流星 ——
-  "手当てに残る":"留下来照料",
-  "おかあさん、って":"叫一声『妈妈』",
-  "そんなことより心配":"比起那个更担心",
-  "本当に大丈夫？":"真的没问题吗？",
+  "手当てに残る":"留下来帮他处理伤口",
+  "おかあさん、って":"你喊了声妈妈",
+  "そんなことより心配":"比起这个，我更担心他",
+  "本当に大丈夫？":"真的没事吗？",
   "絶対にダメです":"绝对不行",
-  "参加者を助ける":"帮助参加者",
+  "参加者を助ける":"救助参与者",
   "短期にならないで！":"别这么短命啊！",
-  "昨日クリアした":"昨天通关了",
-  "ムリしないで！":"别勉强！",
-  "【E】が気になる":"在意【E】",
-  "他の【E】を目指そう":"以其他【E】为目标吧",
-  "通り抜け際":"穿过的瞬间",
-  "私もドキドキする":"我也心动不已",
-  "気持ちを抑える":"压抑住心情",
-  "ガマンしないで！":"别忍耐了！",
-  "人質を解放した":"解放了人质",
-  // —— 角色路线：魅神真（隐藏）——
-  "みんななら大丈夫":"有大家在就没问题",
-  "選べない":"无法选择",
-  "それはできないよ":"那做不到啊",
-  "気になる":"很在意",
-  "やっぱり間違ってる":"果然是错的",
-  "その場に残る":"留在原地",
-  "やめたい":"想要停下",
+  "昨日クリアした":"昨天通关的",
+  "ムリしないで！":"别逞强！",
+  "【E】が気になる":"我有点在意【E】",
+  "他の【E】を目指そう":"去别的【E】吧",
+  "通り抜け際":"掠过时",
+  "私もドキドキする":"我的心也怦怦直跳！",
+  "気持ちを抑える":"压下情绪",
+  "ガマンしないで！":"别再硬撑了！",
+  "人質を解放した":"救出了人质",
+  // —— 角色路线：魅神真 ——
+  "みんななら大丈夫":"大家一定没问题的",
+  "選べない":"我选不了",
+  "それはできないよ":"我做不到",
+  "気になる":"有点好奇",
+  "やっぱり間違ってる":"还是觉得这样不对",
+  "その場に残る":"留下来",
+  "やめたい":"想收手",
 };
 
-// 双语渲染：日文原文 + 中文译文（无译文时只显示原文）
+// 双语渲染：日文原文 + 中文译文（译文留空/未填时只显示日文原文）
 function bi(ja){
   const zh = CN_MAP[ja];
   return zh
     ? `<span class="j">${ja}</span><span class="c">${zh}</span>`
-    : ja;   // 暂无译文：直接显示原文（任何语言模式下都可见）
+    : `<span class="j no-zh">${ja}</span>`;
 }
 
+// 已确认的中文角色译名（日文原名仍作为数据 key，保证本机进度记录不丢失）
+const CN_NAME = {
+  "若狭永遠":"若狭永远",
+  "芽御師航大":"芽御师航大",
+  "調辺歩":"调边歩",
+};
+function nameZh(r){ return CN_NAME[r.name] || r.name; }
+// 角色名按语言模式渲染（魅神真与其他角色同样显示姓名）
+function nameHtml(r){
+  const ja = r.name, zh = nameZh(r);
+  if(curLang === 'ja') return ja;
+  if(curLang === 'zh' || zh === ja) return zh;
+  return `<span class="cn-name">${zh}<span class="jpn">${ja}</span></span>`;
+}
+function namePlain(r){ return curLang==='ja' ? r.name : nameZh(r); }
+
 // 语言切换
-let curLang = localStorage.getItem('bh_lang_v2') || 'zh';
-function setLang(l, remember = true){
+let curLang = localStorage.getItem('bh_lang') || 'both';
+function setLang(l){
   curLang = l;
   document.body.classList.remove('lang-ja','lang-zh');
   if(l==='ja') document.body.classList.add('lang-ja');
   if(l==='zh') document.body.classList.add('lang-zh');
-  if(remember) localStorage.setItem('bh_lang_v2', l);
+  localStorage.setItem('bh_lang', l);
   document.querySelectorAll('.langbar button').forEach(b=>b.classList.toggle('active', b.dataset.lang===l));
+  // 角色名随语言切换即时刷新（初始加载时 rtMain 为空，跳过）
+  const rtMainEl = document.getElementById('rtMain');
+  if(rtMainEl && rtMainEl.innerHTML.trim()) renderRoute();
 }
-setLang(curLang, false);
+setLang(curLang);
 
 /* ================= 攻略数据 ================= */
 const commonGuide = [
   {ch:"序幕（2周目以后）", opts:[
     "「知ってるの？」（-）",
-    "「もらい物です」（？？？↑）",
+    "「もらい物です」（魅神真↑）",
   ]},
   {ch:"1章", opts:[
     "分支：昴流・永遠・航大とパネルを調べる ／ 歩・流星・君麻呂と彫像を調べる",
@@ -647,13 +524,13 @@ const commonGuide = [
     "「ハートのQ」（-）",
     "「喝を入れる」（-）",
     "「何してたんですか？」（-）",
-    "※隐藏人物好感度最高时：「逃げない」（？？？↑）",
+    "※魅神真好感度最高时：「逃げない」（魅神真↑）",
     "「怪我は大丈夫ですか？」（御手洗流星↑）",
     "※ブレイクタイム：选择角色 → 好感度UP",
   ]},
   {ch:"3章", opts:[
     "分支：昴流・航大ペア ／ 歩・永遠ペア ／ 流星・君麻呂ペア",
-    "※隐藏人物好感度最高时：「ちょっと待って」（？？？↑）",
+    "※魅神真好感度最高时：「ちょっと待って」（魅神真↑）",
     "ゲームオーバーになるよ？（芽御師航大↑）",
     "若狭くん、こっちに！（若狭永遠↑）",
     "卜部さん、行きましょう！（御手洗流星↑）",
@@ -669,49 +546,49 @@ const commonGuide = [
 
 const routes = [
   {name:"士道昴流", romaji:"SHIDOU SUBARU", cv:"鈴村健一", hidden:false,
-   bust:"img_001_id4.png", body:"img_025_id130.jpg", desc:"负责开园活动的警察，理性且严守规则。", chs:[
+   bust:"img_001_id4.jpg", body:"img_025_id130.jpg", desc:"负责开幕活动安保的警部补，冷酷追求完美、自尊心极高的精英官僚，与凭直觉行动的玩家水火不容。", chs:[
     {ch:4, opts:["士道さんの誘いを受ける","【PW】が気になる","卜部さんはそんな人じゃない","MOON","同時に攻撃","……信じる！","喝を入れる"]},
     {ch:5, opts:["喝を入れる","案外好きですよ","一度に全部載せるとか？","1匹200円くらいかな？","売買テクニック","ぬいぐるみ","話しても大丈夫？","喝を入れる"]},
     {ch:6, opts:["とりあえず様子を見る","クリアのためです","御手洗さんがいれば！","喝を入れる","命にかえてもだなんて"]},
     {ch:7, opts:["仲間を信頼して！","昴流さんと一緒なら","忍者スキップ","喝を入れる"]},
   ]},
   {name:"若狭永遠", romaji:"WAKASA TOWA", cv:"梶裕貴", hidden:false,
-   bust:"img_002_id7.png", body:"img_026_id152.jpg", desc:"人气男子偶像组合成员，实际却胆小爱哭。", chs:[
+   bust:"img_002_id7.jpg", body:"img_026_id152.jpg", desc:"「少年时代Jr.」的当红偶像「永远」，阳光爽朗又带点小恶魔，胆小爱哭、总嚷嚷着想回家。", chs:[
     {ch:4, opts:["歌上手いんだね","頼りにさせてね","一緒に決めようよ"]},
     {ch:5, opts:["レストラン","喝を入れる","何があったの？","大人だね"]},
     {ch:6, opts:["恥ずかしいな","もう一つ","ちょっと待って","喝を入れる","楽しもうよ！"]},
     {ch:7, opts:["ふたりなら怖くない","素敵だよ","喝を入れる"]},
   ]},
   {name:"芽御師航大", romaji:"MEOSHI KOUTA", cv:"森田成一", hidden:false,
-   bust:"img_003_id10.png", body:"img_027_id171.jpg", desc:"不善社交的宅男，网名「阿瑞斯」，游戏达人。", chs:[
+   bust:"img_003_id10.jpg", body:"img_027_id171.jpg", desc:"阴郁自卑的格斗游戏高手「格斗神」，头脑灵活但体力极差，为了限定 DLC 任务来到乐园。", chs:[
     {ch:4, opts:["ごめんね、若狭くん","本当にありがとう","そうさせてもらうね"]},
     {ch:5, opts:["なぜ引きこもったの？","ありがとう","目の前の壁","ちょっと怖いな"]},
     {ch:6, opts:["喝を入れる","気を付けてね"]},
     {ch:7, opts:["喝を入れる","あなたで良かった","今のは一体？","血文字","うん、そうだね！","喝を入れる"]},
   ]},
   {name:"調辺歩", romaji:"SHIRABE AYUMU", cv:"成田剣", hidden:false,
-   bust:"img_004_id13.png", body:"img_028_id188.jpg", desc:"自由记者，总叼着零食，追寻真相。", chs:[
+   bust:"img_004_id13.jpg", body:"img_028_id188.jpg", desc:"板着臭脸的自由撰稿人，为追查真相而行动，信奉「礼尚往来」，嘴里总叼着棒状巧克力。", chs:[
     {ch:4, opts:["一緒に行きます","良く知らないの？","親子なら大丈夫","喝を入れる","回り込む"]},
     {ch:5, opts:["恥ずかしいです","同士討ち","色々知れて良かった","抱き締めてあげて"]},
     {ch:6, opts:["『すまん』は禁止","別の意味","私も行きます！","喝を入れる","関係……ないよ"]},
     {ch:7, opts:["届くけど…・・・","ワルドブーに会おう","喝を入れる"]},
   ]},
   {name:"卜部君麻呂", romaji:"URABE KIMIMARO", cv:"諏訪部順一", hidden:false,
-   bust:"img_005_id16.png", body:"img_029_id207.jpg", desc:"温柔的占卜师，外表奇特但性格沉稳。", chs:[
+   bust:"img_005_id16.jpg", body:"img_029_id207.jpg", desc:"人气水晶占卜师「新宿之兄」，温和沉稳，靠占卜决定每天的行动，是众人的主心骨。", chs:[
     {ch:4, opts:["なんで憎んでるの？","薄汚くなんてない","それがワルドブー？","ありがとう","私も一緒に行く","喝を入れる"]},
     {ch:5, opts:["恋愛運","うれしいな","ここにいれば安全","うれしいけど……"]},
     {ch:6, opts:["足をかける"]},
     {ch:7, opts:["喝を入れる","喝を入れる","喝を入れる","一回転"]},
   ]},
   {name:"御手洗流星", romaji:"MITARASHI RYUUSEI", cv:"日野聡", hidden:false,
-   bust:"img_006_id19.png", body:"img_030_id226.jpg", desc:"银座头牌牛郎（艺名尤利西斯），容易冲动。", chs:[
+   bust:"img_006_id19.jpg", body:"img_030_id226.jpg", desc:"银座头牌牛郎，脾气暴躁却是个超级游乐园迷，讨厌隐瞒、有话直说。", chs:[
     {ch:4, opts:["手当てに残る","おかあさん、って","そんなことより心配"]},
     {ch:5, opts:["本当に大丈夫？","喝を入れる","絶対にダメです","参加者を助ける","短期にならないで！","昨日クリアした","ちょっと怖いな"]},
     {ch:6, opts:["ムリしないで！","【E】が気になる","他の【E】を目指そう","通り抜け際","私もドキドキする","気持ちを抑える"]},
     {ch:7, opts:["ガマンしないで！","人質を解放した","喝を入れる"]},
   ]},
   {name:"魅神真", romaji:"MIKAMI MAKOTO", cv:"鈴木千尋", hidden:true,
-   bust:"img_007_id22.png", body:"img_031_id243.jpg", desc:"开朗有趣的大学生，身上透着神秘气息（隐藏路线）。", chs:[
+   bust:"img_007_id22.jpg", body:"img_031_id243.jpg", desc:"开朗滑稽的大学生，原本扮演吉祥物「KANE DE BOO」，救出后加入同伴，总带着看热闹的心态。", chs:[
     {ch:4, opts:["みんななら大丈夫","選べない"]},
     {ch:5, opts:["喝を入れる","それはできないよ"]},
     {ch:6, opts:["気になる","やっぱり間違ってる","喝を入れる","その場に残る"]},
@@ -720,55 +597,29 @@ const routes = [
 ];
 
 /* ================= 渲染共通路线 ================= */
-// 可勾选，勾选状态保存到本机；每周目重新走共通线时用「清空勾选」
-let commonState = [];
-try { commonState = JSON.parse(localStorage.getItem('bh_common_state') || '[]'); } catch(e){ commonState = []; }
-function commonCount(ci){ return commonState.filter(k=>k.startsWith(ci+'-')).length; }
-function renderCommon(){
-  document.getElementById('commonGuide').innerHTML = commonGuide.map((sec,ci)=>{
-    const steps = sec.opts.map((o,oi)=>{
-      const key = ci+'-'+oi, checked = commonState.includes(key);
-      return `<label class="rt-step ${checked?'checked':''}">
-        <input type="checkbox" ${checked?'checked':''} onchange="toggleCommon('${key}',this)">
-        <span class="rt-step-body"><span class="rt-step-text">${bi(o)}</span></span>
-      </label>`;
-    }).join('');
-    return `<div class="chap"><div class="cht">${sec.ch}<span class="cnt" id="commonCnt${ci}">${commonCount(ci)}/${sec.opts.length}</span></div>${steps}</div>`;
-  }).join('');
-}
-function toggleCommon(key, box){
-  const pos = commonState.indexOf(key);
-  if(box.checked && pos<0) commonState.push(key);
-  if(!box.checked && pos>=0) commonState.splice(pos,1);
-  localStorage.setItem('bh_common_state', JSON.stringify(commonState));
-  box.closest('.rt-step').classList.toggle('checked', box.checked);
-  const ci = +key.split('-')[0];
-  document.getElementById('commonCnt'+ci).textContent = commonCount(ci) + '/' + commonGuide[ci].opts.length;
-}
-function resetCommon(){
-  if(!commonState.length) return;
-  if(!confirm('清空共通路线的全部勾选？')) return;
-  commonState = [];
-  localStorage.setItem('bh_common_state', '[]');
-  renderCommon();
-}
-renderCommon();
+(function(){
+  const cg = document.getElementById('commonGuide');
+  commonGuide.forEach(sec=>{
+    const div = document.createElement('div');
+    div.className = 'chap';
+    div.innerHTML = `<div class="cht">${sec.ch}</div>` +
+      sec.opts.map(o=>`<div class="opt">${bi(o)}</div>`).join('');
+    cg.appendChild(div);
+  });
+})();
 
 /* ================= 角色路线：tab + 立绘栏 + 勾选流程 ================= */
-let doneArr = [];
-try { doneArr = JSON.parse(localStorage.getItem('bh_route_done') || '[]'); } catch(e){ doneArr = []; }
-const doneSet = new Set(doneArr);       // 已通关角色
+const doneSet = new Set(JSON.parse(localStorage.getItem('bh_route_done') || '[]'));       // 已通关角色
 // 各角色已勾选的选项索引：{ "士道昴流": [0,3,7], ... }
 let stepState = {};
 try { stepState = JSON.parse(localStorage.getItem('bh_step_state') || '{}'); } catch(e){ stepState = {}; }
-let activeRoute = parseInt(localStorage.getItem('bh_active_route'), 10) || 0;   // 记住上次查看的角色
+let activeRoute = 0;
 
 const tabsEl    = document.getElementById('rtTabs');
 const sideEl    = document.getElementById('rtSide');
 const mainEl    = document.getElementById('rtMain');
-const mysteryEl = document.getElementById('rtMystery');
 
-// 隐藏人物是否已解锁：标记完成任意一条（普通）角色路线
+// 魅神真路线是否出现：标记完成任意一条角色路线
 function isHiddenUnlocked(){ return doneSet.size > 0; }
 
 // 计算某角色选项总数
@@ -779,24 +630,25 @@ function doneSteps(r, name){
   return arr.filter(i=>i>=0 && i<totalSteps(r)).length;
 }
 
-// 渲染 tab（隐藏人物未解锁时不出现在 tab 栏）
+// 渲染 tab（完成任意一条角色路线后，魅神真路线与其他角色一样出现）
 function renderTabs(){
   const unlocked = isHiddenUnlocked();
   tabsEl.innerHTML = routes.map((r,i)=>{
-    if(r.hidden && !unlocked) return '';                 // 未解锁：完全不出现
+    if(r.hidden && !unlocked) return '';                 // 未完成任何路线前不出现
     const done = doneSet.has(r.name);
-    const label = r.hidden ? '？？？' : r.name;
-    return `<button type="button" class="rt-tab ${i===activeRoute?'active':''}" aria-pressed="${i===activeRoute}" onclick="selectRoute(${i})">
-      ${label}${r.hidden?'<span class="hi">隐藏</span>':''}${done?'<span class="hi">✓</span>':''}
-    </button>`;
+    const label = namePlain(r);
+    return `<div class="rt-tab ${i===activeRoute?'active':''}" onclick="selectRoute(${i})">
+      ${label}${done?'<span class="hi">✓</span>':''}
+    </div>`;
   }).join('');
-  // 已解锁后，神秘提示改为"已揭晓"语气（仍不点名）
-  if(mysteryEl){
-    mysteryEl.innerHTML = unlocked
-      ? `✦ 你已完成一条角色路线 —— <span class="q">那位隐藏攻略人物</span>的入口已解锁。<br>ta 的姓名与身份仍以「？？？」示人，留待你自己揭晓。 ✦`
-      : `✦ 除上述攻略对象外，本作还有 <span class="q">一位隐藏攻略人物</span>。<br>当你<b>标记完成任意一条角色路线</b>后，这位神秘人物的攻略入口才会显现。ta 是谁，先留个悬念…… ✦`;
-  }
 }
+
+// 宽幅半身立绘聚焦配置：只裁边缘黑底、不裁脸，让人物与其他角色一样饱满
+const PORTRAIT_FIT = {
+  "img_004_id13.jpg": "0% center",   // 调边歩
+  "img_005_id16.jpg": "8% center",   // 卜部君麻呂
+  "img_006_id19.jpg": "0% center",   // 御手洗流星
+};
 
 // 渲染左侧立绘信息栏
 function renderSide(r){
@@ -816,19 +668,12 @@ function renderSide(r){
       <span class="pct">${cp}%</span>
     </a></li>`;
   }).join('');
-  const anonym = r.hidden;
   sideEl.innerHTML = `
-    <div class="rt-pbox${anonym?' mystery':''}"><img src="assets/img/${r.bust}" alt="${anonym?'？？？':r.name}"></div>
-    <div class="rt-name">${anonym?'？？？':r.name}</div>
-    <div class="rt-romaji">${anonym?'? ? ? ? ? ? ?':r.romaji}</div>
-    <div class="rt-cv">CV <b>${anonym?'？？？':r.cv}</b></div>
-    <div class="rt-desc">${anonym?'身份不明的神秘人物。完成任意一条角色路线后解锁其攻略入口；名字与身份留待你自己揭晓。':r.desc}</div>
-    ${anonym?`<div class="rt-unlock-cond" style="margin-top:12px;margin-bottom:0">
-      <b>解锁条件（原站记载）：</b><br>
-      · 序幕需<b>第 2 周目以后</b>才会发生（序幕「もらい物です」提升其好感）。<br>
-      · 共通 1~3 章将其<b>好感度刷到全场最高</b>，才会触发专属事件。<br>
-      · 3 章末 Break Time 自动进入好感最高者的路线。
-    </div>`:''}
+    <img class="rt-portrait${PORTRAIT_FIT[r.bust]?' zoom':''}" src="assets/img/${r.bust}" alt="${r.name}"${PORTRAIT_FIT[r.bust]?` style="object-position:${PORTRAIT_FIT[r.bust]}"`:''}>
+    <div class="rt-name">${nameHtml(r)}</div>
+    <div class="rt-romaji">${r.romaji}</div>
+    <div class="rt-cv">CV <b>${r.cv}</b></div>
+    <div class="rt-desc">${r.desc}</div>
     <div class="rt-side-divider"></div>
     <ul class="rt-menu">
       <li><a href="#chap-top" onclick="jumpTop(event)"><span>路线流程</span><span class="pct">${pct}%</span></a></li>
@@ -837,9 +682,8 @@ function renderSide(r){
     </ul>
     <div class="rt-side-btns">
       <button class="rt-done-btn ${done?'done':''}" onclick="toggleRoute('${name}')">
-        ${done?'✓ 已通关（点击取消）':(total && doneN===total ? '选项已全部勾选 · 标记通关' : '标记通关')}
+        ${done?'✓ 已通关':'标记通关'}
       </button>
-      <button type="button" onclick="resetRoute('${name}')">清空本路线勾选</button>
     </div>`;
 }
 
@@ -867,35 +711,27 @@ function renderMain(r){
     (stepState[name]||[]).forEach(i=>{ if(i>=start && i<idx) cDone++; });
     const cp = Math.round(cDone/sec.opts.length*100);
     return `<div class="rt-chap" id="chap-${activeRoute}-${ci}">
-      <div class="rt-chap-head">${sec.ch}章<span class="cn">· 攻略选项</span><span style="margin-left:auto;font-size:12px;color:var(--muted)">${cDone}/${sec.opts.length}</span></div>
+      <div class="rt-chap-head">${sec.ch}章<span class="cn">· 攻略选项</span><span style="margin-left:auto;font-size:14px;color:var(--muted)">${cDone}/${sec.opts.length}</span></div>
       ${steps}
     </div>`;
   }).join('');
-  const anonym = r.hidden;
   mainEl.innerHTML = `
     <div class="rt-main-head" id="chap-top">
-      <h3>${anonym?'？？？':r.name}<span>个人线攻略</span></h3>
+      <h3>${nameHtml(r)}<span>个人线攻略</span></h3>
       <div class="rt-chap-progress"><b>${pct}%</b> · ${doneN}/${total} 项</div>
     </div>
     <div class="rt-tip">按流程勾选已完成的选项，进度会自动保存到本机。好感度提升标注见共通路线。</div>
-    ${anonym?`<div class="rt-unlock-cond">
-      <b>✦ 隐藏人物 · 解锁条件</b><br>
-      ① 序幕内容需<b>第 2 周目以后</b>才发生，序幕「もらい物です」可提升其好感度；<br>
-      ② 共通 1~3 章把这位神秘人物的<b>好感度保持全场最高</b>（1章「流星と事務所」自动事件、2章「逃げない」、3章「ちょっと待って」）；<br>
-      ③ 3 章末 Break Time 后会自动进入好感最高者的路线。
-    </div>`:''}
     ${chaps}
-    <div class="rt-badend" id="chap-badend"><b>BAD END：</b>「日記」から「${anonym?'？？？':r.name}7章／好感度：0」スタート</div>`;
+    <div class="rt-badend" id="chap-badend"><b>BAD END：</b>「日記」から「${namePlain(r)}7章／好感度：0」スタート</div>`;
 }
 
 function renderRoute(){
-  // 隐藏角色若因取消通关而重新上锁，自动切回第一个角色
+  // 魅神真路线若因取消通关而重新收起，自动切回第一个角色
   if(routes[activeRoute].hidden && !isHiddenUnlocked()) activeRoute = 0;
   renderTabs();
   const r=routes[activeRoute]; renderSide(r); renderMain(r);
 }
-// 切换角色时不再把页面强行滚回区块顶部，只保证 tab 栏仍在视野内
-function selectRoute(i){ activeRoute=i; localStorage.setItem('bh_active_route', i); renderRoute(); tabsEl.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+function selectRoute(i){ activeRoute=i; renderRoute(); document.getElementById('routes').scrollIntoView({behavior:'smooth',block:'start'}); }
 function jumpChap(e,ri,ci){ e.preventDefault(); const el=document.getElementById(`chap-${ri}-${ci}`); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
 function jumpTop(e){ e.preventDefault(); document.getElementById('chap-top').scrollIntoView({behavior:'smooth',block:'start'}); }
 function jumpBadEnd(e){ e.preventDefault(); document.getElementById('chap-badend').scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -931,24 +767,17 @@ function chapIndexOf(r,gi){ let s=0; for(let k=0;k<r.chs.length;k++){ const e=s+
 
 // 标记通关（保留与顶部进度条联动）
 function toggleRoute(name){
-  const wasUnlocked = isHiddenUnlocked();
-  if(doneSet.has(name)) doneSet.delete(name); else doneSet.add(name);
+  const btn = sideEl.querySelector('.rt-done-btn');
+  if(doneSet.has(name)){
+    doneSet.delete(name); if(btn){btn.classList.remove('done');btn.textContent='标记通关';}
+  } else {
+    doneSet.add(name); if(btn){btn.classList.add('done');btn.textContent='✓ 已通关';}
+  }
   localStorage.setItem('bh_route_done', JSON.stringify([...doneSet]));
   updateRouteProgress();
-  // 若隐藏人物因此重新上锁，且当前正停留在其页面，则重绘并切回普通角色
+  // 若魅神真路线因此重新收起，且当前正停留在其页面，则重绘并切回普通角色
   if(routes[activeRoute].hidden && !isHiddenUnlocked()) renderRoute();
-  else { renderTabs(); renderSide(routes[activeRoute]); }
-  // 首次解锁隐藏人物：把提示滚到视野内，让玩家看到新出现的入口
-  if(!wasUnlocked && isHiddenUnlocked() && mysteryEl) mysteryEl.scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-// 清空某条路线的勾选（重玩该路线时用）
-function resetRoute(name){
-  if(!(stepState[name]||[]).length) return;
-  if(!confirm('清空这条路线的全部勾选？')) return;
-  stepState[name] = [];
-  localStorage.setItem('bh_step_state', JSON.stringify(stepState));
-  renderRoute();
+  else renderTabs();
 }
 
 function updateRouteProgress(){
@@ -993,15 +822,6 @@ window.addEventListener('scroll',()=>{
   });
   navLinks.forEach(a=>a.classList.toggle('active', a.dataset.nav===cur));
 });
-
-/* ================= 吸顶高度 / 回到顶部 ================= */
-const navEl = document.querySelector('nav');
-function syncNavH(){ document.documentElement.style.setProperty('--navh', navEl.offsetHeight + 'px'); }
-syncNavH();
-window.addEventListener('resize', syncNavH);
-const toTop = document.getElementById('toTop');
-window.addEventListener('scroll', ()=>{ toTop.hidden = window.scrollY < 600; }, {passive:true});
-toTop.addEventListener('click', ()=>window.scrollTo({top:0}));
 </script>
 </body>
 </html>
