@@ -691,6 +691,7 @@
         var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
         var t0 = performance.now();
         clog('probe start [' + SRC_NAMES[k] + '] ' + list[k]);
+        if (k > 0) status('前面的线路无响应，正在尝试' + routeName(k) + '…');
         return fetch(list[k], { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
           clearTimeout(tm);
           if (r.body) { try { r.body.cancel(); } catch (e) {} }
@@ -727,7 +728,7 @@
         var list = cands(u);
         var at = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : -1;
         if (at >= 0) log('已选定补丁源：' + SRC_NAMES[at] + '（总大小 ' + (total ? size(total) : '未知') + '）');
-        else log('四个源都没探通，下载时按顺序再试一次', 'warn');
+        else log('五条线路都没探通，下载时按顺序再试一次', 'warn');
       });
       bump();
       return Promise.all(PIECES.map(function (u, i) {
