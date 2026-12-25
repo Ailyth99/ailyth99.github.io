@@ -678,7 +678,7 @@
     }
 
     /* 探测下载源 */
-    var PROBE_MS = 8000;
+    var PROBE_MS = 5000;
     var CHOSEN = [];
     var DEAD = [];
     setSlot('wait on', '正在获取补丁…', '正在探测补丁源…', false);
@@ -711,7 +711,7 @@
         }).catch(function (e) {
           clearTimeout(tm);
           var ms = Math.round(performance.now() - t0);
-          var why = (e && e.name === 'AbortError') ? '8 秒没响应（超时）' : String((e && e.message) || e);
+          var why = (e && e.name === 'AbortError') ? '5 秒没响应（超时）' : String((e && e.message) || e);
           log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
           clog('probe fail [' + SRC_NAMES[k] + ']: ' + why + ' ' + ms + 'ms');
           dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why);
