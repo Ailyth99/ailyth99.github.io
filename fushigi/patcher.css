@@ -73,7 +73,9 @@
 
   .p-prog{ position:relative; height:16px; border-radius:99px; background:var(--wood-soft); margin-top:18px; overflow:visible; display:none; }
   .p-prog.on{ display:block; }
-  .p-prog i{ display:block; height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg, var(--gold), var(--pink)); transition:width .25s ease; }
+  .p-prog i{ display:block; height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg, var(--gold), var(--pink)); transition:width .25s ease; position:relative; overflow:hidden; }
+  .p-prog i::after{ content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); background-size:200% 100%; animation:pShine 1.4s linear infinite; }
+  @keyframes pShine{ from{ background-position:180% 0; } to{ background-position:-80% 0; } }
   .p-prog .pct{ position:absolute; right:2px; top:-24px; font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:13px; color:var(--pink-deep); }
   #pProg{ margin-top:30px; }
   .p-st{ margin-top:12px; font-size:13.5px; line-height:1.8; color:var(--ink2); }
