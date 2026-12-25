@@ -977,7 +977,7 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        log('已开始下载', 'ok');
+        dlReport('save-click', '', S.name, -1, true, S.out.length, 0, '浏览器下载'); log('已开始下载', 'ok');
         status('已开始下载，请留意浏览器下载列表', 'ok');
         if (hint) hint.textContent = okMsg || '文件将保存到浏览器默认下载目录';
       } catch (e) {
@@ -1005,8 +1005,8 @@
       }
       status('正在准备文件，稍后会弹出系统面板…');
       shareFile().then(function (r) {
-        if (r === 'ok') { status('已通过系统面板保存', 'ok'); return; }
-        if (r === 'cancel') { status('已取消保存'); return; }
+        if (r === 'ok') { dlReport('save-ok', '', S.name, -1, true, S.out.length, 0, '系统面板'); status('已通过系统面板保存', 'ok'); return; }
+        if (r === 'cancel') { dlReport('save-cancel', '', S.name, -1, false, S.out.length, 0, '系统面板'); status('已取消保存'); return; }
         anchorDownload('已开始下载，请到「文件」App 或浏览器下载列表里查看');
       });
       return;
@@ -1037,11 +1037,11 @@
         .then(function () { return w.close(); });
     }).then(function () {
       saveBar(false);
-      status('汉化版游戏已保存', 'ok');
+      dlReport('save-ok', '', S.name, -1, true, S.out.length, 0, '另存为'); status('汉化版游戏已保存', 'ok');
       if (hint) hint.textContent = '文件已保存到指定位置';
     }).catch(function (e) {
       saveBar(false);
-      if (e && e.name === 'AbortError') { status('已取消保存'); return; }
+      if (e && e.name === 'AbortError') { dlReport('save-cancel', '', S.name, -1, false, S.out.length, 0, '另存为'); status('已取消保存'); return; }
       downloadDirect();
     });
   }
