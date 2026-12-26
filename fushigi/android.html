@@ -3,152 +3,105 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#FEF0E9" />
 <link rel="icon" type="image/x-icon" href="assets/icon.ico" />
-<title>安卓打补丁 · UNIPatcher 使用方法 · 不思议汉化组</title>
-
-
-  <link rel="stylesheet" href="android.css">
+<title>安卓打补丁 · UniPatcherFushigi 使用方法 · 不思议汉化组</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=20261213-artalk-warm2" />
+<style>
+  .guide-wrap{max-width:880px;margin:0 auto;padding:28px 20px 64px}
+  .guide-back{display:inline-block;margin-bottom:20px;color:var(--pink-deep);font-weight:700;text-decoration:none}
+  .guide-title{font-family:"Noto Serif SC",serif;font-size:34px;color:var(--ink);margin:0 0 10px}
+  .guide-lead{color:var(--ink);line-height:1.8;margin:0 0 24px}
+  .guide-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:24px;margin-bottom:22px}
+  .guide-card h2{font-family:"Noto Serif SC",serif;color:var(--ink);margin:0 0 14px;font-size:23px}
+  .guide-card h3{color:var(--ink);margin:22px 0 8px;font-size:18px}
+  .guide-card p,.guide-card li{color:var(--ink);line-height:1.85}
+  .guide-card ul{padding-left:22px}
+  .guide-btn{display:inline-block;background:var(--pink);color:#fff;font-weight:800;text-decoration:none;border-radius:99px;padding:13px 24px;margin:6px 10px 6px 0;box-shadow:var(--shadow)}
+  .guide-btn.ghost{background:var(--pink-pale);color:var(--ink)}
+  .guide-note{background:var(--pink-pale);border-radius:14px;padding:14px 18px;margin-top:16px}
+  .guide-shot{margin:16px 0;text-align:center}
+  .guide-shot img{max-width:min(100%,420px);border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .guide-shot figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+  .guide-foot{color:var(--muted);font-size:14px;line-height:1.8;text-align:center;margin-top:36px}
+  .guide-foot a{color:var(--pink-deep)}
+</style>
 </head>
 <body>
-<div class="texture" aria-hidden="true"></div>
-<div class="bootflash" aria-hidden="true"></div>
-<div class="scan" aria-hidden="true"></div>
-<div class="page">
+<main class="guide-wrap">
+  <a class="guide-back" href="index.html#patch">← 返回在线补丁工具</a>
+  <h1 class="guide-title">安卓打补丁</h1>
+  <p class="guide-lead">手机网页打补丁需要很大的运行内存，装不下时就用这个安卓工具。打开默认就是「不思议汉化组专用」模式，选择游戏镜像文件，补丁自动获取并完成汉化，和在线版一样简单。</p>
 
-  <header class="topbar boot" style="--bd:.05s">
-    <a class="back" href="https://ailyth99.github.io/fushigi/index.html#patch">← 返回在线补丁工具</a>
-    <span class="status"><span class="dot" aria-hidden="true"></span><span class="toa">通信中</span><span class="tag">ANDROID / GUIDE</span></span>
-  </header>
-
-  <section class="hero boot" style="--bd:.2s">
-    <div class="hero-eyebrow"><span>UNIPATCHER 使用方法</span><span class="rule" aria-hidden="true"></span><span>P.0704</span></div>
-    <h1><span class="toa" data-scramble>安卓打補丁</span><span class="en">FOR ANDROID — LOCAL PATCHING GUIDE</span></h1>
-    <p class="hero-lead">手机网页打补丁需要很大的运行内存，装不下时就用这个安卓工具，补丁和镜像都在手机里处理。</p>
-
-    <div class="hero-grid">
-      <div>
-        <table class="spec">
-          <tr><td class="k">系统要求</td><td class="v">ANDROID 7.0+</td></tr>
-          <tr><td class="k">处理方式</td><td class="v">LOCAL / 手机内处理</td></tr>
-          <tr><td class="k">所需文件</td><td class="v">补丁 + 原版镜像</td></tr>
-        </table>
-        <div class="note orange">
-          <span class="n-tag toa">注意</span>
-          <p class="n-body">Android 7.0 及以上才能安装，低于 7.0 的手机无法安装。</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="lbl">DOWNLOAD</div>
-        <h2 class="toa">實行準備</h2>
-        <div class="acts">
-          <a class="btn" href="https://modelscope.cn/studio/flyheadko/DLM-Voice/resolve/master/UNIPtachter.apk">下载 UNIPatcher.apk <span class="arr">↓ APK</span></a>
-          <a class="btn ghost" href="https://ailyth99.github.io/fushigi/patches.html">前往补丁下载页 <span class="arr">→</span></a>
-        </div>
-        <div class="chips" aria-hidden="true">
-          <span class="chip">ANDROID 7.0+</span><span class="chip">XDELTA</span><span class="chip">GPL 3.0</span>
-        </div>
-        <div class="hazbar" aria-hidden="true"></div>
-        <p class="hint">先取得补丁与工具，再按下方四个步骤依次处理。</p>
-      </div>
-    </div>
+  <section class="guide-card">
+    <h2>下载工具</h2>
+    <p>需要 Android 7.0 及以上系统。先下载安装 UniPatcherFushigi，再按下面步骤操作。</p>
+    <a class="guide-btn" href="https://modelscope.cn/studio/flyheadko/DLM-Voice/resolve/master/UNIPtachter.apk">下载 UniPatcherFushigi.apk</a>
+    <a class="guide-btn ghost" href="patches.html">前往补丁下载页</a>
+    <div class="guide-note">低于 Android 7.0 的手机无法安装这个工具。</div>
   </section>
 
-  <div class="steps-head boot" style="--bd:.75s">
-    <h2 class="toa">手順</h2>
-    <span class="mono">FOUR STEPS — FOLLOW IN ORDER</span>
-  </div>
+  <section class="guide-card">
+    <h2>不思议模式（推荐）</h2>
 
-  <section class="step boot" style="--bd:.85s">
-    <span class="step-no toa" aria-hidden="true">01</span>
-    <div>
-      <div class="step-kicker">STEP 01 / GET THE PATCH FILE</div>
-      <h3 class="step-title toa" data-scramble>先下載補丁</h3>
-      <div class="step-body">
-        <p>到 <a href="https://ailyth99.github.io/fushigi/patches.html">补丁下载页</a>，找到你要玩的游戏，下载对应的补丁文件。补丁是单独的一个小文件，不是整个游戏。</p>
-        <p>注意版本要对得上：页面上的校验值和你的原版镜像不一致时，补丁会打不上。</p>
-      </div>
-      <div class="note red">
-        <span class="n-tag toa">警告</span>
-        <p class="n-body">先核对校验值再下载，版本不对，后面每一步都白费。</p>
-      </div>
-    </div>
+    <h3>1. 打开 APP，默认不思议模式</h3>
+    <p>安装后打开，默认进入「不思议汉化组专用」模式，不需要自己下载补丁文件。</p>
+    <figure class="guide-shot">
+      <img src="https://pic1.imgdb.cn/i/035LGCtT2u7ZejeeZp5Hog.png" alt="默认不思议模式界面" loading="lazy" />
+      <figcaption>默认不思议模式</figcaption>
+    </figure>
+
+    <h3>2. 选择游戏镜像文件</h3>
+    <p>点「选择游戏镜像文件」，选手机里的原版游戏镜像。如果识别成功，会显示「开始打补丁」按钮。</p>
+    <figure class="guide-shot">
+      <img src="https://pic1.imgdb.cn/i/035LGCsv7bi9hT62VOok1z.png" alt="选择游戏后显示打补丁按钮" loading="lazy" />
+      <figcaption>识别成功后显示打补丁按钮</figcaption>
+    </figure>
+
+    <h3>3. 点击打补丁，选择保存位置</h3>
+    <p>点「开始打补丁」按钮，会让你选择保存汉化版游戏的位置，选一个你找得到的文件夹。</p>
+    <figure class="guide-shot">
+      <img src="https://pic1.imgdb.cn/i/035LGCtGlFbFA1v9t0UxHp.png" alt="选择保存汉化版的位置" loading="lazy" />
+      <figcaption>选择保存汉化版的位置</figcaption>
+    </figure>
+
+    <h3>4. 自动打补丁</h3>
+    <p>选好保存位置后，会自动下载补丁并开始打补丁流程。等它跑完，保存位置就会出现汉化完成的游戏文件，直接游玩即可。</p>
   </section>
 
-  <section class="step boot" style="--bd:.95s">
-    <span class="step-no toa" aria-hidden="true">02</span>
-    <div>
-      <div class="step-kicker">STEP 02 / INSTALL UNIPATCHER</div>
-      <h3 class="step-title toa" data-scramble>安裝打開</h3>
-      <div class="step-body">
-        <p>安装上面下载的 <code>UNIPatcher.apk</code>，打开后进入打补丁界面。需要 Android 7.0 及以上系统。</p>
-      </div>
-      <div class="chips">
-        <span class="chip">FILE: UNIPATCHER.APK</span><span class="chip">MIN: ANDROID 7.0</span>
-      </div>
-      <div class="note orange">
-        <span class="n-tag toa">注意</span>
-        <p class="n-body">低于 Android 7.0 的手机无法安装这个工具。</p>
-      </div>
-    </div>
+  <section class="guide-card">
+    <h2>不思议模式失败时：手动模式</h2>
+    <p>如果以上步骤失败（比如镜像无法识别、补丁下载失败），请按原来的手动模式操作：自己下载补丁文件，在 APP 里手动选择补丁和镜像打补丁。</p>
+
+    <h3>1. 先下载补丁</h3>
+    <p>到 <a href="patches.html">补丁下载页</a>，找到你要玩的游戏，下载对应的补丁文件。补丁是单独的一个小文件，不是整个游戏。注意版本要对得上：页面上的校验值和你的原版镜像不一致时，补丁会打不上。</p>
+
+    <h3>2. 打开手动模式</h3>
+    <p>在 APP 左上角菜单里进入原始的手动打补丁界面。</p>
+
+    <h3>3. 依次选择三个文件</h3>
+    <ul>
+      <li><b>「补丁文件」</b>：选择刚刚下载的补丁。</li>
+      <li><b>「ROM文件」</b>：选择手机里的游戏本体，记得要是 <code>.iso</code>、<code>.nds</code> 这类原始格式；如果是 <code>.zip .7z</code> 等压缩包，需要先解压。</li>
+      <li><b>「输出文件」</b>：选择存放汉化成品的地方。</li>
+    </ul>
+    <figure class="guide-shot">
+      <img src="assets/unipatcher-step3.png" alt="手动模式界面：补丁文件、ROM文件、输出文件" loading="lazy" />
+      <figcaption>手动模式界面</figcaption>
+    </figure>
+
+    <h3>4. 开始打补丁</h3>
+    <p>三个文件都选好后开始处理，等它跑完，输出位置就会出现汉化完成的游戏文件，直接覆盖回原目录即可游玩。</p>
   </section>
 
-  <section class="step boot" style="--bd:1.05s">
-    <span class="step-no toa" aria-hidden="true">03</span>
-    <div>
-      <div class="step-kicker">STEP 03 / SELECT THREE FILES</div>
-      <h3 class="step-title toa" data-scramble>依次選擇三個文件</h3>
-      <div class="step-body">
-        <ul>
-          <li><b>「补丁文件」</b>：选择刚刚下载的补丁。</li>
-          <li><b>「ROM文件」</b>：选择手机里的游戏本体，记得要是 <code>.iso</code>、<code>.nds</code> 这类原始格式；如果是 <code>.zip .7z</code> 等压缩包，需要先解压。</li>
-          <li><b>「输出文件」</b>：选择存放汉化成品的地方。</li>
-        </ul>
-      </div>
-
-      <figure class="shot">
-        <div class="shot-hd"><span class="t">实际界面截图 · UniPatcher 应用补丁</span><span class="cnt">SCREEN / 03</span></div>
-        <img src="assets/unipatcher-step3.png" alt="UNIPatcher 手动模式界面：补丁文件、ROM文件、输出文件" loading="lazy" width="720" height="731" />
-      </figure>
-
-    </div>
-  </section>
-
-  <section class="step boot" style="--bd:1.15s">
-    <span class="step-no toa" aria-hidden="true">04</span>
-    <div>
-      <div class="step-kicker">STEP 04 / RUN AND FINISH</div>
-      <h3 class="step-title toa" data-scramble>開始打補丁</h3>
-      <div class="step-body">
-        <p>三个文件都选好后开始处理，等它跑完，输出位置就会出现汉化完成的游戏文件，直接覆盖回原目录即可游玩。</p>
-      </div>
-      <div class="donebox">
-        <span class="done-tag toa">完了</span>
-        <p>处理跑完 = 输出位置出现汉化后的游戏文件，覆盖回原目录即可。</p>
-      </div>
-      <table class="spec" style="margin-top:16px;max-width:680px">
-        <tr><td class="k">输出</td><td class="v">汉化完成的游戏文件</td></tr>
-        <tr><td class="k">之后</td><td class="v">覆盖回原目录游玩</td></tr>
-      </table>
-    </div>
-  </section>
-
-  <footer class="foot boot" style="--bd:1.45s">
-    <div>
-      <p>© 2026 Fushigi Fan Localization Team</p>
-      <p>本工具 fork 自 <a href="https://github.com/btimofeev/UniPatcher" target="_blank" rel="noopener">btimofeev/UniPatcher</a>，修改以增加按文件头部字节识别补丁文件格式的功能。修改版 <a href="https://github.com/EiliaLan/UniPatcherF" target="_blank" rel="noopener">EiliaLan/UniPatcherF</a>，已遵循 GPL 3.0 协议开源。</p>
-      <img class="ft-visit ft-visit-self" src="https://badge.morrigan.cv/badge?page_id=fushigi.home&amp;left_text=%E8%A8%AA%E5%95%8F%E8%80%85&amp;style=hud&amp;left_color=%23595959&amp;right_color=%23f51919&amp;logo=fushigi-si&amp;font=toa" alt="访问者统计" loading="lazy" />
-    </div>
-    <div style="text-align:right">
-      <span class="toa-credit toa">不思議漢化組 2026</span>
-    </div>
+  <footer class="guide-foot">
+    <p>© 2026 Fushigi Fan Localization Team</p>
+    <p>本工具 fork 自 <a href="https://github.com/btimofeev/UniPatcher" target="_blank" rel="noopener">btimofeev/UniPatcher</a>，修改版 <a href="https://github.com/EiliaLan/UniPatcherF" target="_blank" rel="noopener">EiliaLan/UniPatcherF</a>，已遵循 GPL 3.0 协议开源。</p>
   </footer>
-
-</div>
-
-
-
-  <script src="android.js" defer></script>
+</main>
 </body>
 </html>
