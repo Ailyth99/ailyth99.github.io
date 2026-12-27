@@ -531,6 +531,7 @@
     setSlot('wait on', '正在获取补丁…', '准备中', false);
     status('正在获取游戏补丁，请稍等片刻…');
     elLog.textContent = '';
+    var sh = $('pSlowHint'); if (sh) sh.classList.add('hide');
     log('开始获取补丁：' + t.label + '（' + S.rom.crc + '），共 ' + PIECES.length + ' 片');
     clog('autopatch start: ' + t.label + ' crc=' + S.rom.crc + ' pieces=' + PIECES.length);
 
@@ -628,6 +629,14 @@
             bump();
             var now = performance.now();
             samples.push([now, st.len]);
+            if (now - routeT0 >= SLOW_WINDOW_MS && pieceTotal[i] > st.len) {
+              var sp0 = windowSpeed(now), rem0 = pieceTotal[i] - st.len;
+              var hint = $('pSlowHint');
+              if (hint && sp0 > 0 && rem0 / sp0 > 300) {
+                var etaEl = $('pSlowEta'); if (etaEl) etaEl.textContent = Math.ceil(rem0 / sp0 / 60);
+                hint.classList.remove('hide');
+              } else if (hint) hint.classList.add('hide');
+            }
             if (!st.settled && now - routeT0 >= SLOW_WINDOW_MS && pieceTotal[i] > st.len) {
               var sp = windowSpeed(now);
               var remain = pieceTotal[i] - st.len;
@@ -1080,6 +1089,7 @@
     setSlot('on', '等待 游戏镜像文件',
       mode === 'auto' ? '选择原版 游戏镜像文件 后自动获取补丁' : '请同时选择原版 游戏镜像文件 和补丁文件', false);
     elLog.textContent = '';
+    var sh = $('pSlowHint'); if (sh) sh.classList.add('hide');
     status('选择原版 游戏镜像文件 后开始');
     refresh();
     log('已重置');
