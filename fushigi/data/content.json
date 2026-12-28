@@ -102,6 +102,24 @@
           "patchId": "p4"
         }
       ]
+    },
+    {
+      "id": "g5",
+      "title": "　",
+      "platform": "PSP",
+      "cover": "",
+      "description": "",
+      "enabled": true,
+      "order": 99,
+      "versions": [
+        {
+          "label": "日版",
+          "serial": "ULJM-99999",
+          "romName": "tester.iso",
+          "crc32": "421AE1B8",
+          "patchId": "p5"
+        }
+      ]
     }
   ],
   "patches": [
@@ -154,6 +172,19 @@
         {
           "url": "https://eilialan.github.io/fushigi_patcher/patches/Mother_Goose.patch",
           "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Mother_Goose.patch"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "version": "",
+      "releasedAt": null,
+      "notes": "",
+      "outputName": "tester.mp4",
+      "files": [
+        {
+          "url": "https://eilialan.github.io/fushigi_patcher/patches/tester.patch",
+          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/tester.patch"
         }
       ]
     }
