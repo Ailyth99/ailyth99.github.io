@@ -198,7 +198,7 @@
   }
   function render(content) {
     const gameFragment = document.createDocumentFragment(), guideFragment = document.createDocumentFragment();
-    ordered(content.data.games).filter(game => game.enabled !== false).forEach((game, i) => gameFragment.append(gameCard(game, fixedCount + i + 1, content.patches)));
+    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach((game, i) => gameFragment.append(gameCard(game, fixedCount + i + 1, content.patches)));
     ordered(content.data.guides).forEach(guide => {
       const card = guideCard(guide, content.games);
       if (card) guideFragment.append(card);
