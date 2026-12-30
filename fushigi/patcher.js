@@ -24,7 +24,7 @@
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta',
     'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta'
   };
-  var SRC_NAMES = ['Vercel', 'Worker 代理', 'Pages', '树莓派', 'GitLab'];
+  var SRC_NAMES = ['Valhalla', 'Bifrost', 'Midgard', 'Yggdrasil', 'Niflheim'];
 
   var DL_REPORT = 'https://dl.morrigan.cv/report';
   var ROUTE_KEYS = ['vercel', 'worker', 'pages', 'pi', 'gitlab'];
