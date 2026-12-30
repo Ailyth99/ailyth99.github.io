@@ -311,6 +311,15 @@
     }
     return s;
   }
+  function archiveOf(b) {
+    if (b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b &&
+        ((b[2] === 3 && b[3] === 4) || (b[2] === 5 && b[3] === 6) || (b[2] === 7 && b[3] === 8))) return 'ZIP';
+    if (b.length >= 7 && b[0] === 0x52 && b[1] === 0x61 && b[2] === 0x72 && b[3] === 0x21 &&
+        b[4] === 0x1a && b[5] === 0x07) return 'RAR';
+    if (b.length >= 6 && b[0] === 0x37 && b[1] === 0x7a && b[2] === 0xbc && b[3] === 0xaf &&
+        b[4] === 0x27 && b[5] === 0x1c) return '7Z';
+    return null;
+  }
   function identify(b) {
     if (b.length >= 3 && b[0] === 0xd6 && b[1] === 0xc3 && b[2] === 0xc4) {
       return { name: 'VCDIFF (xdelta)', flags: b.length > 3 ? b[3] : 0 };
@@ -419,6 +428,19 @@
           setPct(pct);
         }
       }, function (u8) {
+        var arc = archiveOf(u8);
+        if (arc) {
+          S[key] = null;
+          $(nameId).textContent = f.name;
+          metaEl.innerHTML = size(u8.length) + '  ·  <span class="fail">' + arc + ' 压缩包，请先解压</span>';
+          drop.classList.add('filled', 'bad');
+          elProg.classList.remove('on');
+          log('这是 ' + arc + ' 压缩包，请先解压，再选择解压后的' + (key === 'rom' ? '游戏镜像文件' : '补丁文件'), 'err');
+          status('这是 ' + arc + ' 压缩包，请先解压，再选择解压后的' + (key === 'rom' ? '游戏镜像文件' : '补丁文件'), 'err');
+          if (key === 'rom' && mode === 'auto') setSlot('fail', '这是压缩包', '请先解压，再选择解压后的游戏镜像文件', false);
+          refresh();
+          return;
+        }
         var info = identify(u8);
         var hx = crcHex(u8);
         var orig = hx;
