@@ -32,6 +32,7 @@
     var ua = navigator.userAgent || '';
     if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
     if (/Mobi|Android|iPhone|iPod|Windows Phone/i.test(ua)) return 'mobile';
+    if (/Windows NT|Linux|X11|CrOS/i.test(ua)) return 'desktop';
     if (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) >= 600) return 'tablet';
     return 'desktop';
   }
