@@ -78,9 +78,11 @@
   @keyframes pShine{ from{ background-position:180% 0; } to{ background-position:-80% 0; } }
   .p-prog .pct{ position:absolute; right:2px; top:-24px; font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:13px; color:var(--pink-deep); }
   #pProg{ margin-top:30px; }
-  .p-st{ margin-top:12px; font-size:13.5px; line-height:1.8; color:var(--ink2); }
+  .p-st{ margin-top:12px; font-size:16px; line-height:1.6; font-weight:700; color:#5C4033;
+    background:#FFE8D6; border:2px solid #F2A9A9; border-radius:12px; padding:10px 14px; }
   .p-st:empty{ display:none; }
-  .p-st.err{ color:var(--bad); font-weight:700; } .p-st.ok{ color:var(--ok); font-weight:700; }
+  .p-st.err{ color:#fff; background:#D64545; border-color:#D64545; }
+  .p-st.ok{ color:#0a2e12; background:#9fe8b0; border-color:#5cb878; }
 
   .p-res{ display:none; margin-top:18px; background:linear-gradient(140deg, #FFFDF5, #FFF6E0 45%, #EAF6F1); border:1px solid color-mix(in srgb, var(--sage) 40%, transparent); border-radius:28px; padding:18px 22px; }
   .p-res.on{ display:block; }
