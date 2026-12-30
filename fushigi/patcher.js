@@ -659,6 +659,28 @@
                 hint.classList.remove('hide');
               } else if (hint) hint.classList.add('hide');
             }
+            if (st.settled && (st.reeval || 0) < 3 && pieceTotal[i] > st.len &&
+                now - routeT0 >= 10000 && now - (st.lastReeval || routeT0) >= 30000) {
+              st.lastReeval = now;
+              var rsp = windowSpeed(now), rrem = pieceTotal[i] - st.len;
+              var bestIdx = -1, bestSp = 0;
+              for (var bj = 0; bj < list.length; bj++) {
+                if (bj !== idx && (st.speeds[bj] || 0) > bestSp) { bestSp = st.speeds[bj]; bestIdx = bj; }
+              }
+              if (bestIdx >= 0 && rsp > 0 && rsp < bestSp * 0.5 && rrem > 512 * 1024 && rrem / rsp * 1000 > SLOW_ETA_MS) {
+                st.speeds[idx] = rsp;
+                st.reeval = (st.reeval || 0) + 1;
+                slowAbort = true;
+                log(routeName(idx) + '速度掉到约 ' + size(Math.round(rsp)) + '/s，切换到' + routeName(bestIdx) + '续传…', 'warn');
+                status(routeName(idx) + '变慢，切换到' + routeName(bestIdx) + '续传…');
+                dlReport('switch', t.game || t.label, fileOf(PIECES[i]), idx, false,
+                         st.len, now - routeT0,
+                         routeName(idx) + '复评太慢 ' + Math.round(rsp / 1024) + 'KB/s -> ' + routeName(bestIdx));
+                st.nextIdx = bestIdx;
+                ac.abort();
+                throw { slowSwitch: true };
+              }
+            }
             if (!st.settled && now - routeT0 >= SLOW_WINDOW_MS && pieceTotal[i] > st.len) {
               var sp = windowSpeed(now);
               var remain = pieceTotal[i] - st.len;
