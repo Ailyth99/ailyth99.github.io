@@ -149,6 +149,23 @@
     if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
     return (n / 1073741824).toFixed(3) + ' GB';
   }
+  var _worker = null, _wid = 0, _wcb = {};
+  function workerCall(msg, transfer) {
+    return new Promise(function (resolve, reject) {
+      try {
+        if (!_worker) {
+          _worker = new Worker('worker.js');
+          _worker.onmessage = function (e) {
+            var cb = _wcb[e.data.id]; delete _wcb[e.data.id];
+            if (cb) { if (e.data.ok) cb[0](e.data); else cb[1](new Error(e.data.error)); }
+          };
+          _worker.onerror = function (e) { reject(new Error(e.message || 'worker error')); };
+        }
+        var id = ++_wid; msg.id = id; _wcb[id] = [resolve, reject];
+        _worker.postMessage(msg, transfer || []);
+      } catch (e) { reject(e); }
+    });
+  }
   function crcHex(u8) {
     try { return HashCalculator.crc32(u8.buffer).toString(16).toUpperCase().padStart(8, '0'); }
     catch (e) { return null; }
@@ -429,7 +446,7 @@
           elProg.classList.add('on');
           setPct(pct);
         }
-      }, function (u8) {
+      }, async function (u8) {
         var arc = archiveOf(u8);
         if (arc) {
           S[key] = null;
@@ -444,7 +461,12 @@
           return;
         }
         var info = identify(u8);
-        var hx = crcHex(u8);
+        var hx = null;
+        try {
+          status('正在计算校验值…');
+          var copy = u8.buffer.slice(0);
+          hx = (await workerCall({ cmd: 'crc', buf: copy }, [copy])).crc;
+        } catch (e) { hx = crcHex(u8); }
         var orig = hx;
         var fix = null;
 
@@ -900,25 +922,19 @@
     if (!S.rom || !S.pat) return;
 
     elRun.disabled = true;
-    elProg.classList.add('on');
-    setPct(0);
-    status('正在处理，请勿关闭页面…');
+    elProg.classList.add('on','working');
+    setPct(100);
+    status('正在应用补丁，请勿关闭页面…');
 
-    setTimeout(function () {
+    setTimeout(async function () {
       try {
-        var romFile = new BinFile(S.rom.bytes);
-        romFile.fileName = S.rom.name;
-        var patFile = new BinFile(S.pat.bytes);
-        patFile.fileName = S.pat.name;
-
-        var patch = RomPatcher.parsePatchFile(patFile);
-        if (!patch) throw new Error('Invalid patch file');
-
         var t0 = performance.now();
-        var out = RomPatcher.applyPatch(romFile, patch, { requireValidation: true });
+        var romCopy = S.rom.bytes.buffer.slice(0);
+        var patCopy = S.pat.bytes.buffer.slice(0);
+        var res = await workerCall({ cmd: 'apply', rom: romCopy, pat: patCopy,
+          romName: S.rom.name, patName: S.pat.name }, [romCopy, patCopy]);
         var dt = (performance.now() - t0) / 1000;
-
-        S.out = out._u8array;
+        S.out = new Uint8Array(res.buf);
         S.name = outName();
 
         if (mode === 'man') {
@@ -958,6 +974,7 @@
           status('应用失败，请确认游戏镜像文件版本，或改用本地补丁工具', 'err');
         }
       } finally {
+        elProg.classList.remove('working');
         elProg.classList.remove('on');
         refresh();
       }
