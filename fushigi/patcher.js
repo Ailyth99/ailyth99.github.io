@@ -197,7 +197,7 @@
       hint.textContent = label ? '已适配 ' + label : '';
     } else {
       title.innerHTML = '选择 原版 游戏镜像文件 <i>必需</i>';
-      hint.textContent = '点击选择，或把文件拖进来';
+      hint.innerHTML = '点击选择，或把文件拖进来<br>切勿直接使用压缩文件（.zip、.7z、.rar等），请先解压';
     }
   }
   function romDone() {
