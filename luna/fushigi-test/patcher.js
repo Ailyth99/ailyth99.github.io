@@ -922,9 +922,9 @@
     if (!S.rom || !S.pat) return;
 
     elRun.disabled = true;
-    elProg.classList.add('on');
-    setPct(0);
-    status('正在处理，请勿关闭页面…');
+    elProg.classList.add('on','working');
+    setPct(100);
+    status('正在应用补丁，请勿关闭页面…');
 
     setTimeout(async function () {
       try {
@@ -974,6 +974,7 @@
           status('应用失败，请确认游戏镜像文件版本，或改用本地补丁工具', 'err');
         }
       } finally {
+        elProg.classList.remove('working');
         elProg.classList.remove('on');
         refresh();
       }
