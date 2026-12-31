@@ -1,8 +1,4 @@
-@font-face{
-  font-family:"round";
-  src:url("font/round.ttf") format("truetype");
-  font-display:swap;
-}
+@import url("https://fontsapi.zeoseven.com/3/main/result.css");
 
 :root{
   --pink:#ff5fa2;
@@ -20,8 +16,8 @@
   --panel:#ffffff;
   --line:#ece4e9;
   --line2:#f5c9de;
-  --deco:"round","Microsoft YaHei","PingFang SC",sans-serif;
-  --body:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  --deco:"寒蝉全圆体","Microsoft YaHei","PingFang SC",sans-serif;
+  --body:"寒蝉全圆体","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
 }
 
 *{box-sizing:border-box;margin:0;padding:0}
