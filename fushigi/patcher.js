@@ -18,7 +18,8 @@
   var GITLAB = 'https://gitlab.com/api/v4/projects/windaensland%2Ffushigi-patches/repository/files/';
   var GL_NAME = {
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko__Japan__patch.xdelta',
-    'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko_patch.xdelta'
+    'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi_Yuugi_-_Genbu_Kaiden_Gaiden_-_Kagami_no_Miko_patch.xdelta',
+    'Kamigami_no_Asobi_InFinite(CHS).patch': 'Kamigami_no_Asobi_InFinite_CHS_.patch'
   };
   var PI_NAME = {
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta',
