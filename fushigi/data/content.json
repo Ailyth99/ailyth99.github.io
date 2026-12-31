@@ -20,6 +20,10 @@
     {
       "date": "2026-12-15",
       "text": "PSP《鹅妈妈的秘密之馆》汉化补丁更新至1.01。"
+    },
+    {
+      "date": "2026-12-31",
+      "text": "增加PSP《众神的恶作剧 InFinite》汉化支持。"
     }
   ],
   "variants": [
@@ -33,7 +37,7 @@
   "games": [
     {
       "id": "g1",
-      "title": "众神的恶作剧",
+      "title": "众神的恶作剧（本篇+InFinite）",
       "platform": "PSP",
       "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
       "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
@@ -46,6 +50,13 @@
           "romName": "Kamigami no Asobi (Japan).iso",
           "crc32": "83966DDC",
           "patchId": "p3"
+        },
+        {
+          "label": "InFinite",
+          "serial": "ULJM-06401",
+          "romName": "Kamigami no Asobi - InFinite (Japan).iso",
+          "crc32": "A938A921",
+          "patchId": "p6"
         }
       ]
     },
@@ -186,6 +197,19 @@
         {
           "url": "https://eilialan.github.io/fushigi_patcher/patches/tester.patch",
           "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/tester.patch"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "version": "1.00",
+      "releasedAt": "2026-12-31",
+      "notes": "",
+      "outputName": "Kamigami_no_Asobi_InFinite(CHINESE).iso",
+      "files": [
+        {
+          "url": "https://eilialan.github.io/fushigi_patcher/patches/Kamigami_no_Asobi_InFinite(CHS).patch",
+          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_InFinite(CHS).patch"
         }
       ]
     }
