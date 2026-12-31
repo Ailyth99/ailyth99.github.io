@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>不思议汉化组-Fushigi Fan Localization Team</title>
+<meta name="description" content="不思议汉化组 ─ 在线打汉化补丁 / 查看汉化游戏攻略" />
+<meta name="theme-color" content="#FEF0E9" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" type="image/x-icon" href="assets/icon.ico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=20261213-artalk-warm2" />
+<link rel="stylesheet" href="patcher.css?v=20261230a" />
+<link rel="stylesheet" href="guide.css" />
+</head>
+<body>
+
+<header class="site" id="siteHeader">
+  <div class="site-in">
+  <a class="brand" href="#top" aria-label="不思议汉化组-Fushigi Fan Localization Team">
+    <span class="brand-name">不思议汉化组<small>Fushigi Fan Localization Team</small></span>
+  </a>
+  <div class="top-right">
+    <a class="top-btn" href="#games"><span class="tb-l">支持的游戏列表</span><span class="tb-s">游戏列表</span></a>
+    <div class="top-news" id="news"><span class="tn-in">正在读取最新公告…</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="hero">
+  <a id="top"></a>
+
+  <div class="wrap">
+    <div class="hero-card">
+      <img class="fushigi-logo" src="assets/fushigi-script.png" alt="Fushigi" width="660" height="377" />
+    </div>
+  <div class="hero-stack">
+
+    <nav class="links">
+      <a class="lnk" href="#patch">
+        <span class="lnk-side" aria-hidden="true">PATCHER</span>
+        <span class="lnk-body">
+          <span class="lnk-h">在线打<b>汉化补丁</b></span>
+          <span class="lnk-p">选择对应的原始游戏镜像文件，提交后即可自动生成汉化版，无需其他操作。</span>
+        </span>
+      </a>
+
+      <a class="lnk" href="#guide">
+        <span class="lnk-side" aria-hidden="true">GUIDE</span>
+        <span class="lnk-body">
+          <span class="lnk-h">查看汉化游戏<b>对应的攻略</b></span>
+          <span class="lnk-p">查看汉化版游戏的攻略，相关内容和汉化版一致，方便攻略全路线。</span>
+        </span>
+      </a>
+    </nav>
+  </div>
+  </div>
+</section>
+
+
+<section id="patch" class="patch">
+  <div class="wrap">
+    <div class="p-head">
+      <div class="p-side" aria-hidden="true">PATCHER</div>
+      <div>
+        <h2 class="p-title">在线打汉化补丁</h2>
+        <p class="p-sub">选择对应的原始游戏镜像文件，提交后即可自动生成汉化版，无需其他操作。</p>
+        <p class="p-local">如果在本网页打补丁失败，请下载并使用本地补丁工具（适用于WINDOWS电脑）：<a href="https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/fushigi_patcher.zip" id="pLocal" data-alt="https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/fushigi_patcher.zip" target="_blank" rel="noopener">fushigi_patcher.zip</a><span class="pl-msg" id="pLocalMsg"></span>如果没电脑，可以安装安卓的打补丁工具：<a href="https://modelscope.cn/studio/flyheadko/DLM-Voice/resolve/master/UNIPtachter.apk" target="_blank" rel="noopener">UNIPatcher</a>（<a href="android.html" target="_blank" rel="noopener">使用方法</a>）</p>
+      </div>
+    </div>
+
+    <div class="p-card">
+      <div class="p-modes">
+        <button class="p-mode on" id="pMAuto" type="button">
+          <b>自动模式（首选）</b><span>只需选择原版游戏镜像文件，补丁自动获取</span>
+        </button>
+        <button class="p-mode" id="pMMan" type="button">
+          <b>手动模式（备用）</b><span>自动模式失败时再用</span>
+        </button>
+      </div>
+
+      <div class="p-grid" id="pGrid">
+        <div class="p-drop" id="dRom">
+          <div class="p-t neon">选择 原版 游戏镜像文件 <i>必需</i></div>
+          <div class="p-h">点击选择，或把文件拖进来<br>切勿直接使用压缩文件（.zip、.7z、.rar等），请先解压</div>
+          <div class="p-n" id="nRom"></div>
+          <div class="p-m" id="mRom"></div>
+          <input type="file" id="fRom" hidden />
+        </div>
+        <div class="p-drop hide" id="dPat">
+          <div class="p-t">选择 补丁文件 <i>手动指定</i></div>
+          <div class="p-h">点击选择，或把文件拖进来</div>
+          <div class="p-n" id="nPat"></div>
+          <div class="p-m" id="mPat"></div>
+          <input type="file" id="fPat" hidden />
+        </div>
+      </div>
+
+      <p class="p-dl hide" id="pDlRow"><span class="dl-k">DOWNLOAD</span><span>还没有补丁文件？<a href="patches.html" target="_blank" rel="noopener">打开补丁下载页</a>，下载后再回来选择。</span></p>
+
+      <p class="p-note">本操作全部在本地浏览器中运行，文件不会上传到远程服务器。</p>
+      <p class="p-tip">如多次失败，请切换至手动模式打补丁。或者使用<a href="https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/fushigi_patcher.zip" target="_blank" rel="noopener">PC端补丁工具</a>或者<a href="https://ailyth99.github.io/fushigi/android.html" target="_blank" rel="noopener">安卓APP</a>进行打补丁。</p>
+
+      <div class="p-slot on" id="pSlot">
+        <span class="ico" aria-hidden="true"></span>
+        <span class="tx"><b id="pSlotT">等待 游戏镜像文件</b><small id="pSlotS">选择原版 游戏镜像文件 后自动获取补丁</small></span>
+        <span class="rt" id="pSlotR">重新获取</span>
+      </div>
+
+      <div class="p-bar" id="pBar">
+        <button class="p-btn" id="pRun" type="button" disabled>应用补丁</button>
+        <button class="p-btn ghost" id="pRst" type="button">重置</button>
+      </div>
+
+      <div class="p-prog on" id="pProg"><i></i><div class="pct">0%</div></div>
+      <div class="p-st" id="pSt">选择原版 游戏镜像文件 后开始</div>
+      <div class="p-slowhint hide" id="pSlowHint">当前网络较慢，预计还要 <b id="pSlowEta">5</b> 分钟以上。可以继续等待，也可以切换到上方「手动模式」自己下载补丁，或使用 <a href="https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/fushigi_patcher.zip" target="_blank" rel="noopener">PC 工具</a> / <a href="https://modelscope.cn/studio/flyheadko/DLM-Voice/resolve/master/UNIPtachter.apk" target="_blank" rel="noopener">安卓工具</a>（<a href="android.html" target="_blank" rel="noopener">使用方法</a>）。</div>
+
+      <div class="p-res" id="pRes">
+        <div class="f" id="pName"></div>
+        <div class="d" id="pMeta"></div>
+        <div class="acts">
+          <button class="p-btn" id="pDl" type="button">直接保存</button>
+          <button class="p-btn ghost" id="pSave" type="button">另存为…</button>
+        </div>
+        <div class="hint" id="pSaveHint">直接下载进浏览器默认目录；另存为可自选位置</div>
+        <div class="hint" id="pMobileTip" style="display:none;color:#ff7f50;font-weight:600">手机端浏览器如果无法保存，请尝试换一个浏览器再试，目前确认夸克浏览器 OK，可以临时装一个。</div>
+        <div class="p-savebar" id="pSbWrap">
+          <div class="p-prog" id="pSbProg"><i></i></div>
+          <div class="pct" id="pSbPct">0%</div>
+        </div>
+      </div>
+
+      <details class="p-log">
+        <summary>日志</summary>
+        <pre id="pLog"></pre>
+      </details>
+    </div>
+
+
+    <div class="p-games" id="games">
+      <div class="g-head">
+        <div class="g-side" aria-hidden="true">GAMES</div>
+        <div>
+          <h3 class="g-title">支持的游戏</h3>
+          <p class="g-sub">以下版本均可直接打补丁，版本对不上时无法打补丁。</p>
+        </div>
+      </div>
+
+      <div class="g-list">
+        <article class="g-item">
+          <span class="g-no" aria-hidden="true">01</span>
+          <div class="g-body">
+            <div class="g-top"><span class="g-plat">PS2</span><b>不可思议游戏 朱雀异闻</b></div>
+            <div class="g-ed">
+              <span class="g-e"><i>SLPM-669.99</i>通常版<em>D1CE410B</em></span>
+              <span class="g-e alt"><i>SLPM-669.98</i>限定版<em>DC1A0D1E</em></span>
+            </div>
+            <div class="g-rom">
+              <span>Fushigi Yuugi - Suzaku Ibun (Japan).iso</span>
+              <span>Fushigi Yuugi - Suzaku Ibun (Japan) (Genteiban).iso</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="g-item">
+          <span class="g-no" aria-hidden="true">02</span>
+          <div class="g-body">
+            <div class="g-top"><span class="g-plat">PS2</span><b>不可思议游戏 玄武开传外传 镜之巫女</b></div>
+            <div class="g-ed">
+              <span class="g-e"><i>SLPM-66024</i>普通版<em>6FD8DFF6</em></span>
+              <span class="g-e alt"><i>SLPM-66023</i>限定版<em>FA881391</em></span>
+            </div>
+            <div class="g-rom">
+              <span>Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan).iso</span>
+              <span>Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan) (Genteiban).iso</span>
+            </div>
+            <p class="g-patch-info">补丁版本：1.01</p>
+          </div>
+        </article>
+
+        <article class="g-item">
+          <span class="g-no" aria-hidden="true">03</span>
+          <div class="g-body">
+            <div class="g-top"><span class="g-plat">PSP</span><b>不可思议游戏 玄武开传外传 镜之巫女</b></div>
+            <div class="g-ed">
+              <span class="g-e"><i>ULJM-05175</i>普通版<em>0D68AF2E</em><em>E50B8E31</em></span>
+            </div>
+            <div class="g-rom"><span>Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan).iso</span></div>
+            <p class="g-patch-info">补丁版本：1.01</p>
+          </div>
+        </article>
+
+        <article class="g-item">
+          <span class="g-no" aria-hidden="true">04</span>
+          <div class="g-body">
+            <div class="g-top"><span class="g-plat">NDS</span><b>不可思议游戏DS</b></div>
+            <div class="g-ed">
+              <span class="g-e"><i>标准原版</i><em>991E4757</em></span>
+              <span class="g-e alt"><i>8004110 发行版</i><em>13D8B937</em></span>
+            </div>
+            <div class="g-rom"><span>Fushigi Yuugi DS (Japan).nds</span></div>
+            <p class="g-patch-info">补丁版本：1.01</p>
+          </div>
+        </article>
+
+      </div>
+      <div class="g-foot content-status" role="status" aria-live="polite">
+        <span id="contentStatus">正在加载更多游戏和攻略…</span>
+        <button id="contentRetry" class="content-retry" type="button" hidden>重新加载</button>
+      </div>
+      <noscript><p class="g-foot">请启用 JavaScript，以加载更多游戏、攻略并使用在线补丁工具。</p></noscript>
+    </div>
+  </div>
+</section>
+
+
+<section id="guide" class="guide">
+  <div class="wrap">
+    <div class="gd-head">
+      <div class="gd-side" aria-hidden="true">GUIDE</div>
+      <div>
+        <h2 class="gd-h">汉化游戏攻略</h2>
+        <p class="gd-sub">点开下面任意一张卡片，即可前往对应作品的攻略专页，路线与事件跟汉化版一致。</p>
+      </div>
+    </div>
+
+    <div class="gd-list">
+      <a class="gd-item" href="https://ailyth99.github.io/fushigi/suzaku/guide/index.html" target="_blank" rel="noopener">
+        <div class="gd-pic">
+          <img src="assets/suzaku.png" alt="不可思议游戏 朱雀异闻" loading="lazy" />
+          <span class="gd-tag">PS2</span>
+        </div>
+        <div class="gd-txt">
+          <h3 class="gd-title">不可思议游戏 <b>朱雀异闻</b></h3>
+          <p class="gd-desc">由你自己编织的、另一个《不可思议游戏》—— 本作虽然以《不可思议游戏》（朱雀篇）的剧情为基础展开，但故事的主人公是作为原创角色的你自己。被吸入《四神天地书》并穿越到异世界的你，将肩负起「朱雀巫女」的使命。</p>
+          <span class="gd-go">查看攻略<i>→</i></span>
+        </div>
+      </a>
+
+      <a class="gd-item" href="https://www.bilibili.com/toy/fushigi_genbu_guide/index.html" target="_blank" rel="noopener">
+        <div class="gd-pic">
+          <img src="assets/genbu.png" alt="不可思议游戏 玄武开传外传 镜之巫女" loading="lazy" />
+          <span class="gd-tag">PS2 / PSP</span>
+        </div>
+        <div class="gd-txt">
+          <h3 class="gd-title">不可思议游戏 玄武开传外传 <b>镜之巫女</b></h3>
+          <p class="gd-desc">高一女生小林麻理子(可改名)与青梅竹马望月匠意外被古老手镜吸入《四神天地书》的世界。在异国被误认为巫女的麻理子，与奥田多喜子及玄武七星士并肩作战，一边躲避敌人追杀，一边寻找失散的匠。然而再次相见时，失忆的匠却已变成了追杀她们的刺客……</p>
+          <span class="gd-go">查看攻略<i>→</i></span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="comments-sec" id="comments">
+  <div class="wrap">
+    <h2 class="gd-h">留言</h2>
+    <p class="g-sub">有想说的话、游戏感想，或者补丁使用中遇到的问题，都可以留在这里。</p>
+    <div class="comments-card">
+      <div id="Comments"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot" id="foot">
+  <div class="ft-in">
+    <p class="ft-l1">© 2026 Fushigi Fan Localization Team</p>
+    <p>Patcher Powered by RomPatcher.js by Marc Robledo · MIT License</p>
+    <p>联系邮箱：<a href="mailto:fushigi@morrigan.cv" style="color:inherit">fushigi@morrigan.cv</a></p>
+    <div class="ft-badges">
+      <img id="visitor" class="ft-visit" src="https://visitor-badge.laobi.icu/badge?page_id=fushigi.visitor-badge&amp;left_text=dear%20friends&amp;left_color=%23ea8a8a&amp;right_color=%23b1d6ec" alt="访问统计" loading="lazy" />
+      <img id="selfBadge" class="ft-visit ft-visit-self" src="https://badge.morrigan.cv/badge?page_id=fushigi.home&amp;left_text=%E8%A8%AA%E5%95%8F%E8%80%85&amp;style=hud&amp;left_color=%23595959&amp;right_color=%23f51919&amp;logo=fushigi-si&amp;font=toa" alt="访问者统计" loading="lazy" />
+    </div>
+  </div>
+</footer>
+
+<link href="https://comments.morrigan.cv/dist/Artalk.css" rel="stylesheet">
+<script src="https://comments.morrigan.cv/dist/Artalk.js"></script>
+<script>
+  Artalk.init({
+    el: '#Comments',
+    pageKey: '/fushigi/',
+    pageTitle: document.title,
+    server: 'https://comments.morrigan.cv',
+    site: '不思议汉化组',
+    placeholder: '留下你的想法吧',
+    pagination: { pageSize: 5, readMore: true, autoLoad: false },
+    avatarURLBuilder: function (comment) {
+      var nick = (comment.nick || '思').trim() || '思'
+      var initial = Array.from(nick)[0].toUpperCase()
+      var seed = nick + '|' + (comment.email_encrypted || '')
+      var hash = 0
+      for (var i = 0; i < seed.length; i++) hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0
+      var palettes = [
+        ['#FBE3E3', '#E28282'], ['#EAF6F1', '#5F9D8D'], ['#FFF0D6', '#C98A4B'],
+        ['#F3E8FF', '#9B7BC8'], ['#E3F0FF', '#6B93C4'], ['#FFE8D6', '#D97B5F']
+      ]
+      var colors = palettes[Math.abs(hash) % palettes.length]
+      var safeInitial = initial.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">'
+        + '<rect width="96" height="96" rx="48" fill="' + colors[0] + '"/>'
+        + '<circle cx="74" cy="22" r="7" fill="#FFFFFF" opacity="0.65"/>'
+        + '<circle cx="20" cy="76" r="5" fill="#FFFFFF" opacity="0.55"/>'
+        + '<text x="48" y="61" text-anchor="middle" font-family="sans-serif" font-size="38" font-weight="700" fill="' + colors[1] + '">' + safeInitial + '</text>'
+        + '</svg>'
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg)
+    },
+    beforeSubmit: function (editor, next) {
+      var inputs = editor.getHeaderInputEls()
+      var guestEmail = localStorage.getItem('fushigi-guest-email')
+      if (!guestEmail) {
+        var id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2)
+        guestEmail = 'guest-' + id + '@fushigi.example.com'
+        localStorage.setItem('fushigi-guest-email', guestEmail)
+      }
+      if (inputs.email) {
+        inputs.email.value = guestEmail
+        inputs.email.dispatchEvent(new Event('input', { bubbles: true }))
+        inputs.email.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+      if (inputs.link) inputs.link.value = ''
+      next()
+    }
+  })
+</script>
+<script src="content.js?v=20261228a"></script>
+<script src="app.js"></script>
+
+
+<script src="lib/rom-patcher-js/modules/HashCalculator.js"></script>
+<script src="lib/rom-patcher-js/modules/BinFile.js"></script>
+<script src="lib/rom-patcher-js/RomPatcher.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.ips.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.aps_n64.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.aps_gba.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.ups.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.bps.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.rup.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.ppf.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.bdf.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.pmsr.js"></script>
+<script src="lib/rom-patcher-js/modules/RomPatcher.format.vcdiff.js"></script>
+<script src="lib/norm.js"></script>
+<script src="patcher.js?v=20261231b"></script>
+<script>
+(function(){try{if(location.hostname.indexOf('stella')===0){var b=document.getElementById('selfBadge');if(b)b.src=b.src.replace('page_id=fushigi.home','page_id=fushigi.stella');}}catch(e){}})();
+</script>
+</body>
+</html>
