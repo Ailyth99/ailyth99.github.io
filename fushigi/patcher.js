@@ -618,8 +618,9 @@
         return dt > 0.5 ? (st.len - samples[0][1]) / dt : 0;
       }
       function pickNext() {
-        /* 优先没试过的线(按 1→2→3 顺序);都试过则选实测最快的 */
-        for (var k = 0; k < list.length; k++) if (!st.tried[k]) return { idx: k, settled: false };
+        /* 优先没试过的线(按探测响应顺序);都试过则选实测最快的 */
+        var ord = st.order || list.map(function (_, k) { return k; });
+        for (var o = 0; o < ord.length; o++) if (!st.tried[ord[o]]) return { idx: ord[o], settled: false };
         var best = -1, bestSp = -1;
         for (var j = 0; j < list.length; j++) {
           var sp = st.speeds[j] || 0;
@@ -754,71 +755,130 @@
       });
     }
 
-    /* 探测下载源 */
+    /* 探测下载源:五条线并行探测,按响应时间排序 */
     var PROBE_MS = 5000;
-    var CHOSEN = [];
-    var DEAD = [];
-    setSlot('wait on', '正在获取补丁…', '正在探测补丁源…', false);
-    Promise.all(PIECES.map(function (u, i) {
-      var list = cands(u), k = 0;
-      clog('probe piece ' + i + ': ' + list.join(' | '));
-      function probeOne() {
-        if (k >= list.length) return Promise.resolve();
-        var ac = new AbortController();
-        var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
-        var t0 = performance.now();
-        clog('probe start [' + SRC_NAMES[k] + '] ' + list[k]);
-        if (k > 0) status('前面的线路无响应，正在尝试' + routeName(k) + '…');
-        return fetch(list[k], { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
-          clearTimeout(tm);
-          if (r.body) { try { r.body.cancel(); } catch (e) {} }
-          if (r.status !== 206 && !r.ok) throw new Error('HTTP ' + r.status);
-          var cr = r.headers.get('content-range'), one = 0;
-          if (cr) { var m = cr.match(/\/(\d+)\s*$/); if (m) one = parseInt(m[1], 10); }
-          /* 没拿到 content-range 时 content-length 只是这 1 字节探针的长度，不代表文件大小 */
-          if (!one) {
-            one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
-            if (one <= 1) one = 0;
-          }
-          total += one;
-          pieceTotal[i] = one;
-          CHOSEN[i] = list[k];
-          var ms = Math.round(performance.now() - t0);
-          log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，总大小 ' + (one ? size(one) : '未知') + '，' + ms + ' ms）');
-          clog('probe ok [' + SRC_NAMES[k] + '] ' + r.status + ' total=' + one + ' ' + ms + 'ms');
-        }).catch(function (e) {
-          clearTimeout(tm);
-          var ms = Math.round(performance.now() - t0);
-          var why = (e && e.name === 'AbortError') ? '5 秒没响应（超时）' : String((e && e.message) || e);
-          log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
-          clog('probe fail [' + SRC_NAMES[k] + ']: ' + why + ' ' + ms + 'ms');
-          dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why);
-          (DEAD[i] = DEAD[i] || {})[k] = true;
-          k++;
-          return probeOne();
-        });
-      }
-      return probeOne();
-    })).then(function () {
-      if (!total) total = PIECES.length;
-      PIECES.forEach(function (u, i) {
-        var list = cands(u);
-        var at = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : -1;
-        if (at >= 0) log('已选定补丁源：' + SRC_NAMES[at] + '（总大小 ' + (total ? size(total) : '未知') + '）');
-        else log('五条线路都没探通，下载时按顺序再试一次', 'warn');
-      });
-      bump();
-      return Promise.all(PIECES.map(function (u, i) {
-        var list = cands(u);
-        var start = CHOSEN[i] ? list.indexOf(CHOSEN[i]) : 0;
-        if (start < 0) start = 0;
-        var st = { parts: [], len: 0, tried: {}, speeds: {}, settled: false, t0: performance.now() };
-        if (CHOSEN[i] && DEAD[i]) {  /* 有源探通时,探失败的源直接排除出换线轮询 */
-          Object.keys(DEAD[i]).forEach(function (k) { st.tried[k] = true; st.speeds[k] = -1; });
+    var MAX_ROUNDS = 3;
+    var STS = PIECES.map(function () {
+      return { parts: [], len: 0, tried: {}, speeds: {}, settled: false, t0: performance.now(), order: null, round: 1 };
+    });
+    function probeAll(u, i, round) {
+      var list = cands(u);
+      status('正在同时探测五条线路' + (round > 1 ? '（第 ' + round + ' 轮）' : '') + '…');
+      return new Promise(function (resolve) {
+        var res = [], pending = list.length, done = false, grace = null;
+        function finish() {
+          if (done) return;
+          done = true;
+          clearTimeout(grace);
+          var okRes = res.filter(function (r) { return r.ok; }).sort(function (a, b) { return a.ms - b.ms; });
+          var one = 0;
+          okRes.forEach(function (r) { if (r.one > one) one = r.one; });
+          if (one) pieceTotal[i] = one;
+          total = pieceTotal.reduce(function (a, b) { return a + (b || 0); }, 0) || PIECES.length;
+          bump();
+          var seen = {};
+          res.forEach(function (r) { seen[r.idx] = true; });
+          var late = list.map(function (_, k) { return k; }).filter(function (k) { return !seen[k]; });
+          resolve({
+            order: okRes.map(function (r) { return r.idx; }).concat(late),
+            dead: res.filter(function (r) { return !r.ok; }).map(function (r) { return r.idx; })
+          });
         }
-        return pullFrom(list, start, i, st);
-      }));
-    }).then(function () {
+        list.forEach(function (url, k) {
+          var ac = new AbortController();
+          var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
+          var t0 = performance.now();
+          fetch(url, { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
+            clearTimeout(tm);
+            if (r.body) { try { r.body.cancel(); } catch (e) {} }
+            if (r.status !== 206 && !r.ok) throw new Error('HTTP ' + r.status);
+            var cr = r.headers.get('content-range'), one = 0;
+            if (cr) { var m = cr.match(/\/(\d+)\s*$/); if (m) one = parseInt(m[1], 10); }
+            if (!one) {
+              one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+              if (one <= 1) one = 0;
+            }
+            var ms = Math.round(performance.now() - t0);
+            if (!done) log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，' + ms + ' ms）');
+            res.push({ idx: k, ms: ms, one: one, ok: true });
+            if (!grace && !done) grace = setTimeout(finish, 1000);
+          }).catch(function (e) {
+            clearTimeout(tm);
+            var ms = Math.round(performance.now() - t0);
+            var why = (e && e.name === 'AbortError') ? '5 秒没响应（超时）' : String((e && e.message) || e);
+            if (!done) {
+              log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
+              dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why + ' 第' + round + '轮');
+            }
+            res.push({ idx: k, ms: ms, one: 0, ok: false });
+          }).then(function () {
+            pending--;
+            if (!pending) finish();
+          });
+        });
+      });
+    }
+    function attempt(round) {
+      setSlot('wait on', '正在获取补丁…', round > 1 ? '第 ' + round + ' 轮重试…' : '正在探测补丁源…', false);
+      if (round > 1) {
+        log('第 ' + round + ' 轮重试，重新探测五条线路…', 'warn');
+        status('线路不稳定，正在第 ' + round + ' 轮重试…');
+      }
+      return Promise.all(PIECES.map(function (u, i) {
+        if (chunks[i]) return Promise.resolve();
+        var st = STS[i];
+        st.round = round;
+        st.tried = {}; st.speeds = {}; st.settled = false; st.reeval = 0;
+        return probeAll(u, i, round).then(function (pr) {
+          var list = cands(u);
+          if (!pr.order.length) {
+            log('五条线路都没探通，下载时按顺序再试一次', 'warn');
+            st.order = list.map(function (_, k) { return k; });
+          } else {
+            st.order = pr.order;
+            pr.dead.forEach(function (k) { st.tried[k] = true; st.speeds[k] = -1; });
+            log('已选定补丁源：' + SRC_NAMES[pr.order[0]] + '（探测最快）');
+          }
+          return pullFrom(list, st.order[0], i, st);
+        });
+      })).catch(function (e) {
+        if (round >= MAX_ROUNDS) throw e;
+        return new Promise(function (resolve) { setTimeout(resolve, 3000); }).then(function () {
+          return attempt(round + 1);
+        });
+      });
+    }
+    function showFailDialog() {
+      var dialog = document.getElementById('pkgDialog');
+      if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.className = 'pkg-dialog'; dialog.id = 'pkgDialog';
+        document.body.appendChild(dialog);
+        dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+      }
+      var box = document.createElement('div'); box.className = 'pkg-box';
+      var close = document.createElement('button'); close.className = 'pkg-close'; close.textContent = '×'; close.type = 'button';
+      close.addEventListener('click', function () { dialog.close(); });
+      var title = document.createElement('h3'); title.className = 'pkg-title'; title.textContent = '当前网络无法获取补丁';
+      var note = document.createElement('p'); note.className = 'pkg-note';
+      note.textContent = '五条线路重试多次仍无法下载。可以使用本地工具打补丁，补丁由工具自动获取，不受网页线路影响。';
+      box.appendChild(close); box.appendChild(title); box.appendChild(note);
+      var pc = document.createElement('a'); pc.className = 'pkg-btn';
+      pc.href = 'https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/fushigi_patcher.zip';
+      pc.target = '_blank'; pc.rel = 'noopener'; pc.textContent = '下载 PC 工具（Windows）→';
+      box.appendChild(pc);
+      var apk = document.createElement('a'); apk.className = 'pkg-btn';
+      apk.href = 'https://modelscope.cn/studio/flyheadko/DLM-Voice/resolve/master/UNIPtachter.apk';
+      apk.target = '_blank'; apk.rel = 'noopener'; apk.textContent = '下载安卓工具 →';
+      box.appendChild(apk);
+      var man = document.createElement('button'); man.className = 'pkg-copy'; man.type = 'button';
+      man.textContent = '切换到手动模式';
+      man.addEventListener('click', function () { dialog.close(); setMode('man'); });
+      box.appendChild(man);
+      dialog.replaceChildren(box);
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
+    }
+    attempt(1).then(function () {
       var n = 0;
       chunks.forEach(function (c) { if (c) n += c.length; });
       var all = new Uint8Array(n), off = 0;
@@ -850,6 +910,7 @@
       try { console.error('[不思议补丁] autopatch failed:', e); } catch (err) {}
       status('补丁获取失败（' + why + '），可点「重新获取」重试，或改用手动模式', 'err');
       refresh();
+      showFailDialog();
     });
   }
 

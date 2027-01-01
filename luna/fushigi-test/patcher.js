@@ -764,42 +764,58 @@
     function probeAll(u, i, round) {
       var list = cands(u);
       status('正在同时探测五条线路' + (round > 1 ? '（第 ' + round + ' 轮）' : '') + '…');
-      return Promise.all(list.map(function (url, k) {
-        var ac = new AbortController();
-        var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
-        var t0 = performance.now();
-        return fetch(url, { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
-          clearTimeout(tm);
-          if (r.body) { try { r.body.cancel(); } catch (e) {} }
-          if (r.status !== 206 && !r.ok) throw new Error('HTTP ' + r.status);
-          var cr = r.headers.get('content-range'), one = 0;
-          if (cr) { var m = cr.match(/\/(\d+)\s*$/); if (m) one = parseInt(m[1], 10); }
-          if (!one) {
-            one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
-            if (one <= 1) one = 0;
-          }
-          var ms = Math.round(performance.now() - t0);
-          log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，' + ms + ' ms）');
-          return { idx: k, ms: ms, one: one, ok: true };
-        }).catch(function (e) {
-          clearTimeout(tm);
-          var ms = Math.round(performance.now() - t0);
-          var why = (e && e.name === 'AbortError') ? '5 秒没响应（超时）' : String((e && e.message) || e);
-          log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
-          dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why + ' 第' + round + '轮');
-          return { idx: k, ms: ms, one: 0, ok: false };
+      return new Promise(function (resolve) {
+        var res = [], pending = list.length, done = false, grace = null;
+        function finish() {
+          if (done) return;
+          done = true;
+          clearTimeout(grace);
+          var okRes = res.filter(function (r) { return r.ok; }).sort(function (a, b) { return a.ms - b.ms; });
+          var one = 0;
+          okRes.forEach(function (r) { if (r.one > one) one = r.one; });
+          if (one) pieceTotal[i] = one;
+          total = pieceTotal.reduce(function (a, b) { return a + (b || 0); }, 0) || PIECES.length;
+          bump();
+          var seen = {};
+          res.forEach(function (r) { seen[r.idx] = true; });
+          var late = list.map(function (_, k) { return k; }).filter(function (k) { return !seen[k]; });
+          resolve({
+            order: okRes.map(function (r) { return r.idx; }).concat(late),
+            dead: res.filter(function (r) { return !r.ok; }).map(function (r) { return r.idx; })
+          });
+        }
+        list.forEach(function (url, k) {
+          var ac = new AbortController();
+          var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
+          var t0 = performance.now();
+          fetch(url, { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
+            clearTimeout(tm);
+            if (r.body) { try { r.body.cancel(); } catch (e) {} }
+            if (r.status !== 206 && !r.ok) throw new Error('HTTP ' + r.status);
+            var cr = r.headers.get('content-range'), one = 0;
+            if (cr) { var m = cr.match(/\/(\d+)\s*$/); if (m) one = parseInt(m[1], 10); }
+            if (!one) {
+              one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+              if (one <= 1) one = 0;
+            }
+            var ms = Math.round(performance.now() - t0);
+            if (!done) log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，' + ms + ' ms）');
+            res.push({ idx: k, ms: ms, one: one, ok: true });
+            if (!grace && !done) grace = setTimeout(finish, 1000);
+          }).catch(function (e) {
+            clearTimeout(tm);
+            var ms = Math.round(performance.now() - t0);
+            var why = (e && e.name === 'AbortError') ? '5 秒没响应（超时）' : String((e && e.message) || e);
+            if (!done) {
+              log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
+              dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why + ' 第' + round + '轮');
+            }
+            res.push({ idx: k, ms: ms, one: 0, ok: false });
+          }).then(function () {
+            pending--;
+            if (!pending) finish();
+          });
         });
-      })).then(function (res) {
-        var okRes = res.filter(function (r) { return r.ok; }).sort(function (a, b) { return a.ms - b.ms; });
-        var one = 0;
-        okRes.forEach(function (r) { if (r.one > one) one = r.one; });
-        if (one) pieceTotal[i] = one;
-        total = pieceTotal.reduce(function (a, b) { return a + (b || 0); }, 0) || PIECES.length;
-        bump();
-        return {
-          order: okRes.map(function (r) { return r.idx; }),
-          dead: res.filter(function (r) { return !r.ok; }).map(function (r) { return r.idx; })
-        };
       });
     }
     function attempt(round) {
