@@ -103,7 +103,7 @@
     transition:transform .18s ease, box-shadow .18s ease;
   }
   .lnk:nth-child(2){ background:#FFFDF5; }
-  .lnk:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+  .lnk:hover{ transform:translateY(-3px); box-shadow:var(--shadow); background:#FFF3E2; }
   .lnk-side{
     writing-mode:vertical-rl; font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; letter-spacing:.3em; font-size:11px;
     color:#5C4033; background:linear-gradient(180deg, #F7C8C8, var(--pink)); border-radius:999px; padding:12px 7px; text-align:center;

@@ -127,7 +127,7 @@
   .g-item{
     display:flex; gap:18px; height:100%; border:1px solid var(--line); border-radius:14px;
     background:#FFFDF5;
-    padding:22px 24px; box-shadow:var(--shadow-s); position:relative; overflow:hidden;
+    padding:22px 24px; box-shadow:var(--shadow-s); position:relative; overflow:hidden; transition:background .18s ease, transform .18s ease, box-shadow .18s ease;
   }
   .g-no{ font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:24px; color:var(--pink); opacity:.65; line-height:1; padding-top:2px; }
   .g-body{ flex:1; min-width:0; }
@@ -162,3 +162,5 @@
   .pkg-btn{ margin-top:6px; font-weight:800; font-size:15px; color:#fff; text-decoration:none; background:linear-gradient(90deg,var(--gold),var(--pink)); border-radius:999px; padding:12px 24px; box-shadow:var(--shadow-s); }
   .pkg-code{ display:flex; align-items:center; gap:12px; font-size:14px; font-weight:700; }
   .pkg-copy{ font-family:inherit; font-weight:700; font-size:12.5px; border:2px solid var(--line2); background:var(--paper,#FFFDF5); color:var(--wood-deep,#5C4033); border-radius:999px; padding:5px 14px; cursor:pointer; }
+
+  .g-item:hover{ background:#FFF3E2; transform:translateY(-2px); box-shadow:var(--shadow); }

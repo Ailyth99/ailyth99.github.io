@@ -174,15 +174,6 @@
     const link = element('a', 'pkg-btn', '前往网盘下载 →');
     link.href = url(dl.url, '下载地址'); link.target = '_blank'; link.rel = 'noopener';
     box.append(link);
-    if (dl.code) {
-      const row = element('div', 'pkg-code');
-      const copy = element('button', 'pkg-copy', '复制提取码'); copy.type = 'button';
-      copy.addEventListener('click', () => {
-        if (navigator.clipboard) navigator.clipboard.writeText(dl.code).then(() => { copy.textContent = '已复制'; });
-      });
-      row.append(element('span', '', '提取码：' + dl.code), copy);
-      box.append(row);
-    }
     dialog.replaceChildren(box);
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
   }
