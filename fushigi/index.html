@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20270101d" />
-<link rel="stylesheet" href="patcher.css?v=20270101c" />
-<link rel="stylesheet" href="guide.css?v=20270101b" />
+<link rel="stylesheet" href="styles.css?v=20261213-artalk-warm2" />
+<link rel="stylesheet" href="patcher.css?v=20261231a" />
+<link rel="stylesheet" href="guide.css" />
 </head>
 <body>
 
@@ -23,9 +23,7 @@
     <span class="brand-name">不思议汉化组<small>Fushigi Fan Localization Team</small></span>
   </a>
   <div class="top-right">
-    <a class="top-btn" href="#patch"><span class="tb-l">PSP/PS2/NDS补丁</span><span class="tb-s">PSP/PS2/NDS</span></a>
-    <a class="top-btn" href="#psv"><span class="tb-l">PSV 补丁</span><span class="tb-s">PSV</span></a>
-    <a class="top-btn" href="#guide"><span class="tb-l">游戏攻略</span><span class="tb-s">攻略</span></a>
+    <a class="top-btn" href="#games"><span class="tb-l">支持的游戏列表</span><span class="tb-s">游戏列表</span></a>
     <div class="top-news" id="news"><span class="tn-in">正在读取最新公告…</span></div>
     </div>
   </div>
@@ -39,6 +37,26 @@
     <div class="hero-card">
       <img class="fushigi-logo" src="assets/fushigi-script.png" alt="Fushigi" width="660" height="377" />
     </div>
+  <div class="hero-stack">
+
+    <nav class="links">
+      <a class="lnk" href="#patch">
+        <span class="lnk-side" aria-hidden="true">PATCHER</span>
+        <span class="lnk-body">
+          <span class="lnk-h">在线打<b>汉化补丁</b></span>
+          <span class="lnk-p">选择对应的原始游戏镜像文件，提交后即可自动生成汉化版，无需其他操作。</span>
+        </span>
+      </a>
+
+      <a class="lnk" href="#guide">
+        <span class="lnk-side" aria-hidden="true">GUIDE</span>
+        <span class="lnk-body">
+          <span class="lnk-h">查看汉化游戏<b>对应的攻略</b></span>
+          <span class="lnk-p">查看汉化版游戏的攻略，相关内容和汉化版一致，方便攻略全路线。</span>
+        </span>
+      </a>
+    </nav>
+  </div>
   </div>
 </section>
 
@@ -48,7 +66,7 @@
     <div class="p-head">
       <div class="p-side" aria-hidden="true">PATCHER</div>
       <div>
-        <h2 class="p-title">PSP/PS2/NDS补丁</h2>
+        <h2 class="p-title">在线打汉化补丁</h2>
         <p class="p-sub">选择对应的原始游戏镜像文件，提交后即可自动生成汉化版，无需其他操作。</p>
         <p class="p-local">如果在本网页打补丁失败，请下载并使用本地补丁工具（适用于WINDOWS电脑）：<a href="https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/fushigi_patcher.zip" id="pLocal" data-alt="https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/fushigi_patcher.zip" target="_blank" rel="noopener">fushigi_patcher.zip</a><span class="pl-msg" id="pLocalMsg"></span>如果没电脑，可以安装安卓的打补丁工具：<a href="https://modelscope.cn/studio/flyheadko/DLM-Voice/resolve/master/UNIPtachter.apk" target="_blank" rel="noopener">UNIPatcher</a>（<a href="android.html" target="_blank" rel="noopener">使用方法</a>）</p>
       </div>
@@ -127,7 +145,7 @@
       <div class="g-head">
         <div class="g-side" aria-hidden="true">GAMES</div>
         <div>
-          <h3 class="g-title">支持的游戏列表</h3>
+          <h3 class="g-title">支持的游戏</h3>
           <p class="g-sub">以下版本均可直接打补丁，版本对不上时无法打补丁。</p>
         </div>
       </div>
@@ -200,28 +218,12 @@
 </section>
 
 
-<section id="psv" class="patch">
-  <div class="wrap">
-    <div class="p-games">
-      <div class="g-head">
-        <div class="g-side" aria-hidden="true">PSV</div>
-        <div>
-          <h3 class="g-title">PSV 补丁</h3>
-          <p class="g-sub">PSV 游戏不使用在线补丁，点开卡片获取补丁文件下载地址，下载后按教程安装。</p>
-        </div>
-      </div>
-      <div class="g-list psv-list"></div>
-    </div>
-  </div>
-</section>
-
-
 <section id="guide" class="guide">
   <div class="wrap">
     <div class="gd-head">
       <div class="gd-side" aria-hidden="true">GUIDE</div>
       <div>
-        <h2 class="gd-h">游戏攻略</h2>
+        <h2 class="gd-h">汉化游戏攻略</h2>
         <p class="gd-sub">点开下面任意一张卡片，即可前往对应作品的攻略专页，路线与事件跟汉化版一致。</p>
       </div>
     </div>
@@ -268,7 +270,7 @@
 
 <footer class="foot" id="foot">
   <div class="ft-in">
-    <p class="ft-l1">© 2026 Fushigi Fan Localization Team</p>
+    <p class="ft-l1">© 2027 Fushigi Fan Localization Team</p>
     <p>Patcher Powered by RomPatcher.js by Marc Robledo · MIT License</p>
     <p>联系邮箱：<a href="mailto:fushigi@morrigan.cv" style="color:inherit">fushigi@morrigan.cv</a></p>
     <div class="ft-badges">
@@ -327,7 +329,7 @@
     }
   })
 </script>
-<script src="content.js?v=20270101c"></script>
+<script src="content.js?v=20261228a"></script>
 <script src="app.js"></script>
 
 
@@ -345,7 +347,7 @@
 <script src="lib/rom-patcher-js/modules/RomPatcher.format.pmsr.js"></script>
 <script src="lib/rom-patcher-js/modules/RomPatcher.format.vcdiff.js"></script>
 <script src="lib/norm.js"></script>
-<script src="patcher.js?v=20270101d"></script>
+<script src="patcher.js?v=20270101e"></script>
 <script>
 (function(){try{if(location.hostname.indexOf('stella')===0){var b=document.getElementById('selfBadge');if(b)b.src=b.src.replace('page_id=fushigi.home','page_id=fushigi.stella');}}catch(e){}})();
 </script>

@@ -55,7 +55,7 @@
     var pf = PI_NAME[f] || f;
     return [VERCEL + encodeURIComponent(GL_NAME[f] || f), WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf),
             GITLAB + encodeURIComponent('patches/' + (GL_NAME[f] || f)) + '/raw?ref=main',
-            COS + encodeURIComponent(f)];
+            COS + encodeURIComponent(PI_NAME[f] || f)];
   }
 
   /* 整盘 CRC32 -> 平台 / 成品名 / 补丁地址 */
