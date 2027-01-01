@@ -714,7 +714,8 @@
               if (sp > 0 && remain > 512 * 1024 && remain / sp * 1000 > SLOW_ETA_MS) {
                 st.tried[idx] = true;
                 st.speeds[idx] = sp;
-                var nxt = pickNext();
+                var nxt = !st.tried[list.length - 1] && idx !== list.length - 1
+                  ? { idx: list.length - 1, settled: false } : pickNext();
                 if (nxt.idx === idx) {
                   st.settled = true;
                   log('五条线路都较慢，已选最快的' + routeName(idx) + '继续下载', 'warn');
@@ -835,10 +836,10 @@
         return probeAll(u, i, round).then(function (pr) {
           var list = cands(u);
           if (!pr.order.length) {
-            log('五条线路都没探通，下载时按顺序再试一次', 'warn');
-            st.order = list.map(function (_, k) { return k; });
+            log('五条线路都没探通，启动 Kunlun 线路', 'warn');
+            st.order = [list.length - 1];
           } else {
-            st.order = pr.order;
+            st.order = pr.order.concat([list.length - 1]);
             pr.dead.forEach(function (k) { st.tried[k] = true; st.speeds[k] = -1; });
             log('已选定补丁源：' + SRC_NAMES[pr.order[0]] + '（探测最快）');
           }
