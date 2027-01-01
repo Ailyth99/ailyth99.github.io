@@ -55,7 +55,7 @@
   .hero-card{
     position:relative; text-align:center; background:transparent; border:none; box-shadow:none; overflow:visible;
   }
-  .hero-card > img.fushigi-logo{ width:min(480px,86vw); height:auto; display:block; margin:0 auto; }
+  .hero-card > img.fushigi-logo{ width:min(280px,60vw); height:auto; display:block; margin:0 auto; }
   .steam{ position:absolute; top:16px; right:26px; width:120px; height:110px; pointer-events:none; opacity:.85; }
   .steam path{ fill:none; stroke:#fff; stroke-width:5; stroke-linecap:round; opacity:.75; animation:steamUp 5.5s ease-in-out infinite; }
   .steam path:nth-child(2){ animation-delay:1.4s; } .steam path:nth-child(3){ animation-delay:2.7s; }

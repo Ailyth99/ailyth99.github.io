@@ -4,6 +4,7 @@
   const siteBase = new URL('.', document.currentScript.src);
   const contentUrl = new URL('data/content.json', siteBase);
   const gameList = document.querySelector('.g-list');
+  const psvList = document.querySelector('.psv-list');
   const guideList = document.querySelector('.gd-list');
   const statusText = document.getElementById('contentStatus');
   const retryButton = document.getElementById('contentRetry');
@@ -233,15 +234,20 @@
     return card;
   }
   function render(content) {
-    const gameFragment = document.createDocumentFragment(), guideFragment = document.createDocumentFragment();
-    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach((game, i) => gameFragment.append(gameCard(game, fixedCount + i + 1, content.patches)));
+    const gameFragment = document.createDocumentFragment(), psvFragment = document.createDocumentFragment(), guideFragment = document.createDocumentFragment();
+    let gameNo = fixedCount, psvNo = 0;
+    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach(game => {
+      if (game.kind === 'package') psvFragment.append(gameCard(game, ++psvNo, content.patches));
+      else gameFragment.append(gameCard(game, ++gameNo, content.patches));
+    });
     ordered(content.data.guides).forEach(guide => {
       const card = guideCard(guide, content.games);
       if (card) guideFragment.append(card);
     });
     gameList.querySelectorAll('[data-json-game]').forEach(node => node.remove());
+    if (psvList) psvList.querySelectorAll('[data-json-game]').forEach(node => node.remove());
     guideList.querySelectorAll('[data-json-guide]').forEach(node => node.remove());
-    gameList.append(gameFragment); guideList.append(guideFragment);
+    gameList.append(gameFragment); if (psvList) psvList.append(psvFragment); guideList.append(guideFragment);
     const news = document.querySelector('#news .tn-in');
     const latest = content.news.toSorted((a, b) => b.date.localeCompare(a.date))[0];
     if (news) {
