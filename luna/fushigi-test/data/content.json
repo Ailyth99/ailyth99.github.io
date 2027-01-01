@@ -1,287 +1,304 @@
 {
-  "schemaVersion": 1,
-  "news": [
+ "schemaVersion": 1,
+ "news": [
+  {
+   "date": "2026-11-19",
+   "text": "增加PSP《沙漠王国 携带版》汉化支持。"
+  },
+  {
+   "date": "2026-11-28",
+   "text": "增加PSP《Are You Alice?》汉化支持。"
+  },
+  {
+   "date": "2026-11-29",
+   "text": "增加PSP《众神的恶作剧》汉化支持。"
+  },
+  {
+   "date": "2026-12-14",
+   "text": "增加PSP《鹅妈妈的秘密之馆》汉化支持。"
+  },
+  {
+   "date": "2026-12-15",
+   "text": "PSP《鹅妈妈的秘密之馆》汉化补丁更新至1.01。"
+  },
+  {
+   "date": "2026-12-31",
+   "text": "增加PSP《众神的恶作剧 InFinite》汉化支持。"
+  }
+ ],
+ "variants": [
+  {
+   "label": "PSP 玄武开传外传 镜之巫女 bahamut 版",
+   "crc32": "E50B8E31",
+   "crcTarget": "0D68AF2E",
+   "padZeros": 2048
+  }
+ ],
+ "games": [
+  {
+   "id": "g1",
+   "title": "众神的恶作剧",
+   "platform": "PSP",
+   "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
+   "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
+   "enabled": true,
+   "order": 1,
+   "versions": [
     {
-      "date": "2026-11-19",
-      "text": "增加PSP《沙漠王国 携带版》汉化支持。"
-    },
-    {
-      "date": "2026-11-28",
-      "text": "增加PSP《Are You Alice?》汉化支持。"
-    },
-    {
-      "date": "2026-11-29",
-      "text": "增加PSP《众神的恶作剧》汉化支持。"
-    },
-    {
-      "date": "2026-12-14",
-      "text": "增加PSP《鹅妈妈的秘密之馆》汉化支持。"
-    },
-    {
-      "date": "2026-12-15",
-      "text": "PSP《鹅妈妈的秘密之馆》汉化补丁更新至1.01。"
-    },
-    {
-      "date": "2026-12-31",
-      "text": "增加PSP《众神的恶作剧 InFinite》汉化支持。"
+     "label": "",
+     "serial": "ULJM-06282",
+     "romName": "Kamigami no Asobi (Japan).iso",
+     "crc32": "83966DDC",
+     "patchId": "p3"
     }
-  ],
-  "variants": [
+   ]
+  },
+  {
+   "id": "g2",
+   "title": "沙漠王国 携带版",
+   "platform": "PSP",
+   "cover": "assets/desertkingdom.jpg",
+   "description": "魔神公主阿丝帕西娅（可改名）某天突然失去魔力，并从父王口中得知自己是魔神与人类的混血儿。跌落成凡人的她前往人间，历经两个月流浪抵达沙漠王国。为了在限定时间内重新变回魔神、重返故乡 EVUU，她必须通过实现当地形形色色人类的愿望来收集魔力，否则就将彻底沦为人类！",
+   "enabled": true,
+   "order": 4,
+   "versions": [
     {
-      "label": "PSP 玄武开传外传 镜之巫女 bahamut 版",
-      "crc32": "E50B8E31",
-      "crcTarget": "0D68AF2E",
-      "padZeros": 2048
+     "label": "",
+     "serial": "ULJM-06249",
+     "romName": "Desert Kingdom Portable (Japan).iso",
+     "crc32": "2BA86CE4",
+     "patchId": "p1"
     }
-  ],
-  "games": [
+   ]
+  },
+  {
+   "id": "g3",
+   "title": "汝名爱丽丝？Are You Alice？",
+   "platform": "PSP",
+   "cover": "https://pic1.imgdb.cn/i/0354sxJUXKMupe2eRx16kQ.png",
+   "description": "「我的名字——是什么。」\n没有居所，没有目的……什么都不知道，连该做什么也不知道。\n被称作「爱丽丝」的少年，加入了「杀死白兔的游戏」。\n——白兔，只有爱丽丝能杀。\n那就是规则。这个国存在着无数扭曲而蛮不讲理的「规则」，居民们仍被规则束缚着活下去。\n爱丽丝抵达的，这个故事的结局是——",
+   "enabled": true,
+   "order": 5,
+   "versions": [
     {
-      "id": "g1",
-      "title": "众神的恶作剧",
-      "platform": "PSP",
-      "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
-      "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
-      "enabled": true,
-      "order": 1,
-      "versions": [
-        {
-          "label": "",
-          "serial": "ULJM-06282",
-          "romName": "Kamigami no Asobi (Japan).iso",
-          "crc32": "83966DDC",
-          "patchId": "p3"
-        }
-      ]
-    },
-    {
-      "id": "g2",
-      "title": "沙漠王国 携带版",
-      "platform": "PSP",
-      "cover": "assets/desertkingdom.jpg",
-      "description": "魔神公主阿丝帕西娅（可改名）某天突然失去魔力，并从父王口中得知自己是魔神与人类的混血儿。跌落成凡人的她前往人间，历经两个月流浪抵达沙漠王国。为了在限定时间内重新变回魔神、重返故乡 EVUU，她必须通过实现当地形形色色人类的愿望来收集魔力，否则就将彻底沦为人类！",
-      "enabled": true,
-      "order": 3,
-      "versions": [
-        {
-          "label": "",
-          "serial": "ULJM-06249",
-          "romName": "Desert Kingdom Portable (Japan).iso",
-          "crc32": "2BA86CE4",
-          "patchId": "p1"
-        }
-      ]
-    },
-    {
-      "id": "g3",
-      "title": "汝名爱丽丝？Are You Alice？",
-      "platform": "PSP",
-      "cover": "https://pic1.imgdb.cn/i/0354sxJUXKMupe2eRx16kQ.png",
-      "description": "「我的名字——是什么。」\n没有居所，没有目的……什么都不知道，连该做什么也不知道。\n被称作「爱丽丝」的少年，加入了「杀死白兔的游戏」。\n——白兔，只有爱丽丝能杀。\n那就是规则。这个国存在着无数扭曲而蛮不讲理的「规则」，居民们仍被规则束缚着活下去。\n爱丽丝抵达的，这个故事的结局是——",
-      "enabled": true,
-      "order": 4,
-      "versions": [
-        {
-          "label": "",
-          "serial": "ULJM-05848",
-          "romName": "Are You Alice (Japan).iso",
-          "crc32": "A66DFB36",
-          "patchId": "p2"
-        }
-      ]
-    },
-    {
-      "id": "g4",
-      "title": "鹅妈妈的秘密之馆",
-      "platform": "PSP",
-      "cover": "https://pic1.imgdb.cn/i/035EaImlvg7qnpz4DlXgHu.jpg",
-      "description": "某天，少女艾莉卡（名字可改）翻开书架上闲置已久的英国童谣集《鹅妈妈》，竟被一道强光吸入了书中的陌生洋馆。\n在馆内等待她的，是五位自称“书本住民”的男性。因为不满她长期冷落这本书，他们借助馆主“古斯夫人”的力量将她拉入书中。为了回到现实世界，艾莉卡必须留在洋馆学习童谣知识，并答对他们提出的100道《鹅妈妈》谜题。在解谜与交流中，她与五位住民逐渐拉近距离，展开了一段奇妙的恋爱物语。",
-      "enabled": true,
-      "order": 5,
-      "versions": [
-        {
-          "label": "",
-          "serial": "ULJM-05892",
-          "romName": "Mother Goose no Himitsu no Yakata - Nursery Rhymes for you (Japan).iso",
-          "crc32": "7A4A90EF",
-          "patchId": "p4"
-        }
-      ]
-    },
-    {
-      "id": "g5",
-      "title": "TESTER",
-      "platform": "PSP",
-      "cover": "",
-      "description": "",
-      "enabled": true,
-      "order": 99,
-      "versions": [
-        {
-          "label": "日版",
-          "serial": "ULJM-99999",
-          "romName": "tester.iso",
-          "crc32": "421AE1B8",
-          "patchId": "p5"
-        }
-      ],
-      "hidden": true
-    },
-    {
-      "id": "g6",
-      "title": "众神的恶作剧 无限",
-      "platform": "PSP",
-      "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
-      "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
-      "enabled": true,
-      "order": 2,
-      "versions": [
-        {
-          "label": "",
-          "serial": "ULJM-06401",
-          "romName": "Kamigami no Asobi - InFinite (Japan).iso",
-          "crc32": "A938A921",
-          "patchId": "p6"
-        }
-      ]
+     "label": "",
+     "serial": "ULJM-05848",
+     "romName": "Are You Alice (Japan).iso",
+     "crc32": "A66DFB36",
+     "patchId": "p2"
     }
-  ],
-  "patches": [
+   ]
+  },
+  {
+   "id": "g4",
+   "title": "鹅妈妈的秘密之馆",
+   "platform": "PSP",
+   "cover": "https://pic1.imgdb.cn/i/035EaImlvg7qnpz4DlXgHu.jpg",
+   "description": "某天，少女艾莉卡（名字可改）翻开书架上闲置已久的英国童谣集《鹅妈妈》，竟被一道强光吸入了书中的陌生洋馆。\n在馆内等待她的，是五位自称“书本住民”的男性。因为不满她长期冷落这本书，他们借助馆主“古斯夫人”的力量将她拉入书中。为了回到现实世界，艾莉卡必须留在洋馆学习童谣知识，并答对他们提出的100道《鹅妈妈》谜题。在解谜与交流中，她与五位住民逐渐拉近距离，展开了一段奇妙的恋爱物语。",
+   "enabled": true,
+   "order": 6,
+   "versions": [
     {
-      "id": "p1",
-      "version": "1.01",
-      "releasedAt": null,
-      "notes": "",
-      "outputName": "Desert Kingdom Portable (CHINESE).iso",
-      "files": [
-        {
-          "url": "https://eilialan.github.io/fushigi_patcher/patches/Desert_Kingdom_Portable.CHS.Patch",
-          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Desert_Kingdom_Portable.CHS.Patch"
-        }
-      ]
-    },
-    {
-      "id": "p2",
-      "version": "1.00",
-      "releasedAt": "2026-11-28",
-      "notes": "",
-      "outputName": "Are You Alice (CHINESE).iso",
-      "files": [
-        {
-          "url": "https://eilialan.github.io/fushigi_patcher/patches/Are_you_alice.CHS.Patch",
-          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Are_you_alice.CHS.Patch"
-        }
-      ]
-    },
-    {
-      "id": "p3",
-      "version": "1.00",
-      "releasedAt": "2026-11-29",
-      "notes": "",
-      "outputName": "Kamigami_no_Asobi(CHINESE).iso",
-      "files": [
-        {
-          "url": "https://eilialan.github.io/fushigi_patcher/patches/Kamigami_no_Asobi_CHS.patch",
-          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_CHS.patch"
-        }
-      ]
-    },
-    {
-      "id": "p4",
-      "version": "1.01",
-      "releasedAt": "2026-12-15",
-      "notes": "",
-      "outputName": "Mother Goose (CHINESE).iso",
-      "files": [
-        {
-          "url": "https://eilialan.github.io/fushigi_patcher/patches/Mother_Goose.patch",
-          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Mother_Goose.patch"
-        }
-      ]
-    },
-    {
-      "id": "p5",
-      "version": "",
-      "releasedAt": null,
-      "notes": "",
-      "outputName": "tester.mp4",
-      "files": [
-        {
-          "url": "https://eilialan.github.io/fushigi_patcher/patches/tester.patch",
-          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/tester.patch"
-        }
-      ]
-    },
-    {
-      "id": "p6",
-      "version": "1.00",
-      "releasedAt": "2026-12-31",
-      "notes": "",
-      "outputName": "Kamigami_no_Asobi_InFinite(CHINESE).iso",
-      "files": [
-        {
-          "url": "https://eilialan.github.io/fushigi_patcher/patches/Kamigami_no_Asobi_InFinite(CHS).patch",
-          "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_InFinite(CHS).patch"
-        }
-      ]
+     "label": "",
+     "serial": "ULJM-05892",
+     "romName": "Mother Goose no Himitsu no Yakata - Nursery Rhymes for you (Japan).iso",
+     "crc32": "7A4A90EF",
+     "patchId": "p4"
     }
-  ],
-  "guides": [
+   ]
+  },
+  {
+   "id": "g5",
+   "title": "TESTER",
+   "platform": "PSP",
+   "cover": "",
+   "description": "",
+   "enabled": true,
+   "order": 99,
+   "versions": [
     {
-      "id": "gd1",
-      "gameIds": [
-        "g1",
-        "g6"
-      ],
-      "url": "https://ailyth99.github.io/kami/guide",
-      "title": "众神的恶作剧（本篇+InFinite）",
-      "highlight": "恶作剧",
-      "platform": "",
-      "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
-      "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
-      "enabled": true,
-      "order": 1
-    },
-    {
-      "id": "gd2",
-      "gameIds": [
-        "g2"
-      ],
-      "url": "guide/desert/",
-      "title": "",
-      "highlight": "携带版",
-      "platform": "",
-      "description": "魔神王国EVUU的公主阿丝帕西娅（可改名）原本是个有些早熟又爱任性的少女，却在某天突然失去了魔力，并从魔神国王父亲口中得知了一个惊人的真相——已故的母亲其实是人类，而自己则是魔神与人类的混血。无奈从神明沦为凡人的她只得踏上前往人间界的旅程，在经历了约两个月的流浪后，终于抵达了沙漠王国。原本期待着置身帅哥天堂的她，迎来的却是怀揣着各种大小愿望的普通人类；为了能变回魔神、重返原本所属的故乡，公主必须赶在有限的期限内，通过帮这些人实现愿望来换取“魔力”作为回报，否则她将彻底失去神格，永远成为一名人类。",
-      "cover": "https://pic1.imgdb.cn/i/0355BYuyVzVBz24Yhswww6.jpg",
-      "enabled": true,
-      "order": 2
-    },
-    {
-      "id": "gd3",
-      "gameIds": [
-        "g3"
-      ],
-      "url": "guide/alice/",
-      "title": "汝名爱丽丝？Are You Alice？",
-      "highlight": "Are You Alice？",
-      "platform": "PSP",
-      "description": "爱丽丝在柴郡猫的指引下来到奇境国度，遵从红心女王的命令，受到疯帽匠的保护，卷入名为“杀死白兔”的游戏。之前的88名爱丽丝都以失败告终，游戏进入了死循环。这第89位爱丽丝是否能够胜出？只要成功杀死了白兔，爱丽丝这个名字就会变成自己的。倘若杀不死白兔，就表示自己不是真正的爱丽丝。\n疯帽匠和柴郡猫的真实身份是什么？这到底是一场为了什么而举行的游戏？亦或是仪式？爱丽丝又是否是自己真正的名字？",
-      "cover": "https://pic1.imgdb.cn/i/0354sxJUXKMupe2eRx16kQ.png",
-      "enabled": true,
-      "order": 3
-    },
-    {
-      "id": "gd4",
-      "gameIds": [
-        "g4"
-      ],
-      "url": "guide/goose/",
-      "title": "鹅妈妈的秘密之馆",
-      "highlight": "秘密之馆",
-      "platform": "PSP",
-      "description": "某天，少女艾莉卡（名字可改）翻开书架上闲置已久的英国童谣集《鹅妈妈》，竟被一道强光吸入了书中的陌生洋馆。\n在馆内等待她的，是五位自称“书本住民”的男性。因为不满她长期冷落这本书，他们借助馆主“古斯夫人”的力量将她拉入书中。为了回到现实世界，艾莉卡必须留在洋馆学习童谣知识，并答对他们提出的100道《鹅妈妈》谜题。在解谜与交流中，她与五位住民逐渐拉近距离，展开了一段奇妙的恋爱物语。",
-      "cover": "https://pic1.imgdb.cn/i/035EaImlvg7qnpz4DlXgHu.jpg",
-      "enabled": true,
-      "order": 4
+     "label": "日版",
+     "serial": "ULJM-99999",
+     "romName": "tester.iso",
+     "crc32": "421AE1B8",
+     "patchId": "p5"
     }
-  ]
+   ],
+   "hidden": true
+  },
+  {
+   "id": "g6",
+   "title": "众神的恶作剧 无限",
+   "platform": "PSP",
+   "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
+   "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
+   "enabled": true,
+   "order": 2,
+   "versions": [
+    {
+     "label": "",
+     "serial": "ULJM-06401",
+     "romName": "Kamigami no Asobi - InFinite (Japan).iso",
+     "crc32": "A938A921",
+     "patchId": "p6"
+    }
+   ]
+  },
+  {
+   "id": "g7",
+   "title": "众神的恶作剧",
+   "platform": "PSV",
+   "kind": "package",
+   "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
+   "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
+   "enabled": true,
+   "order": 3,
+   "download": {
+    "url": "https://pan.example.com/s/TESTONLY",
+    "code": "test",
+    "size": "约 0 MB（测试）",
+    "note": "PSV 版以整包形式发布，下载后按包内说明安装。（测试占位，正式发布时替换）"
+   }
+  }
+ ],
+ "patches": [
+  {
+   "id": "p1",
+   "version": "1.01",
+   "releasedAt": null,
+   "notes": "",
+   "outputName": "Desert Kingdom Portable (CHINESE).iso",
+   "files": [
+    {
+     "url": "https://eilialan.github.io/fushigi_patcher/patches/Desert_Kingdom_Portable.CHS.Patch",
+     "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Desert_Kingdom_Portable.CHS.Patch"
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "version": "1.00",
+   "releasedAt": "2026-11-28",
+   "notes": "",
+   "outputName": "Are You Alice (CHINESE).iso",
+   "files": [
+    {
+     "url": "https://eilialan.github.io/fushigi_patcher/patches/Are_you_alice.CHS.Patch",
+     "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Are_you_alice.CHS.Patch"
+    }
+   ]
+  },
+  {
+   "id": "p3",
+   "version": "1.00",
+   "releasedAt": "2026-11-29",
+   "notes": "",
+   "outputName": "Kamigami_no_Asobi(CHINESE).iso",
+   "files": [
+    {
+     "url": "https://eilialan.github.io/fushigi_patcher/patches/Kamigami_no_Asobi_CHS.patch",
+     "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_CHS.patch"
+    }
+   ]
+  },
+  {
+   "id": "p4",
+   "version": "1.01",
+   "releasedAt": "2026-12-15",
+   "notes": "",
+   "outputName": "Mother Goose (CHINESE).iso",
+   "files": [
+    {
+     "url": "https://eilialan.github.io/fushigi_patcher/patches/Mother_Goose.patch",
+     "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Mother_Goose.patch"
+    }
+   ]
+  },
+  {
+   "id": "p5",
+   "version": "",
+   "releasedAt": null,
+   "notes": "",
+   "outputName": "tester.mp4",
+   "files": [
+    {
+     "url": "https://eilialan.github.io/fushigi_patcher/patches/tester.patch",
+     "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/tester.patch"
+    }
+   ]
+  },
+  {
+   "id": "p6",
+   "version": "1.00",
+   "releasedAt": "2026-12-31",
+   "notes": "",
+   "outputName": "Kamigami_no_Asobi_InFinite(CHINESE).iso",
+   "files": [
+    {
+     "url": "https://eilialan.github.io/fushigi_patcher/patches/Kamigami_no_Asobi_InFinite(CHS).patch",
+     "fallbackUrl": "https://modelscope.cn/datasets/flyheadko/TRANSLATE/resolve/master/Kamigami_no_Asobi_InFinite(CHS).patch"
+    }
+   ]
+  }
+ ],
+ "guides": [
+  {
+   "id": "gd1",
+   "gameIds": [
+    "g1",
+    "g6",
+    "g7"
+   ],
+   "url": "https://ailyth99.github.io/kami/guide",
+   "title": "众神的恶作剧（本篇+InFinite）",
+   "highlight": "恶作剧",
+   "platform": "",
+   "description": "舞台设在汇集希腊、北欧、日本、埃及等多重神话神明的异界。随着时代变迁，神明与人类的羁绊变淡，部分神明甚至厌恶人类。主神宙斯因此建立了模仿人类学校的“众神学院”。人类少女草薙结衣（可改名）被召唤至学院，通过日常相处与教学，引导存在“问题”的神明理解“人类”与“爱”，并发展出恋爱关系。",
+   "cover": "https://pic1.imgdb.cn/i/0355UEZ50wcDUFeuhyFFNr.jpg",
+   "enabled": true,
+   "order": 1
+  },
+  {
+   "id": "gd2",
+   "gameIds": [
+    "g2"
+   ],
+   "url": "guide/desert/",
+   "title": "",
+   "highlight": "携带版",
+   "platform": "",
+   "description": "魔神王国EVUU的公主阿丝帕西娅（可改名）原本是个有些早熟又爱任性的少女，却在某天突然失去了魔力，并从魔神国王父亲口中得知了一个惊人的真相——已故的母亲其实是人类，而自己则是魔神与人类的混血。无奈从神明沦为凡人的她只得踏上前往人间界的旅程，在经历了约两个月的流浪后，终于抵达了沙漠王国。原本期待着置身帅哥天堂的她，迎来的却是怀揣着各种大小愿望的普通人类；为了能变回魔神、重返原本所属的故乡，公主必须赶在有限的期限内，通过帮这些人实现愿望来换取“魔力”作为回报，否则她将彻底失去神格，永远成为一名人类。",
+   "cover": "https://pic1.imgdb.cn/i/0355BYuyVzVBz24Yhswww6.jpg",
+   "enabled": true,
+   "order": 2
+  },
+  {
+   "id": "gd3",
+   "gameIds": [
+    "g3"
+   ],
+   "url": "guide/alice/",
+   "title": "汝名爱丽丝？Are You Alice？",
+   "highlight": "Are You Alice？",
+   "platform": "PSP",
+   "description": "爱丽丝在柴郡猫的指引下来到奇境国度，遵从红心女王的命令，受到疯帽匠的保护，卷入名为“杀死白兔”的游戏。之前的88名爱丽丝都以失败告终，游戏进入了死循环。这第89位爱丽丝是否能够胜出？只要成功杀死了白兔，爱丽丝这个名字就会变成自己的。倘若杀不死白兔，就表示自己不是真正的爱丽丝。\n疯帽匠和柴郡猫的真实身份是什么？这到底是一场为了什么而举行的游戏？亦或是仪式？爱丽丝又是否是自己真正的名字？",
+   "cover": "https://pic1.imgdb.cn/i/0354sxJUXKMupe2eRx16kQ.png",
+   "enabled": true,
+   "order": 3
+  },
+  {
+   "id": "gd4",
+   "gameIds": [
+    "g4"
+   ],
+   "url": "guide/goose/",
+   "title": "鹅妈妈的秘密之馆",
+   "highlight": "秘密之馆",
+   "platform": "PSP",
+   "description": "某天，少女艾莉卡（名字可改）翻开书架上闲置已久的英国童谣集《鹅妈妈》，竟被一道强光吸入了书中的陌生洋馆。\n在馆内等待她的，是五位自称“书本住民”的男性。因为不满她长期冷落这本书，他们借助馆主“古斯夫人”的力量将她拉入书中。为了回到现实世界，艾莉卡必须留在洋馆学习童谣知识，并答对他们提出的100道《鹅妈妈》谜题。在解谜与交流中，她与五位住民逐渐拉近距离，展开了一段奇妙的恋爱物语。",
+   "cover": "https://pic1.imgdb.cn/i/035EaImlvg7qnpz4DlXgHu.jpg",
+   "enabled": true,
+   "order": 4
+  }
+ ]
 }

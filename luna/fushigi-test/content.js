@@ -89,6 +89,14 @@
       text(game.platform, path + '.platform');
       url(game.cover, path + '.cover', true);
       text(game.description, path + '.description', true);
+      if (game.kind === 'package') {
+        object(game.download, path + '.download');
+        url(game.download.url, path + '.download.url');
+        text(game.download.code, path + '.download.code', true);
+        text(game.download.size, path + '.download.size', true);
+        text(game.download.note, path + '.download.note', true);
+        return;
+      }
       list(game.versions, path + '.versions', true).forEach((version, j) => {
         const vpath = path + '.versions[' + j + ']';
         object(version, vpath);
@@ -149,6 +157,35 @@
     if (value !== undefined) node.textContent = value;
     return node;
   }
+  function packageDialog(game) {
+    let dialog = document.getElementById('pkgDialog');
+    if (!dialog) {
+      dialog = element('dialog', 'pkg-dialog'); dialog.id = 'pkgDialog';
+      document.body.append(dialog);
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    }
+    const dl = game.download;
+    const box = element('div', 'pkg-box');
+    const close = element('button', 'pkg-close', '×'); close.type = 'button';
+    close.addEventListener('click', () => dialog.close());
+    box.append(close, element('span', 'g-plat', game.platform + ' · 整包下载'), element('h3', 'pkg-title', game.title));
+    if (dl.size) box.append(element('p', 'pkg-line', '大小：' + dl.size));
+    if (dl.note) box.append(element('p', 'pkg-note', dl.note));
+    const link = element('a', 'pkg-btn', '前往网盘下载 →');
+    link.href = url(dl.url, '下载地址'); link.target = '_blank'; link.rel = 'noopener';
+    box.append(link);
+    if (dl.code) {
+      const row = element('div', 'pkg-code');
+      const copy = element('button', 'pkg-copy', '复制提取码'); copy.type = 'button';
+      copy.addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(dl.code).then(() => { copy.textContent = '已复制'; });
+      });
+      row.append(element('span', '', '提取码：' + dl.code), copy);
+      box.append(row);
+    }
+    dialog.replaceChildren(box);
+    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
+  }
   function gameCard(game, number, patches) {
     const card = element('article', 'g-item');
     card.dataset.jsonGame = game.id;
@@ -157,6 +194,14 @@
     const body = element('div', 'g-body'), top = element('div', 'g-top');
     top.append(element('span', 'g-plat', game.platform), element('b', '', game.title));
     const editions = element('div', 'g-ed'), roms = element('div', 'g-rom');
+    if (game.kind === 'package') {
+      top.append(element('span', 'g-kind', '整包下载'));
+      const btn = element('button', 'g-dl-btn', '查看下载地址 →'); btn.type = 'button';
+      btn.addEventListener('click', () => packageDialog(game));
+      body.append(top, element('p', 'g-patch-info', game.download.size ? '大小：' + game.download.size : ''), btn);
+      card.append(index, body);
+      return card;
+    }
     game.versions.forEach((version, i) => {
       const edition = element('span', 'g-e' + (i ? ' alt' : ''));
       if (version.serial) edition.append(element('i', '', version.serial));
