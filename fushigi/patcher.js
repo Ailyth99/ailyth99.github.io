@@ -763,7 +763,7 @@
     });
     function probeAll(u, i, round) {
       var list = cands(u);
-      status('正在同时探测五条线路' + (round > 1 ? '（第 ' + round + ' 轮）' : '') + '…');
+      status('网络环境检测中' + (round > 1 ? '（第 ' + round + ' 轮）' : '') + '…');
       return new Promise(function (resolve) {
         var res = [], pending = list.length, done = false, grace = null;
         function finish() {
