@@ -25,10 +25,11 @@
     'Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko.Japan._patch.xdelta': 'Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan)_patch.xdelta',
     'PSP_Fushigi.Yuugi.-.Genbu.Kaiden.Gaiden.-.Kagami.no.Miko_patch.xdelta': 'PSP_Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko_patch.xdelta'
   };
-  var SRC_NAMES = ['Valhalla', 'Bifrost', 'Midgard', 'Yggdrasil', 'Niflheim'];
+  var SRC_NAMES = ['Valhalla', 'Bifrost', 'Midgard', 'Yggdrasil', 'Niflheim', 'Kunlun'];
+  var COS = 'https://pts-1300691070.cos.ap-chengdu.myqcloud.com/';
 
   var DL_REPORT = 'https://dl.morrigan.cv/report';
-  var ROUTE_KEYS = ['vercel', 'worker', 'pages', 'pi', 'gitlab'];
+  var ROUTE_KEYS = ['vercel', 'worker', 'pages', 'pi', 'gitlab', 'cos'];
   function deviceKind() {
     var ua = navigator.userAgent || '';
     if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
@@ -53,7 +54,8 @@
     var f = decodeURIComponent(u.slice(u.lastIndexOf('/') + 1)).split('?')[0];
     var pf = PI_NAME[f] || f;
     return [VERCEL + encodeURIComponent(GL_NAME[f] || f), WORKER + encodeURIComponent(f), u, PI + encodeURIComponent(pf),
-            GITLAB + encodeURIComponent('patches/' + (GL_NAME[f] || f)) + '/raw?ref=main'];
+            GITLAB + encodeURIComponent('patches/' + (GL_NAME[f] || f)) + '/raw?ref=main',
+            COS + encodeURIComponent(f)];
   }
 
   /* 整盘 CRC32 -> 平台 / 成品名 / 补丁地址 */
@@ -764,8 +766,9 @@
     function probeAll(u, i, round) {
       var list = cands(u);
       status('网络环境检测中' + (round > 1 ? '（第 ' + round + ' 轮）' : '') + '…');
+      var active = list.map(function (_, k) { return k; }).filter(function (k) { return round > 1 || k < list.length - 1; });
       return new Promise(function (resolve) {
-        var res = [], pending = list.length, done = false, grace = null;
+        var res = [], pending = active.length, done = false, grace = null;
         function finish() {
           if (done) return;
           done = true;
@@ -778,13 +781,13 @@
           bump();
           var seen = {};
           res.forEach(function (r) { seen[r.idx] = true; });
-          var late = list.map(function (_, k) { return k; }).filter(function (k) { return !seen[k]; });
+          var late = active.filter(function (k) { return !seen[k]; });
           resolve({
             order: okRes.map(function (r) { return r.idx; }).concat(late),
             dead: res.filter(function (r) { return !r.ok; }).map(function (r) { return r.idx; })
           });
         }
-        list.forEach(function (url, k) {
+        active.forEach(function (k) { var url = list[k];
           var ac = new AbortController();
           var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
           var t0 = performance.now();
