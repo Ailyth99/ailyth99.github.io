@@ -168,7 +168,7 @@
     const box = element('div', 'pkg-box');
     const close = element('button', 'pkg-close', '×'); close.type = 'button';
     close.addEventListener('click', () => dialog.close());
-    box.append(close, element('span', 'g-plat', game.platform + ' · 整包下载'), element('h3', 'pkg-title', game.title));
+    box.append(close, element('span', 'g-plat', game.platform + ' · 补丁文件下载'), element('h3', 'pkg-title', game.title));
     if (dl.size) box.append(element('p', 'pkg-line', '大小：' + dl.size));
     if (dl.note) box.append(element('p', 'pkg-note', dl.note));
     const link = element('a', 'pkg-btn', '前往网盘下载 →');
@@ -195,7 +195,7 @@
     top.append(element('span', 'g-plat', game.platform), element('b', '', game.title));
     const editions = element('div', 'g-ed'), roms = element('div', 'g-rom');
     if (game.kind === 'package') {
-      top.append(element('span', 'g-kind', '整包下载'));
+      top.append(element('span', 'g-kind', '补丁文件下载'));
       const btn = element('button', 'g-dl-btn', '查看下载地址 →'); btn.type = 'button';
       btn.addEventListener('click', () => packageDialog(game));
       body.append(top, element('p', 'g-patch-info', game.download.size ? '大小：' + game.download.size : ''), btn);

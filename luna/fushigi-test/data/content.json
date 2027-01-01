@@ -157,7 +157,7 @@
     "url": "https://pan.example.com/s/TESTONLY",
     "code": "test",
     "size": "约 0 MB（测试）",
-    "note": "PSV 版以整包形式发布，下载后按包内说明安装。（测试占位，正式发布时替换）"
+    "note": "PSV 版以补丁文件形式发布，下载后按包内说明安装。（测试占位，正式发布时替换）"
    }
   }
  ],
