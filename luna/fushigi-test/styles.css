@@ -98,11 +98,11 @@
   .links{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:26px; text-align:left; }
   .lnk{
     display:flex; gap:16px; text-decoration:none; color:var(--ink);
-    background:linear-gradient(135deg, #FFFDF5 0%, #FFF6E0 52%, #FFE8D6 100%);
+    background:#FFFDF5;
     border:1px solid var(--line); border-radius:34px; padding:20px 22px; box-shadow:var(--shadow-s);
     transition:transform .18s ease, box-shadow .18s ease;
   }
-  .lnk:nth-child(2){ background:linear-gradient(225deg, #FFFDF5 0%, #FFF6E0 45%, #FBE3E3 100%); }
+  .lnk:nth-child(2){ background:#FFFDF5; }
   .lnk:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
   .lnk-side{
     writing-mode:vertical-rl; font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; letter-spacing:.3em; font-size:11px;
