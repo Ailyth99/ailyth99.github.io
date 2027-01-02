@@ -4,7 +4,6 @@
   const siteBase = new URL('.', document.currentScript.src);
   const contentUrl = new URL('data/content.json', siteBase);
   const gameList = document.querySelector('.g-list');
-  const psvList = document.querySelector('.psv-list');
   const guideList = document.querySelector('.gd-list');
   const statusText = document.getElementById('contentStatus');
   const retryButton = document.getElementById('contentRetry');
@@ -90,15 +89,7 @@
       text(game.platform, path + '.platform');
       url(game.cover, path + '.cover', true);
       text(game.description, path + '.description', true);
-      if (game.kind === 'package') {
-        object(game.download, path + '.download');
-        url(game.download.url, path + '.download.url');
-        text(game.download.code, path + '.download.code', true);
-        text(game.download.size, path + '.download.size', true);
-        text(game.download.note, path + '.download.note', true);
-        return;
-      }
-      list(game.versions, path + '.versions', true).forEach((version, j) => {
+      (game.kind === 'package' ? [] : list(game.versions, path + '.versions', true)).forEach((version, j) => {
         const vpath = path + '.versions[' + j + ']';
         object(version, vpath);
         const crc = text(version.crc32, vpath + '.crc32').toUpperCase();
@@ -158,52 +149,25 @@
     if (value !== undefined) node.textContent = value;
     return node;
   }
-  function packageDialog(game) {
-    let dialog = document.getElementById('pkgDialog');
-    if (!dialog) {
-      dialog = element('dialog', 'pkg-dialog'); dialog.id = 'pkgDialog';
-      document.body.append(dialog);
-      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-    }
-    const dl = game.download;
-    const box = element('div', 'pkg-box');
-    const close = element('button', 'pkg-close', '×'); close.type = 'button';
-    close.addEventListener('click', () => dialog.close());
-    box.append(close, element('span', 'g-plat', game.platform + ' · 补丁文件下载'), element('h3', 'pkg-title', game.title));
-    if (dl.size) box.append(element('p', 'pkg-line', '大小：' + dl.size));
-    if (dl.note) box.append(element('p', 'pkg-note', dl.note));
-    const link = element('a', 'pkg-btn', '前往网盘下载 →');
-    link.href = url(dl.url, '下载地址'); link.target = '_blank'; link.rel = 'noopener';
-    box.append(link);
-    dialog.replaceChildren(box);
-    if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
-  }
   function gameCard(game, number, patches) {
-    const card = element('article', 'g-item');
-    card.dataset.jsonGame = game.id;
+    const card = element('article', 'g-item g-click');
+    card.dataset.jsonGame = game.id; card.dataset.game = game.id; card.tabIndex = 0; card.setAttribute('role','button');
     const index = element('span', 'g-no', String(number).padStart(2, '0'));
     index.setAttribute('aria-hidden', 'true');
     const body = element('div', 'g-body'), top = element('div', 'g-top');
     top.append(element('span', 'g-plat', game.platform), element('b', '', game.title));
     const editions = element('div', 'g-ed'), roms = element('div', 'g-rom');
-    if (game.kind === 'package') {
-      top.append(element('span', 'g-kind', '补丁文件下载'));
-      const btn = element('button', 'g-dl-btn', '查看下载地址 →'); btn.type = 'button';
-      btn.addEventListener('click', () => packageDialog(game));
-      body.append(top, element('p', 'g-patch-info', game.download.size ? '大小：' + game.download.size : ''), btn);
-      card.append(index, body);
-      return card;
-    }
-    game.versions.forEach((version, i) => {
+    (game.versions || []).forEach((version, i) => {
       const edition = element('span', 'g-e' + (i ? ' alt' : ''));
       if (version.serial) edition.append(element('i', '', version.serial));
       if (version.label) edition.append(document.createTextNode(version.label));
       edition.append(element('em', '', version.crc32.toUpperCase()));
       editions.append(edition);
     });
-    new Set(game.versions.map(version => version.romName)).forEach(name => roms.append(element('span', '', name)));
+    new Set((game.versions || []).map(version => version.romName)).forEach(name => roms.append(element('span', '', name)));
     body.append(top, editions, roms);
-    new Set(game.versions.map(version => version.patchId)).forEach(id => {
+    if (game.kind === 'package') body.append(element('p', 'g-patch-info', '补丁文件下载'));
+    new Set((game.versions || []).map(version => version.patchId)).forEach(id => {
       const patch = patches.get(id);
       const info = [patch.version ? '补丁版本：' + patch.version : '', patch.releasedAt ? '发布：' + patch.releasedAt : '', patch.notes || ''].filter(Boolean);
       if (info.length) body.append(element('p', 'g-patch-info', info.join(' · ')));
@@ -234,20 +198,15 @@
     return card;
   }
   function render(content) {
-    const gameFragment = document.createDocumentFragment(), psvFragment = document.createDocumentFragment(), guideFragment = document.createDocumentFragment();
-    let gameNo = fixedCount, psvNo = 0;
-    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach(game => {
-      if (game.kind === 'package') psvFragment.append(gameCard(game, ++psvNo, content.patches));
-      else gameFragment.append(gameCard(game, ++gameNo, content.patches));
-    });
+    const gameFragment = document.createDocumentFragment(), guideFragment = document.createDocumentFragment();
+    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach((game, i) => gameFragment.append(gameCard(game, fixedCount + i + 1, content.patches)));
     ordered(content.data.guides).forEach(guide => {
       const card = guideCard(guide, content.games);
       if (card) guideFragment.append(card);
     });
     gameList.querySelectorAll('[data-json-game]').forEach(node => node.remove());
-    if (psvList) psvList.querySelectorAll('[data-json-game]').forEach(node => node.remove());
     guideList.querySelectorAll('[data-json-guide]').forEach(node => node.remove());
-    gameList.append(gameFragment); if (psvList) psvList.append(psvFragment); guideList.append(guideFragment);
+    gameList.append(gameFragment); guideList.append(guideFragment);
     const news = document.querySelector('#news .tn-in');
     const latest = content.news.toSorted((a, b) => b.date.localeCompare(a.date))[0];
     if (news) {

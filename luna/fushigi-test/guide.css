@@ -1,7 +1,7 @@
   .guide{ padding-bottom:20px; }
   .gd-list{ display:grid; gap:18px; }
   .gd-item{
-    display:grid; grid-template-columns:300px 1fr; background:#FFFDF5; border:1px solid var(--line); border-radius:36px;
+    display:grid; grid-template-columns:300px 1fr; background:linear-gradient(120deg, #FFFDF5 0%, #FFF6E0 55%, #FFE8D6 100%); border:1px solid var(--line); border-radius:36px;
     overflow:hidden; text-decoration:none; color:var(--ink); box-shadow:var(--shadow-s); transition:transform .18s ease, box-shadow .18s ease;
   }
   .gd-item:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }

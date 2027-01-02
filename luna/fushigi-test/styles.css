@@ -55,7 +55,7 @@
   .hero-card{
     position:relative; text-align:center; background:transparent; border:none; box-shadow:none; overflow:visible;
   }
-  .hero-card > img.fushigi-logo{ width:min(280px,60vw); height:auto; display:block; margin:0 auto; }
+  .hero-card > img.fushigi-logo{ width:min(480px,86vw); height:auto; display:block; margin:0 auto; }
   .steam{ position:absolute; top:16px; right:26px; width:120px; height:110px; pointer-events:none; opacity:.85; }
   .steam path{ fill:none; stroke:#fff; stroke-width:5; stroke-linecap:round; opacity:.75; animation:steamUp 5.5s ease-in-out infinite; }
   .steam path:nth-child(2){ animation-delay:1.4s; } .steam path:nth-child(3){ animation-delay:2.7s; }
@@ -98,12 +98,12 @@
   .links{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:26px; text-align:left; }
   .lnk{
     display:flex; gap:16px; text-decoration:none; color:var(--ink);
-    background:#FFFDF5;
+    background:linear-gradient(135deg, #FFFDF5 0%, #FFF6E0 52%, #FFE8D6 100%);
     border:1px solid var(--line); border-radius:34px; padding:20px 22px; box-shadow:var(--shadow-s);
     transition:transform .18s ease, box-shadow .18s ease;
   }
-  .lnk:nth-child(2){ background:#FFFDF5; }
-  .lnk:hover{ transform:translateY(-3px); box-shadow:var(--shadow); background:#FFF3E2; }
+  .lnk:nth-child(2){ background:linear-gradient(225deg, #FFFDF5 0%, #FFF6E0 45%, #FBE3E3 100%); }
+  .lnk:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
   .lnk-side{
     writing-mode:vertical-rl; font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; letter-spacing:.3em; font-size:11px;
     color:#5C4033; background:linear-gradient(180deg, #F7C8C8, var(--pink)); border-radius:999px; padding:12px 7px; text-align:center;

@@ -1,0 +1,20 @@
+.g-click{cursor:pointer}
+.g-click:hover{background:#FFF3E2}
+.gm{position:fixed;inset:0;z-index:90;background:rgba(92,64,51,.45);display:flex;align-items:center;justify-content:center;padding:10px}
+.gm[hidden]{display:none}
+.gm-box{position:relative;background:#FFFDF5;border-radius:18px;width:min(980px,98vw);max-height:96dvh;overflow:auto;padding:18px 20px 14px;box-shadow:0 18px 60px rgba(92,64,51,.35)}
+.gm-close{position:absolute;top:8px;right:12px;border:0;background:none;font-size:30px;line-height:1;color:#5C4033;cursor:pointer;z-index:2}
+.gm-head{display:flex;align-items:center;gap:10px;font-size:20px;color:#5C4033;padding-right:36px;margin-bottom:8px;flex-wrap:wrap}
+.gm-guide{margin-left:auto;font-size:14px;color:#1E6B3A;text-decoration:none;font-weight:700}
+.gm .p-head .p-side,.gm .p-head .p-title,.gm .p-head .p-sub{display:none}
+.gm .p-head{margin:0}
+.gm .wrap{padding:0}
+.gm-note{color:#5C4033;line-height:1.7}
+.gm-dl{display:inline-block;text-decoration:none;margin-top:10px}
+@media (max-width:640px){
+  .gm{padding:0}
+  .gm-box{width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:12px 12px 8px}
+  .gm-head{font-size:17px}
+  .gm .p-drop{padding:12px 8px}
+  .gm .p-card{padding:12px}
+}
