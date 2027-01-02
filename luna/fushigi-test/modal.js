@@ -39,15 +39,17 @@
       pkg.hidden = false;
       var d = g.download || {};
       pkg.innerHTML = '';
-      var p = document.createElement('p');
-      p.className = 'gm-note';
-      p.textContent = d.note || '';
+      var meta = document.createElement('div'); meta.className = 'gm-meta';
+      [['补丁文件下载',''],['编号：',d.serial],['容量：',d.size],['补丁版本：',d.version],['发布：',d.releasedAt]].forEach(function(x){ if(x[0]==='补丁文件下载'||x[1]){var s=document.createElement('span'); s.textContent=x[0]; if(x[1]){var b=document.createElement('b');b.textContent=x[1];s.append(b);} meta.append(s);} });
       var a = document.createElement('a');
       a.className = 'p-btn gm-dl';
       a.href = d.url || '#';
       a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = '下载补丁文件' + (d.size ? '（' + d.size + '）' : '');
-      pkg.append(p, a);
+      a.textContent = '下载补丁文件';
+      var p = document.createElement('p');
+      p.className = 'gm-note';
+      p.textContent = d.note || '';
+      pkg.append(meta, a, p);
       (d.backups || []).slice(0, 2).forEach(function (b, i) {
         var ba = document.createElement('a');
         ba.className = 'p-btn ghost gm-dl';
