@@ -214,14 +214,14 @@
   }
   function render(content) {
     const gameFragment = document.createDocumentFragment(), guideFragment = document.createDocumentFragment();
-    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach((game, i) => gameFragment.append(gameCard(game, fixedCount + i + 1, content.patches)));
+    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach((game, i) => gameFragment.append(gameCard(game, i + 1, content.patches)));
     ordered(content.data.guides).forEach(guide => {
       const card = guideCard(guide, content.games);
       if (card) guideFragment.append(card);
     });
     gameList.querySelectorAll('[data-json-game]').forEach(node => node.remove());
     guideList.querySelectorAll('[data-json-guide]').forEach(node => node.remove());
-    gameList.append(gameFragment); guideList.append(guideFragment);
+    gameList.prepend(gameFragment); guideList.append(guideFragment);
     const news = document.querySelector('#news .tn-in');
     const latest = content.news.toSorted((a, b) => b.date.localeCompare(a.date))[0];
     if (news) {
