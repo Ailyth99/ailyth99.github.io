@@ -168,12 +168,12 @@
         "route": "psv-modelscope",
         "backups": [
           {
-            "label": "备用下载 1",
+            "label": "备用下载 1（直连）",
             "url": "https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/Kamigami_no_asobi_infinite_PSVITA_chs.zip",
             "route": "psv-github"
           },
           {
-            "label": "备用下载 2",
+            "label": "备用下载 2（蓝奏云）",
             "url": "https://www.ilanzou.com/s/BvL0NFjiK",
             "route": "psv-lanzou"
           }

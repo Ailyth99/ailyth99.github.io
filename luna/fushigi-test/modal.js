@@ -45,7 +45,7 @@
       a.className = 'p-btn gm-dl';
       a.href = d.url || '#';
       a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = '下载补丁文件';
+      a.textContent = '下载补丁文件（直连）';
       a.addEventListener('click', function(){ try{ var ua=navigator.userAgent; var dev=/Windows NT/.test(ua)?'desktop':(/iPad|Tablet/.test(ua)?'tablet':(/Mobi|Android|iPhone/.test(ua)?'mobile':'desktop')); var body=JSON.stringify({kind:'psv-click',game:g.title,file:d.serial||'',route:d.route||'psv',device:dev}); if(navigator.sendBeacon) navigator.sendBeacon('https://dl.morrigan.cv/report',new Blob([body],{type:'text/plain'})); else fetch('https://dl.morrigan.cv/report',{method:'POST',body:body,headers:{'Content-Type':'text/plain'},keepalive:true}); }catch(e){} });
       var p = document.createElement('p');
       p.className = 'gm-note';
