@@ -792,11 +792,11 @@
           var ac = new AbortController();
           var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
           var t0 = performance.now();
-          fetch(url, { method: 'GET', headers: { Range: 'bytes=0-65535' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
+          fetch(url, { method: 'GET', headers: { Range: 'bytes=0-262143' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
             if (r.status !== 206 && !r.ok) { clearTimeout(tm); throw new Error('HTTP ' + r.status); }
             var got = 0, reader = r.body && r.body.getReader ? r.body.getReader() : null;
             function drain() {
-              if (!reader || got >= 65536) return Promise.resolve();
+              if (!reader || got >= 262144) return Promise.resolve();
               return reader.read().then(function (x) {
                 if (x.done) return;
                 got += x.value.length;
