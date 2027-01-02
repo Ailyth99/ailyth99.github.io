@@ -19,7 +19,7 @@
   .gm .p-card{padding:12px}
 }
 
-.g-plat{background:rgb(251,137,155)!important;color:#FFF9ED!important}
+
 .gd-tag{background:rgb(251,137,155)!important;color:#FFF9ED!important}
 
 .g-item{padding:0!important}
@@ -56,3 +56,10 @@ header{background-color:#fff!important;background-image:repeating-linear-gradien
 .g-item[data-platform="PSV"]{background:#eef7f1}.g-item[data-platform="PSV"]:hover{background:#dff0e6}
 .g-item[data-platform="PS2"]{background:#f2effa}.g-item[data-platform="PS2"]:hover{background:#e6e0f5}
 .g-item[data-platform="NDS"]{background:#fdf6ec}.g-item[data-platform="NDS"]:hover{background:#faecd8}
+
+.g-plat{color:#5C4033!important;font-size:13.5px!important;padding:4px 12px!important;line-height:1.25;border:1px solid #e9d5c3}
+.g-item[data-platform="PSP"] .g-plat{background:#fdf0f3}.g-item[data-platform="PSV"] .g-plat{background:#eef7f1}
+.g-item[data-platform="PS2"] .g-plat{background:#f2effa}.g-item[data-platform="NDS"] .g-plat{background:#fdf6ec}
+#gmPlat{background:#fff}
+.gm-head::before{content:"◆";color:#7fd8d2;font-size:13px;order:0}
+#gmPlat{order:1}#gmTitle{order:2}#gmTitle::before{content:none}

@@ -30,7 +30,7 @@
   function open(id) {
     var g = gameOf(id);
     if (!g) return;
-    plat.textContent = g.platform;
+    plat.textContent = g.platform; plat.style.background = ({PSP:'#fdf0f3',PSV:'#eef7f1',PS2:'#f2effa',NDS:'#fdf6ec'})[g.platform]||'#fff';
     title.textContent = g.title;
     var guide = guideOf(id);
     guideLink.hidden = !guide;
