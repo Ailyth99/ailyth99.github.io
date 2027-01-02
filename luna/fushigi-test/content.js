@@ -162,7 +162,7 @@
   }
   function gameCard(game, number, patches) {
     const card = element('article', 'g-item g-click');
-    card.dataset.jsonGame = game.id; card.dataset.game = game.id; card.tabIndex = 0; card.setAttribute('role','button');
+    card.dataset.jsonGame = game.id; card.dataset.platform = game.platform; card.dataset.game = game.id; card.tabIndex = 0; card.setAttribute('role','button');
     const index = element('span', 'g-no', String(number).padStart(2, '0'));
     index.setAttribute('aria-hidden', 'true');
     const body = element('div', 'g-body'), top = element('div', 'g-top');

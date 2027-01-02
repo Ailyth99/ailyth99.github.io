@@ -51,3 +51,8 @@ header{background-color:#fff!important;background-image:repeating-linear-gradien
 .gm-dl{display:block!important;width:100%;text-align:center;box-sizing:border-box;background:rgb(251,137,155)!important;color:#fff!important;border-radius:999px;padding:14px;font-size:17px;font-weight:700}
 .gm-note{margin-top:14px;font-size:14px}
 @media(max-width:640px){.gm-head{padding:14px 44px 12px 16px!important}#gmPkg,#gmPatch{padding:14px 16px 16px}}
+
+.g-item[data-platform="PSP"]{background:#fdf0f3}.g-item[data-platform="PSP"]:hover{background:#fbe3ea}
+.g-item[data-platform="PSV"]{background:#eef7f1}.g-item[data-platform="PSV"]:hover{background:#dff0e6}
+.g-item[data-platform="PS2"]{background:#f2effa}.g-item[data-platform="PS2"]:hover{background:#e6e0f5}
+.g-item[data-platform="NDS"]{background:#fdf6ec}.g-item[data-platform="NDS"]:hover{background:#faecd8}

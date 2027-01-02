@@ -64,7 +64,7 @@
   .p-btn{
     font-family:"寒蝉半圆体","M PLUS Rounded 1c","Noto Sans SC",sans-serif; font-weight:800; font-size:15.5px; cursor:pointer;
     border:1px solid color-mix(in srgb, var(--pink-deep) 35%, transparent); border-radius:999px; padding:13px 30px; min-height:48px; color:#5C4033;
-    background:linear-gradient(135deg, #F7C8C8, var(--pink) 55%, var(--pink-deep)); box-shadow:0 8px 20px rgba(226,130,130,.30);
+    background:rgb(251,137,155); box-shadow:0 8px 20px rgba(226,130,130,.30);
     transition:transform .15s ease, opacity .15s ease;
   }
   .p-btn:hover:not(:disabled){ transform:translateY(-2px); color:#FFFDF5; }
