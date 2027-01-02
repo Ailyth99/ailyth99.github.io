@@ -816,7 +816,8 @@
             var speed = got / ms * 1000;
             if (!done) log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，' + Math.round(speed / 1024) + ' KB/s）');
             res.push({ idx: k, ms: ms, one: one, ok: true, speed: speed });
-            if (!grace && !done) grace = setTimeout(finish, 1000);
+            if (!done && one && speed > 0 && one / speed < 30) finish();
+            else if (!grace && !done) grace = setTimeout(finish, 1000);
             });
           }).catch(function (e) {
             clearTimeout(tm);
