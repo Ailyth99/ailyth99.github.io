@@ -11,9 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=20261213-artalk-warm2" />
-<link rel="stylesheet" href="patcher.css?v=20261231a" />
-<link rel="stylesheet" href="guide.css" />
+<link rel="stylesheet" href="styles.css?v=20270102c" />
+<link rel="stylesheet" href="patcher.css?v=20270102a" />
+<link rel="stylesheet" href="guide.css?v=20270102a" />
+<link rel="stylesheet" href="modal.css?v=20270102d" />
 </head>
 <body>
 
@@ -24,7 +25,7 @@
   </a>
   <div class="top-right">
     <a class="top-btn" href="#games"><span class="tb-l">支持的游戏列表</span><span class="tb-s">游戏列表</span></a>
-    <div class="top-news" id="news"><span class="tn-in">正在读取最新公告…</span></div>
+    <a class="top-btn" href="#guide">攻略</a>
     </div>
   </div>
 </header>
@@ -37,31 +38,11 @@
     <div class="hero-card">
       <img class="fushigi-logo" src="assets/fushigi-script.png" alt="Fushigi" width="660" height="377" />
     </div>
-  <div class="hero-stack">
-
-    <nav class="links">
-      <a class="lnk" href="#patch">
-        <span class="lnk-side" aria-hidden="true">PATCHER</span>
-        <span class="lnk-body">
-          <span class="lnk-h">在线打<b>汉化补丁</b></span>
-          <span class="lnk-p">选择对应的原始游戏镜像文件，提交后即可自动生成汉化版，无需其他操作。</span>
-        </span>
-      </a>
-
-      <a class="lnk" href="#guide">
-        <span class="lnk-side" aria-hidden="true">GUIDE</span>
-        <span class="lnk-body">
-          <span class="lnk-h">查看汉化游戏<b>对应的攻略</b></span>
-          <span class="lnk-p">查看汉化版游戏的攻略，相关内容和汉化版一致，方便攻略全路线。</span>
-        </span>
-      </a>
-    </nav>
-  </div>
   </div>
 </section>
 
 
-<section id="patch" class="patch">
+<div id="gameModal" class="gm" hidden><div class="gm-box" role="dialog" aria-modal="true"><button class="gm-close" id="gmClose" type="button" aria-label="关闭">×</button><div class="gm-head"><span class="g-plat" id="gmPlat"></span><b id="gmTitle"></b><a class="gm-guide" id="gmGuide" href="#guide" hidden>查看攻略 →</a></div><div id="gmPkg" hidden></div><div id="gmPatch">
   <div class="wrap">
     <div class="p-head">
       <div class="p-side" aria-hidden="true">PATCHER</div>
@@ -141,17 +122,32 @@
     </div>
 
 
+  </div>
+</div></div></div>
+<section id="gamesSec" class="patch"><div class="wrap">
     <div class="p-games" id="games">
       <div class="g-head">
         <div class="g-side" aria-hidden="true">GAMES</div>
         <div>
-          <h3 class="g-title">支持的游戏</h3>
-          <p class="g-sub">以下版本均可直接打补丁，版本对不上时无法打补丁。</p>
+          <h2 class="g-title">支持列表</h2>
+          <p class="g-sub">以下非PSV游戏皆可以在线打补丁，PSV游戏单独下载repatch补丁。如果任何打补丁相关的问题，可以在小红书发布贴评论反馈。</p>
         </div>
       </div>
 
       <div class="g-list">
-        <article class="g-item">
+        <article class="g-item g-click" data-game="f4" tabindex="0" role="button">
+          <span class="g-no" aria-hidden="true">04</span>
+          <div class="g-body">
+            <div class="g-top"><span class="g-plat">NDS</span><b>不可思议游戏DS</b></div>
+            <div class="g-ed">
+              <span class="g-e"><i>标准原版</i><em>991E4757</em></span>
+              <span class="g-e alt"><i>8004110 发行版</i><em>13D8B937</em></span>
+            </div>
+            <div class="g-rom"><span>Fushigi Yuugi DS (Japan).nds</span></div>
+            <p class="g-patch-info">补丁版本：1.01</p>
+          </div>
+        </article>
+<article class="g-item g-click" data-game="f1" tabindex="0" role="button">
           <span class="g-no" aria-hidden="true">01</span>
           <div class="g-body">
             <div class="g-top"><span class="g-plat">PS2</span><b>不可思议游戏 朱雀异闻</b></div>
@@ -165,8 +161,18 @@
             </div>
           </div>
         </article>
-
-        <article class="g-item">
+<article class="g-item g-click" data-game="f3" tabindex="0" role="button">
+          <span class="g-no" aria-hidden="true">03</span>
+          <div class="g-body">
+            <div class="g-top"><span class="g-plat">PSP</span><b>不可思议游戏 玄武开传外传 镜之巫女</b></div>
+            <div class="g-ed">
+              <span class="g-e"><i>ULJM-05175</i>普通版<em>0D68AF2E</em><em>E50B8E31</em></span>
+            </div>
+            <div class="g-rom"><span>Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan).iso</span></div>
+            <p class="g-patch-info">补丁版本：1.01</p>
+          </div>
+        </article>
+<article class="g-item g-click" data-game="f2" tabindex="0" role="button">
           <span class="g-no" aria-hidden="true">02</span>
           <div class="g-body">
             <div class="g-top"><span class="g-plat">PS2</span><b>不可思议游戏 玄武开传外传 镜之巫女</b></div>
@@ -182,31 +188,6 @@
           </div>
         </article>
 
-        <article class="g-item">
-          <span class="g-no" aria-hidden="true">03</span>
-          <div class="g-body">
-            <div class="g-top"><span class="g-plat">PSP</span><b>不可思议游戏 玄武开传外传 镜之巫女</b></div>
-            <div class="g-ed">
-              <span class="g-e"><i>ULJM-05175</i>普通版<em>0D68AF2E</em><em>E50B8E31</em></span>
-            </div>
-            <div class="g-rom"><span>Fushigi Yuugi - Genbu Kaiden Gaiden - Kagami no Miko (Japan).iso</span></div>
-            <p class="g-patch-info">补丁版本：1.01</p>
-          </div>
-        </article>
-
-        <article class="g-item">
-          <span class="g-no" aria-hidden="true">04</span>
-          <div class="g-body">
-            <div class="g-top"><span class="g-plat">NDS</span><b>不可思议游戏DS</b></div>
-            <div class="g-ed">
-              <span class="g-e"><i>标准原版</i><em>991E4757</em></span>
-              <span class="g-e alt"><i>8004110 发行版</i><em>13D8B937</em></span>
-            </div>
-            <div class="g-rom"><span>Fushigi Yuugi DS (Japan).nds</span></div>
-            <p class="g-patch-info">补丁版本：1.01</p>
-          </div>
-        </article>
-
       </div>
       <div class="g-foot content-status" role="status" aria-live="polite">
         <span id="contentStatus">正在加载更多游戏和攻略…</span>
@@ -216,7 +197,6 @@
     </div>
   </div>
 </section>
-
 
 <section id="guide" class="guide">
   <div class="wrap">
@@ -270,7 +250,7 @@
 
 <footer class="foot" id="foot">
   <div class="ft-in">
-    <p class="ft-l1">© 2027 Fushigi Fan Localization Team</p>
+    <p class="ft-l1">© 2027 Fushigi Fan Localization Team · 20270102g</p>
     <p>Patcher Powered by RomPatcher.js by Marc Robledo · MIT License</p>
     <p>联系邮箱：<a href="mailto:fushigi@morrigan.cv" style="color:inherit">fushigi@morrigan.cv</a></p>
     <div class="ft-badges">
@@ -329,8 +309,9 @@
     }
   })
 </script>
-<script src="content.js?v=20261228a"></script>
+<script src="content.js?v=20270102d"></script>
 <script src="app.js"></script>
+<script src="modal.js?v=20270102c"></script>
 
 
 <script src="lib/rom-patcher-js/modules/HashCalculator.js"></script>

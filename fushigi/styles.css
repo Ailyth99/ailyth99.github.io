@@ -5,7 +5,7 @@
   :root{
     --bg:#FFF6E0; --bg2:#FDF0D5; --paper:#FFFDF5; --card:#FFFDF5; --card2:#FFF6E0;
     --ink:#5C4033; --ink2:#7A5A48; --muted:#B08D7D;
-    --pink:#F2A9A9; --pink-deep:#E28282; --pink-soft:#FBE3E3; --pink-pale:#FFE8D6;
+    --pink:#F5C9D7; --pink-deep:rgb(251,137,155); --pink-soft:#FBE3E3; --pink-pale:#FFE8D6;
     --wood:#E28282; --wood-deep:#5C4033; --wood-soft:#FFE8D6;
     --gold:#D9A86C; --gold-soft:#F3DFAE; --sage:#9AD1C0; --sage-soft:#EAF6F1;
     --onsen:#9AD1C0; --onsen-soft:#EAF6F1;

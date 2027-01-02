@@ -179,7 +179,9 @@
     body.append(top, editions, roms);
     if (game.kind === 'package') {
       const d = game.download || {};
-      const info = ['补丁文件下载', d.version ? '补丁版本：' + d.version : '', d.releasedAt ? '发布：' + d.releasedAt : '', d.size || ''].filter(Boolean);
+      if (d.serial) { const e = element('span','g-e'); e.append(element('i','',d.serial)); editions.append(e); }
+      if (d.originalName) roms.append(element('span','',d.originalName));
+      const info = ['补丁文件下载', d.version ? '补丁版本：' + d.version : '', d.releasedAt ? '发布：' + d.releasedAt : ''].filter(Boolean);
       body.append(element('p', 'g-patch-info', info.join(' · ')));
     }
     new Set((game.versions || []).map(version => version.patchId)).forEach(id => {

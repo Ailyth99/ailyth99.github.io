@@ -24,6 +24,10 @@
     {
       "date": "2026-12-31",
       "text": "增加PSP《众神的恶作剧 InFinite》汉化支持。"
+    },
+    {
+      "date": "2027-01-02",
+      "text": "增加PSV《众神的恶作剧 无限》汉化支持。"
     }
   ],
   "variants": [
@@ -154,21 +158,13 @@
       "enabled": true,
       "order": 2,
       "download": {
-        "url": "https://pan.example.com/s/TESTONLY",
-        "size": "约 0 MB（测试）",
-        "note": "PSV 版以补丁文件形式发布，下载后按包内说明安装。（测试占位，正式发布时替换）",
+        "url": "https://www.ilanzou.com/s/BvL0NFjiK",
+        "size": "79 MB",
+        "note": "使用方式请参考补丁包内说明。如果不明白可以自行搜索PSV repatch补丁使用方法",
         "version": "1.00",
         "releasedAt": "2027-01-02",
-        "backups": [
-          {
-            "label": "备用下载 1",
-            "url": "https://pan.example.com/s/TESTBACKUP1"
-          },
-          {
-            "label": "备用下载 2",
-            "url": "https://pan.example.com/s/TESTBACKUP2"
-          }
-        ]
+        "serial": "PCSG00595",
+        "originalName": "Kamigami no Asobi - InFinite"
       }
     }
   ],

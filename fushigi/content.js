@@ -88,8 +88,19 @@
       text(game.title, path + '.title');
       text(game.platform, path + '.platform');
       url(game.cover, path + '.cover', true);
+      if (game.kind === 'package') {
+        object(game.download, path + '.download');
+        url(game.download.url, path + '.download.url');
+        text(game.download.size, path + '.download.size', true);
+        text(game.download.note, path + '.download.note', true);
+        text(game.download.version, path + '.download.version', true);
+        date(game.download.releasedAt, path + '.download.releasedAt');
+        const backups = game.download.backups === undefined ? [] : list(game.download.backups, path + '.download.backups');
+        assert(backups.length <= 2, path + '.download.backups 最多两个');
+        backups.forEach((b, j) => { object(b, path + '.download.backups[' + j + ']'); text(b.label, path + '.download.backups[' + j + '].label', true); url(b.url, path + '.download.backups[' + j + '].url'); });
+      }
       text(game.description, path + '.description', true);
-      list(game.versions, path + '.versions', true).forEach((version, j) => {
+      (game.kind === 'package' ? [] : list(game.versions, path + '.versions', true)).forEach((version, j) => {
         const vpath = path + '.versions[' + j + ']';
         object(version, vpath);
         const crc = text(version.crc32, vpath + '.crc32').toUpperCase();
@@ -150,23 +161,30 @@
     return node;
   }
   function gameCard(game, number, patches) {
-    const card = element('article', 'g-item');
-    card.dataset.jsonGame = game.id;
+    const card = element('article', 'g-item g-click');
+    card.dataset.jsonGame = game.id; card.dataset.game = game.id; card.tabIndex = 0; card.setAttribute('role','button');
     const index = element('span', 'g-no', String(number).padStart(2, '0'));
     index.setAttribute('aria-hidden', 'true');
     const body = element('div', 'g-body'), top = element('div', 'g-top');
     top.append(element('span', 'g-plat', game.platform), element('b', '', game.title));
     const editions = element('div', 'g-ed'), roms = element('div', 'g-rom');
-    game.versions.forEach((version, i) => {
+    (game.versions || []).forEach((version, i) => {
       const edition = element('span', 'g-e' + (i ? ' alt' : ''));
       if (version.serial) edition.append(element('i', '', version.serial));
       if (version.label) edition.append(document.createTextNode(version.label));
       edition.append(element('em', '', version.crc32.toUpperCase()));
       editions.append(edition);
     });
-    new Set(game.versions.map(version => version.romName)).forEach(name => roms.append(element('span', '', name)));
+    new Set((game.versions || []).map(version => version.romName)).forEach(name => roms.append(element('span', '', name)));
     body.append(top, editions, roms);
-    new Set(game.versions.map(version => version.patchId)).forEach(id => {
+    if (game.kind === 'package') {
+      const d = game.download || {};
+      if (d.serial) { const e = element('span','g-e'); e.append(element('i','',d.serial)); editions.append(e); }
+      if (d.originalName) roms.append(element('span','',d.originalName));
+      const info = ['补丁文件下载', d.version ? '补丁版本：' + d.version : '', d.releasedAt ? '发布：' + d.releasedAt : ''].filter(Boolean);
+      body.append(element('p', 'g-patch-info', info.join(' · ')));
+    }
+    new Set((game.versions || []).map(version => version.patchId)).forEach(id => {
       const patch = patches.get(id);
       const info = [patch.version ? '补丁版本：' + patch.version : '', patch.releasedAt ? '发布：' + patch.releasedAt : '', patch.notes || ''].filter(Boolean);
       if (info.length) body.append(element('p', 'g-patch-info', info.join(' · ')));
@@ -198,14 +216,14 @@
   }
   function render(content) {
     const gameFragment = document.createDocumentFragment(), guideFragment = document.createDocumentFragment();
-    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach((game, i) => gameFragment.append(gameCard(game, fixedCount + i + 1, content.patches)));
+    ordered(content.data.games).filter(game => game.enabled !== false && !game.hidden).forEach((game, i) => gameFragment.append(gameCard(game, i + 1, content.patches)));
     ordered(content.data.guides).forEach(guide => {
       const card = guideCard(guide, content.games);
       if (card) guideFragment.append(card);
     });
     gameList.querySelectorAll('[data-json-game]').forEach(node => node.remove());
     guideList.querySelectorAll('[data-json-guide]').forEach(node => node.remove());
-    gameList.append(gameFragment); guideList.append(guideFragment);
+    gameList.prepend(gameFragment); guideList.append(guideFragment);
     const news = document.querySelector('#news .tn-in');
     const latest = content.news.toSorted((a, b) => b.date.localeCompare(a.date))[0];
     if (news) {

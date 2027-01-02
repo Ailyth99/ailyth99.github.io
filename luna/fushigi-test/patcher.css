@@ -148,3 +148,5 @@
   .p-slowhint{margin-top:12px;background:#FFF3E0;border:1px solid #FFCC80;color:#5C4033;border-radius:14px;padding:12px 16px;line-height:1.7;font-size:14px}
   .p-slowhint.hide{display:none}
   .p-slowhint a{color:#E28282;font-weight:700}
+
+.p-tip a{color:#1a8a9e;text-decoration:underline;text-underline-offset:3px}
