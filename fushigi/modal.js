@@ -46,18 +46,20 @@
       a.href = d.url || '#';
       a.target = '_blank'; a.rel = 'noopener';
       a.textContent = '下载补丁文件';
-      a.addEventListener('click', function(){ try{ var ua=navigator.userAgent; var dev=/Windows NT/.test(ua)?'desktop':(/iPad|Tablet/.test(ua)?'tablet':(/Mobi|Android|iPhone/.test(ua)?'mobile':'desktop')); var body=JSON.stringify({kind:'psv-click',game:g.title,file:d.serial||'',route:'psv',device:dev}); if(navigator.sendBeacon) navigator.sendBeacon('https://dl.morrigan.cv/report',new Blob([body],{type:'text/plain'})); else fetch('https://dl.morrigan.cv/report',{method:'POST',body:body,headers:{'Content-Type':'text/plain'},keepalive:true}); }catch(e){} });
+      a.addEventListener('click', function(){ try{ var ua=navigator.userAgent; var dev=/Windows NT/.test(ua)?'desktop':(/iPad|Tablet/.test(ua)?'tablet':(/Mobi|Android|iPhone/.test(ua)?'mobile':'desktop')); var body=JSON.stringify({kind:'psv-click',game:g.title,file:d.serial||'',route:d.route||'psv',device:dev}); if(navigator.sendBeacon) navigator.sendBeacon('https://dl.morrigan.cv/report',new Blob([body],{type:'text/plain'})); else fetch('https://dl.morrigan.cv/report',{method:'POST',body:body,headers:{'Content-Type':'text/plain'},keepalive:true}); }catch(e){} });
       var p = document.createElement('p');
       p.className = 'gm-note';
       p.textContent = d.note || '';
-      pkg.append(meta, a, p);
+      pkg.append(meta, a);
       (d.backups || []).slice(0, 2).forEach(function (b, i) {
         var ba = document.createElement('a');
         ba.className = 'p-btn ghost gm-dl';
         ba.href = b.url; ba.target = '_blank'; ba.rel = 'noopener';
         ba.textContent = b.label || ('备用下载 ' + (i + 1));
+        ba.addEventListener('click', function(){ try{ var ua=navigator.userAgent; var dev=/Windows NT/.test(ua)?'desktop':(/iPad|Tablet/.test(ua)?'tablet':(/Mobi|Android|iPhone/.test(ua)?'mobile':'desktop')); var body=JSON.stringify({kind:'psv-click',game:g.title,file:d.serial||'',route:b.route||'psv',device:dev}); if(navigator.sendBeacon) navigator.sendBeacon('https://dl.morrigan.cv/report',new Blob([body],{type:'text/plain'})); else fetch('https://dl.morrigan.cv/report',{method:'POST',body:body,headers:{'Content-Type':'text/plain'},keepalive:true}); }catch(e){} });
         pkg.append(ba);
       });
+      pkg.append(p);
     } else {
       pkg.hidden = true;
       patch.hidden = false;

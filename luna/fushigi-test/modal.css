@@ -38,7 +38,7 @@ header{background-color:#fff!important;background-image:repeating-linear-gradien
 .gd-desc,.gd-go{margin-left:16px;margin-right:16px}
 .gd-go{margin-bottom:14px}
 
-.gm-box{padding:0!important;overflow:hidden}
+.gm-box{padding:0!important;overflow:auto;max-height:96dvh}
 .gm-head{border-radius:0!important;padding:18px 52px 14px 24px!important;margin:0!important}
 #gmTitle{order:1}#gmTitle::before{content:"◆ ";color:#7fd8d2;font-size:13px}
 #gmPlat{order:2}
