@@ -160,7 +160,7 @@
       "download": {
         "url": "https://modelscope.cn/studio/flyheadko/CosyVoice2-0.5B/resolve/master/Kamigami_no_asobi_infinite_PSVITA_chs.zip",
         "size": "79 MB",
-        "note": "使用方式请参考补丁包内说明。如果不明白可以自行搜索PSV repatch补丁使用方法 本补丁支持实机卡带、数字版。",
+        "note": "使用方式请参考补丁包内说明。如果不明白可以自行搜索PSV repatch补丁使用方法。\n本补丁支持实机卡带、数字版。",
         "version": "1.00",
         "releasedAt": "2027-01-02",
         "serial": "PCSG00595",
@@ -168,12 +168,12 @@
         "route": "psv-modelscope",
         "backups": [
           {
-            "label": "备用下载 1（GitHub）",
+            "label": "备用下载 1",
             "url": "https://github.com/EiliaLan/fushigi_patcher/releases/download/1.0/Kamigami_no_asobi_infinite_PSVITA_chs.zip",
             "route": "psv-github"
           },
           {
-            "label": "备用下载 2（蓝奏云）",
+            "label": "备用下载 2",
             "url": "https://www.ilanzou.com/s/BvL0NFjiK",
             "route": "psv-lanzou"
           }
