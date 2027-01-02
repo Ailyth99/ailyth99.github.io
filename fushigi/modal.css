@@ -65,3 +65,5 @@ header{background-color:#fff!important;background-image:repeating-linear-gradien
 #gmPlat{order:1}#gmTitle{order:2}#gmTitle::before{content:none}
 
 .g-go{margin:0 16px 14px;color:rgb(251,137,155);font-weight:700;font-size:14px}
+
+.g-item{flex-direction:column!important}.g-body{flex:1;width:100%}
