@@ -88,6 +88,17 @@
       text(game.title, path + '.title');
       text(game.platform, path + '.platform');
       url(game.cover, path + '.cover', true);
+      if (game.kind === 'package') {
+        object(game.download, path + '.download');
+        url(game.download.url, path + '.download.url');
+        text(game.download.size, path + '.download.size', true);
+        text(game.download.note, path + '.download.note', true);
+        text(game.download.version, path + '.download.version', true);
+        date(game.download.releasedAt, path + '.download.releasedAt');
+        const backups = game.download.backups === undefined ? [] : list(game.download.backups, path + '.download.backups');
+        assert(backups.length <= 2, path + '.download.backups 最多两个');
+        backups.forEach((b, j) => { object(b, path + '.download.backups[' + j + ']'); text(b.label, path + '.download.backups[' + j + '].label', true); url(b.url, path + '.download.backups[' + j + '].url'); });
+      }
       text(game.description, path + '.description', true);
       (game.kind === 'package' ? [] : list(game.versions, path + '.versions', true)).forEach((version, j) => {
         const vpath = path + '.versions[' + j + ']';
@@ -166,7 +177,11 @@
     });
     new Set((game.versions || []).map(version => version.romName)).forEach(name => roms.append(element('span', '', name)));
     body.append(top, editions, roms);
-    if (game.kind === 'package') body.append(element('p', 'g-patch-info', '补丁文件下载'));
+    if (game.kind === 'package') {
+      const d = game.download || {};
+      const info = ['补丁文件下载', d.version ? '补丁版本：' + d.version : '', d.releasedAt ? '发布：' + d.releasedAt : '', d.size || ''].filter(Boolean);
+      body.append(element('p', 'g-patch-info', info.join(' · ')));
+    }
     new Set((game.versions || []).map(version => version.patchId)).forEach(id => {
       const patch = patches.get(id);
       const info = [patch.version ? '补丁版本：' + patch.version : '', patch.releasedAt ? '发布：' + patch.releasedAt : '', patch.notes || ''].filter(Boolean);

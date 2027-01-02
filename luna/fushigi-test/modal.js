@@ -48,6 +48,13 @@
       a.target = '_blank'; a.rel = 'noopener';
       a.textContent = '下载补丁文件' + (d.size ? '（' + d.size + '）' : '');
       pkg.append(p, a);
+      (d.backups || []).slice(0, 2).forEach(function (b, i) {
+        var ba = document.createElement('a');
+        ba.className = 'p-btn ghost gm-dl';
+        ba.href = b.url; ba.target = '_blank'; ba.rel = 'noopener';
+        ba.textContent = b.label || ('备用下载 ' + (i + 1));
+        pkg.append(ba);
+      });
     } else {
       pkg.hidden = true;
       patch.hidden = false;
