@@ -774,7 +774,7 @@
           if (done) return;
           done = true;
           clearTimeout(grace);
-          var okRes = res.filter(function (r) { return r.ok; }).sort(function (a, b) { return a.ms - b.ms; });
+          var okRes = res.filter(function (r) { return r.ok; }).sort(function (a, b) { return b.speed - a.speed; });
           var one = 0;
           okRes.forEach(function (r) { if (r.one > one) one = r.one; });
           if (one) pieceTotal[i] = one;
@@ -792,20 +792,32 @@
           var ac = new AbortController();
           var tm = setTimeout(function () { ac.abort(); }, PROBE_MS);
           var t0 = performance.now();
-          fetch(url, { method: 'GET', headers: { Range: 'bytes=0-0' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
+          fetch(url, { method: 'GET', headers: { Range: 'bytes=0-65535' }, cache: 'no-store', signal: ac.signal }).then(function (r) {
+            if (r.status !== 206 && !r.ok) { clearTimeout(tm); throw new Error('HTTP ' + r.status); }
+            var got = 0, reader = r.body && r.body.getReader ? r.body.getReader() : null;
+            function drain() {
+              if (!reader || got >= 65536) return Promise.resolve();
+              return reader.read().then(function (x) {
+                if (x.done) return;
+                got += x.value.length;
+                return drain();
+              });
+            }
+            return drain().then(function () {
             clearTimeout(tm);
-            if (r.body) { try { r.body.cancel(); } catch (e) {} }
-            if (r.status !== 206 && !r.ok) throw new Error('HTTP ' + r.status);
+            if (reader) { try { reader.cancel(); } catch (e) {} }
             var cr = r.headers.get('content-range'), one = 0;
             if (cr) { var m = cr.match(/\/(\d+)\s*$/); if (m) one = parseInt(m[1], 10); }
             if (!one) {
               one = parseInt(r.headers.get('content-length') || '0', 10) || 0;
               if (one <= 1) one = 0;
             }
-            var ms = Math.round(performance.now() - t0);
-            if (!done) log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，' + ms + ' ms）');
-            res.push({ idx: k, ms: ms, one: one, ok: true });
+            var ms = Math.max(1, Math.round(performance.now() - t0));
+            var speed = got / ms * 1000;
+            if (!done) log(SRC_NAMES[k] + ' 探测通过（' + r.status + '，' + Math.round(speed / 1024) + ' KB/s）');
+            res.push({ idx: k, ms: ms, one: one, ok: true, speed: speed });
             if (!grace && !done) grace = setTimeout(finish, 1000);
+            });
           }).catch(function (e) {
             clearTimeout(tm);
             var ms = Math.round(performance.now() - t0);
@@ -814,7 +826,7 @@
               log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
               dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why + ' 第' + round + '轮');
             }
-            res.push({ idx: k, ms: ms, one: 0, ok: false });
+            res.push({ idx: k, ms: ms, one: 0, ok: false, speed: 0 });
           }).then(function () {
             pending--;
             if (!pending) finish();
