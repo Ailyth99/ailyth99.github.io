@@ -189,6 +189,7 @@
       const info = [patch.version ? '补丁版本：' + patch.version : '', patch.releasedAt ? '发布：' + patch.releasedAt : '', patch.notes || ''].filter(Boolean);
       if (info.length) body.append(element('p', 'g-patch-info', info.join(' · ')));
     });
+    body.append(element('p','g-go',game.kind==='package'?'补丁文件下载 →':'点击打补丁 →'));
     card.append(index, body);
     return card;
   }

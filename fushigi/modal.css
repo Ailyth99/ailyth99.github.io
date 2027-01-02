@@ -63,3 +63,5 @@ header{background-color:#fff!important;background-image:repeating-linear-gradien
 #gmPlat{background:#fff}
 .gm-head::before{content:"◆";color:#7fd8d2;font-size:13px;order:0}
 #gmPlat{order:1}#gmTitle{order:2}#gmTitle::before{content:none}
+
+.g-go{margin:0 16px 14px;color:rgb(251,137,155);font-weight:700;font-size:14px}
