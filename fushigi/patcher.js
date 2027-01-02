@@ -823,7 +823,7 @@
             clearTimeout(tm);
             var ms = Math.round(performance.now() - t0);
             var why = (e && e.name === 'AbortError') ? '5 秒没响应（超时）' : String((e && e.message) || e);
-            if (!done) {
+            if (true) {
               log(SRC_NAMES[k] + ' 探测失败：' + why + '（' + ms + ' ms）', 'warn');
               dlReport('probe-fail', t.game || t.label, fileOf(PIECES[i]), k, false, 0, ms, why + ' 第' + round + '轮');
             }
