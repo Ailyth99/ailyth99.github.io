@@ -1,5 +1,5 @@
 .g-click{cursor:pointer}
-.g-click:hover{background:#FFE3B3}
+.g-click:hover{background:#FFF3E2}
 .gm{position:fixed;inset:0;z-index:90;background:rgba(92,64,51,.45);display:flex;align-items:center;justify-content:center;padding:10px}
 .gm[hidden]{display:none}
 .gm-box{position:relative;background:#FFFDF5;border-radius:18px;width:min(980px,98vw);max-height:96dvh;overflow:auto;padding:18px 20px 14px;box-shadow:0 18px 60px rgba(92,64,51,.35)}
@@ -19,5 +19,21 @@
   .gm .p-card{padding:12px}
 }
 
-.g-plat{background:linear-gradient(180deg,#F7B267,#F4845F)!important;color:#FFFDF5!important}
-.gd-tag{background:#E56B8C!important}
+.g-plat{background:rgb(251,137,155)!important;color:#FFF9ED!important}
+.gd-tag{background:rgb(251,137,155)!important;color:#FFF9ED!important}
+
+.g-item{padding:0!important}
+.g-no{display:none}
+.g-body{width:100%}
+.g-top{background-color:#ffe7d6;background-image:repeating-linear-gradient(45deg,#ffdcc4 0 10px,transparent 10px 20px),repeating-linear-gradient(-45deg,#ffdcc4 0 10px,transparent 10px 20px);padding:10px 16px;border-bottom:1px solid #e9d5c3}
+.g-top b::before{content:"◆ ";color:#7fd8d2;font-size:12px}
+.g-ed,.g-rom,.g-patch-info{margin-left:16px;margin-right:16px}
+.g-patch-info{margin-bottom:14px}
+.gm-head{background-color:#ffe7d6;background-image:repeating-linear-gradient(45deg,#ffdcc4 0 10px,transparent 10px 20px),repeating-linear-gradient(-45deg,#ffdcc4 0 10px,transparent 10px 20px);padding:10px 14px;border-radius:10px}
+
+/* gingham top */
+header{background-color:#fff!important;background-image:repeating-linear-gradient(90deg,rgba(251,137,155,.18) 0 14px,transparent 14px 28px),repeating-linear-gradient(0deg,rgba(251,137,155,.18) 0 14px,transparent 14px 28px)!important}
+.gd-item{padding:0!important;overflow:hidden}
+.gd-top{background-color:#ffe7d6;background-image:repeating-linear-gradient(45deg,#ffdcc4 0 10px,transparent 10px 20px),repeating-linear-gradient(-45deg,#ffdcc4 0 10px,transparent 10px 20px);padding:10px 16px;border-bottom:1px solid #e9d5c3}
+.gd-desc,.gd-go{margin-left:16px;margin-right:16px}
+.gd-go{margin-bottom:14px}

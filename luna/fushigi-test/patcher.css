@@ -126,7 +126,7 @@
   .g-list{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch; }
   .g-item{
     display:flex; gap:18px; height:100%; border:1px solid var(--line); border-radius:14px;
-    background:linear-gradient(135deg, #FFFDF5 0%, #FFF6E0 38%, #FFE8D6 72%, #FBE3E3 100%);
+    background:#FFFDF5;
     padding:22px 24px; box-shadow:var(--shadow-s); position:relative; overflow:hidden;
   }
   .g-no{ font-family:"寒蝉半圆体","M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:24px; color:var(--pink); opacity:.65; line-height:1; padding-top:2px; }
